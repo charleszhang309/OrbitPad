@@ -6,19 +6,39 @@
 
 **English** · [Chinese edition](README.zh-CN.md)
 
-[Windows releases](https://github.com/charleszhang309/OrbitPad/releases) · [Hardware guide](docs/hardware.md) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT](LICENSE)
+[Windows stable](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [macOS preview](#downloads) · [Hardware guide](docs/hardware.md) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT](LICENSE)
 
 ![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
 
 </div>
 
-Keep one gesture and change what it does. Open a tab in your browser, find a file in VS Code or pick a model in Codex. OrbitPad brings the right set of commands to your pointer. A mouse is enough. You can share the same wheels with an optional keyboard or macro pad.
+Hold a mouse button to bring commands to your pointer. Open a tab in your browser, then use the same gesture to select all in a text editor. Give each app its own wheels and scroll between them. All you need is a mouse.
 
-> This guide covers **0.4.0** on Windows 10 and 11 x64. Check the version on the release page. For a build from this checkout, see [Run from source](#run-from-source). The animation shows the optional **release to run** gesture.
+## Downloads
 
-## Your first wheel
+| Platform | Requirements | OrbitPad 0.4.0 |
+| --- | --- | --- |
+| Windows stable | Windows 10 or 11, x64 | [ZIP and checksum](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [Quick start](#windows-quick-start) |
+| macOS preview | macOS 14 or later, Apple silicon | [Download DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
-1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
+The Windows demo above shows **release to run**. On both platforms, a fresh install keeps the wheel open when you release the trigger. Left-click to run an action.
+
+## macOS quick start
+
+1. In your download folder, run `shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg` and compare the result with the checksum above. The preview is ad hoc signed and has no Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md#构建和测试).
+2. Open the DMG, drag **OrbitPad.app** to **Applications**, eject the disk image and launch the app from Applications. Click the four bars in the menu bar to open the editor. Try the practice mode in the wheel designer first. It sends no actions to other apps.
+3. Check permissions in general settings. For global gestures, grant Accessibility or Input Monitoring when prompted. Switch to Safari, hold the **Forward** mouse button for **400 ms**, release it and click an action. Press **Esc** to cancel.
+4. Try a Finder folder and TextEdit to see the wheel change. Record another trigger in mouse settings if needed. Use **⌘K** to search and **⌘S** to save.
+
+**Preview features** include app rules, wheel editing, custom macros and optional keyboard shortcuts. The importer reads compatible parts of Windows 0.4 settings and skips execution of Windows shortcuts and program paths. Keep separate settings files for each platform. The plug-in catalog, automatic updates and dedicated pad support are still pending. The ChatGPT preset requires a separate setup step.
+
+[Mac source](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [Setup and optional ChatGPT preset in Chinese](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md) · [Test results and limitations in Chinese](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/docs/ACCEPTANCE.md)
+
+## Windows quick start
+
+The screenshots, shortcuts and hardware instructions below cover Windows.
+
+1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
 2. On a new install, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
 3. Switch to Chrome or Edge. Hold the trigger for **400 ms** and release it. Click the top segment for a new tab. Open the wheel again and scroll to switch wheels. Right-click or press **Esc** to dismiss. Changing windows also closes the wheel.
 4. Double-click the tray icon to return to the editor. In **Settings → General**, choose English or Simplified Chinese. First launch uses the Windows display language, with English as the fallback. Upgrades keep existing bindings.

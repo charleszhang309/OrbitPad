@@ -6,19 +6,39 @@
 
 [英文版](README.md) · **简体中文**
 
-[下载 Windows 版](https://github.com/charleszhang309/OrbitPad/releases) · [硬件指南](docs/hardware.md) · [反馈问题](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 开源协议](LICENSE)
+[Windows 正式版](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [macOS 预览版](#下载) · [硬件指南](docs/hardware.md) · [反馈问题](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 开源协议](LICENSE)
 
 ![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
 
 </div>
 
-在浏览器里新建标签页，在 VS Code 里找文件，回到 Codex 选择模型。用同一个手势，OrbitPad 会把当前应用的常用操作带到光标旁。只用鼠标就能上手，也可以让键盘和小键盘共用这套圆盘。
+按住鼠标侧键，常用操作就出现在光标旁。切到浏览器可以新建标签页，切到文本编辑器，同一位置就能用来全选。你可以为每个应用设计多套圆盘，用滚轮切换。只用鼠标就能上手。
 
-> 本文介绍 Windows 10 / 11 x64 上的 **0.4.0**。下载前请核对发布页的版本号，也可以[从源码运行](#从源码运行)。上方动图演示的是可选的「松手执行」手势。
+## 下载
 
-## 第一次打开圆盘
+| 平台 | 系统要求 | OrbitPad 0.4.0 |
+| --- | --- | --- |
+| Windows 正式版 | Windows 10 / 11，x64 | [下载 ZIP 和校验文件](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [使用指南](#windows-快速上手) |
+| macOS 预览版 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
-1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
+上方动图演示的是 Windows 版可选的「松手执行」。两端全新安装时均默认松手留盘，左键确认。
+
+## macOS 快速上手
+
+1. 在下载目录运行 `shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg`，与上表的校验文件比对。预览版使用本地临时签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md#构建和测试)。
+2. 打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。先试试 **圆盘设计 → 练习**，练习不会向其他应用发送操作。
+3. 在 **设置 → 全局设置** 查看权限。使用全局手势时按系统提示授予辅助功能或输入监控权限。切到 Safari，按住鼠标前侧键 **400 毫秒**，松开后左键选择操作。按 **Esc** 取消。
+4. 再试试访达文件夹和文本编辑，观察圆盘如何随应用切换。可在 **设置 → 鼠标设置** 录入其他按键。用 **⌘K** 搜索，**⌘S** 保存。
+
+**预览版范围**　支持应用规则、圆盘编辑、自定义宏和可选键盘快捷键。可导入 Windows 0.4 的部分配置，原始 Windows 快捷键和程序路径不会执行。请分别保留两端的配置文件。插件商店、自动更新和独立小键盘接入尚未开放。ChatGPT 专用盘需要另行添加。
+
+[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [安装、配置与 ChatGPT 预设](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md) · [测试记录和已知限制](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/docs/ACCEPTANCE.md)
+
+## Windows 快速上手
+
+以下截图、快捷键和设备说明适用于 Windows 版。
+
+1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
 2. 全新安装默认打开「鼠标」、关闭「键盘」。呼出键默认为鼠标**前侧键**。如果希望保留浏览器前进功能，或鼠标没有侧键，可进入「设置 → 鼠标设置 → 录入按键」，试试 **Ctrl + 鼠标中键**，再点「保存并应用」。
 3. 切到 Chrome 或 Edge。长按呼出键 **400 毫秒**，看到圆盘后松开，左键点击正上方就能新建标签页。再次呼出，滚动滚轮可以换盘。按右键或 Esc 取消，切换窗口也会自动关盘。
 4. 双击托盘图标回到控制中心。在「设置 → 全局设置」里切换简体中文或英文。首次启动跟随 Windows 显示语言，非中文系统默认英文。升级会保留已有绑定。
