@@ -6,9 +6,7 @@
 
 [英文版](README.md) · **简体中文**
 
-[Windows 正式版](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [macOS 预览版](#下载) · [硬件指南](docs/hardware.md) · [反馈问题](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 开源协议](LICENSE)
-
-![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
+[下载](#下载) · [Windows 演示](#windows-快速上手) · [macOS 演示](#macos-快速上手) · [硬件指南](docs/hardware.md) · [反馈问题](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 开源协议](LICENSE)
 
 </div>
 
@@ -21,20 +19,52 @@
 | Windows 正式版 | Windows 10 / 11，x64 | [下载 ZIP 和校验文件](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [使用指南](#windows-快速上手) |
 | macOS 预览版 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
-上方动图演示的是 Windows 版可选的「松手执行」。两端全新安装时均默认松手留盘，左键确认。
+两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
+
+## 平台对比
+
+| 功能 | Windows 正式版 | macOS 预览版 |
+| --- | --- | --- |
+| 圆盘与宏 | 按应用换盘、编辑扇区、自定义宏 | 按应用换盘、编辑扇区、自定义宏 |
+| ChatGPT 与 Codex | 专属圆盘、AI 组合键层、空草稿保护 | 两个视图共用一个可选的快捷操作圆盘，暂不支持提示词插入和听写 |
+| 键盘 | Ctrl + Alt + Space，可选独立小键盘及 VIA 配置 | ⌃⌥Space，暂未接入独立小键盘和 VIA |
+| 更新 | 在「关于与更新」中检查更新 | 手动下载，仅支持 Apple 芯片 |
 
 ## macOS 快速上手
+
+![在 Safari 滚动换盘，松手新建标签页，再到 ChatGPT 选择命令菜单](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-demo.zh.gif)
+
+在 Safari 里滚动换盘，向上松手新建标签页。切到 ChatGPT 再呼出圆盘，向右松手打开命令菜单。[14 秒视频](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-demo.zh.mp4) · [添加 ChatGPT 预设](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/README.md#可选的-chatgpt-预设)
 
 1. 在下载目录运行 `shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg`，与上表的校验文件比对。预览版使用本地临时签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md#构建和测试)。
 2. 打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。先试试 **圆盘设计 → 练习**，练习不会向其他应用发送操作。
 3. 在 **设置 → 全局设置** 查看权限。使用全局手势时按系统提示授予辅助功能或输入监控权限。切到 Safari，按住鼠标前侧键 **400 毫秒**，松开后左键选择操作。按 **Esc** 取消。
 4. 再试试访达文件夹和文本编辑，观察圆盘如何随应用切换。可在 **设置 → 鼠标设置** 录入其他按键。用 **⌘K** 搜索，**⌘S** 保存。
 
-**预览版范围**　支持应用规则、圆盘编辑、自定义宏和可选键盘快捷键。可导入 Windows 0.4 的部分配置，原始 Windows 快捷键和程序路径不会执行。请分别保留两端的配置文件。插件商店、自动更新和独立小键盘接入尚未开放。ChatGPT 专用盘需要另行添加。
+**兼容性**　Mac 版可导入 Windows 0.4 配置中的部分规则和动作。原始 Windows 快捷键、程序路径和硬件映射不会直接执行。请分别保存两端的配置。插件商店暂未开放。
 
-[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [安装、配置与 ChatGPT 预设](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md) · [测试记录和已知限制](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/docs/ACCEPTANCE.md)
+**实测范围**　在一台 M2 Max Mac 上用实体鼠标验证了 Safari 新建标签页、文本编辑全选和 ChatGPT 命令菜单。ChatGPT 预设其余七项动作和 Codex 视图仍待验证。网页版 ChatGPT 使用浏览器盘。
+
+![在 Mac 控制中心编辑 Safari 圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-design.zh.png)
+
+<details>
+<summary>展开查看鼠标设置、应用管理、宏、ChatGPT 和深浅主题</summary>
+
+| 鼠标设置 | 应用管理 |
+| --- | --- |
+| ![前侧键与松手执行](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-mouse.zh.png) | ![Safari 关联的三个圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-apps.zh.png) |
+| **自定义宏** | **ChatGPT** |
+| ![复制并查找](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-macros.zh.png) | ![命令菜单扇区](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-chatgpt.zh.png) |
+| **浅色主题** | **深色主题** |
+| ![浅色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-light.zh.png) | ![深色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-dark.zh.png) |
+
+</details>
+
+[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/STATUS.md)
 
 ## Windows 快速上手
+
+![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
 
 以下截图、快捷键和设备说明适用于 Windows 版。
 

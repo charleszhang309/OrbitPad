@@ -6,9 +6,7 @@
 
 **English** · [Chinese edition](README.zh-CN.md)
 
-[Windows stable](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [macOS preview](#downloads) · [Hardware guide](docs/hardware.md) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT](LICENSE)
-
-![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
+[Downloads](#downloads) · [Windows demo](#windows-quick-start) · [macOS demo](#macos-quick-start) · [Hardware guide](docs/hardware.md) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT](LICENSE)
 
 </div>
 
@@ -21,20 +19,52 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 | Windows stable | Windows 10 or 11, x64 | [ZIP and checksum](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [Quick start](#windows-quick-start) |
 | macOS preview | macOS 14 or later, Apple silicon | [Download DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
-The Windows demo above shows **release to run**. On both platforms, a fresh install keeps the wheel open when you release the trigger. Left-click to run an action.
+On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
+
+## Compare platforms
+
+| Feature | Windows stable | macOS preview |
+| --- | --- | --- |
+| Wheels and macros | App switching, segment editing and custom macros | App switching, segment editing and custom macros |
+| ChatGPT and Codex | Dedicated wheels, AI key layer and empty-draft checks | One optional shortcut wheel shared by both views. No prompt insertion or dictation yet. |
+| Keyboard | Ctrl + Alt + Space, optional macro pad and VIA setup | ⌃⌥Space. Dedicated pads and VIA are not connected yet. |
+| Updates | Check in About & updates | Manual download for Apple silicon only |
 
 ## macOS quick start
+
+![Switch wheels in Safari, release to open a tab, then select Commands in ChatGPT](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-demo.en.gif)
+
+Scroll between wheels in Safari and release at the top to open a tab. Switch to ChatGPT, open the wheel again and release on the right to open Commands. [14-second video](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-demo.en.mp4) · [Add the ChatGPT preset (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/README.md#可选的-chatgpt-预设)
 
 1. In your download folder, run `shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg` and compare the result with the checksum above. The preview is ad hoc signed and has no Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md#构建和测试).
 2. Open the DMG, drag **OrbitPad.app** to **Applications**, eject the disk image and launch the app from Applications. Click the four bars in the menu bar to open the editor. Try the practice mode in the wheel designer first. It sends no actions to other apps.
 3. Check permissions in general settings. For global gestures, grant Accessibility or Input Monitoring when prompted. Switch to Safari, hold the **Forward** mouse button for **400 ms**, release it and click an action. Press **Esc** to cancel.
 4. Try a Finder folder and TextEdit to see the wheel change. Record another trigger in mouse settings if needed. Use **⌘K** to search and **⌘S** to save.
 
-**Preview features** include app rules, wheel editing, custom macros and optional keyboard shortcuts. The importer reads compatible parts of Windows 0.4 settings and skips execution of Windows shortcuts and program paths. Keep separate settings files for each platform. The plug-in catalog, automatic updates and dedicated pad support are still pending. The ChatGPT preset requires a separate setup step.
+**Compatibility.** Mac imports supported rules and actions from Windows 0.4 settings. It does not run raw Windows shortcuts, program paths or hardware mappings. Keep separate settings files. The plug-in catalog is unavailable in this preview.
 
-[Mac source](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [Setup and optional ChatGPT preset in Chinese](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/README.md) · [Test results and limitations in Chinese](https://github.com/charleszhang309/OrbitPad/blob/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos/docs/ACCEPTANCE.md)
+**Test coverage.** Physical mouse tests on one M2 Max Mac confirmed a new tab in Safari, Select All in TextEdit and Commands in ChatGPT. The other seven ChatGPT actions and the Codex view still need verification. ChatGPT in a browser uses the browser wheel.
+
+![Editing the Safari wheel in the Mac control center](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-design.en.png)
+
+<details>
+<summary>More Mac screenshots: mouse, apps, macros, ChatGPT and themes</summary>
+
+| Mouse settings | App rules |
+| --- | --- |
+| ![Forward button and release to run](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-mouse.en.png) | ![Three wheels linked to Safari](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-apps.en.png) |
+| **Custom macros** | **ChatGPT** |
+| ![Copy and find macro](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-macros.en.png) | ![Commands segment](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-chatgpt.en.png) |
+| **Light theme** | **Dark theme** |
+| ![Light appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-light.en.png) | ![Dark appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/images/macos-dark.en.png) |
+
+</details>
+
+[Mac source](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/README.md) · [Test results and limitations (English summary)](https://github.com/charleszhang309/OrbitPad/blob/532954aaf1323d287d0db7d67373719e3173da0b/macos/docs/STATUS.md)
 
 ## Windows quick start
+
+![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
 
 The screenshots, shortcuts and hardware instructions below cover Windows.
 
