@@ -36,36 +36,3 @@ struct PluginPage: View {
         }
     }
 }
-
-struct AboutPage: View {
-    @EnvironmentObject private var studio: Studio
-    var body: some View {
-        let l = studio.l
-        VStack(spacing:15) {
-            Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:102,height:102).padding(.top,12)
-            Text("OrbitPad").font(.system(size:28,weight:.bold,design:.rounded))
-            Text(l("macOS 本地开发版 · 基于 v0.4.0","Local macOS build · Based on v0.4.0")).foregroundStyle(.secondary)
-            Surface {
-                VStack(alignment:.leading,spacing:16) {
-                    HStack {
-                        RowTitle("arrow.triangle.2.circlepath",l("更新","Updates"),l("Mac 版暂未发布。请勿用 Windows 压缩包覆盖。","The Mac build is local. Windows packages are incompatible."))
-                        Spacer(); Button(l("检查更新","Check for Updates")) {}.disabled(true)
-                    }
-                    Divider()
-                    RowTitle("lock.shield",l("仅在本机处理","Local Processing"),
-                             l("未安装驱动或登录项。退出时释放监听。你的配置和备份保存在 Application Support。","No driver or login item. Monitoring ends on quit. Profiles and backups stay in Application Support."))
-                    Divider()
-                    HStack {
-                        Text("MIT License · OrbitPad").foregroundStyle(.secondary)
-                        Spacer()
-                        if let doc = Bundle.main.url(forResource:"README",withExtension:"md") {
-                            Button(l("使用与构建说明","Local Guide")) { NSWorkspace.shared.open(doc) }
-                        }
-                        Link(l("项目主页","Repository"),destination:URL(string:"https://github.com/charleszhang309/OrbitPad")!)
-                    }
-                }
-            }.frame(maxWidth:650)
-            Spacer()
-        }.frame(maxWidth:.infinity)
-    }
-}

@@ -1,0 +1,56 @@
+[
+  {
+    "version": "0.4.1",
+    "build": 402,
+    "channel": "preview",
+    "changes": [
+      [
+        "new",
+        "关于与更新现在显示构建信息、发布渠道和离线版本历史。",
+        "About & Updates shows build details, channel and offline release history."
+      ],
+      [
+        "improved",
+        "只检查当前芯片和渠道适用的 Mac 安装包。",
+        "Update checks filter Mac packages by chip and channel."
+      ],
+      [
+        "fixed",
+        "修复预览版错误显示为本地开发版的问题。",
+        "The preview now displays its actual release channel."
+      ],
+      [
+        "known",
+        "预览版需手动安装，尚未公证。",
+        "Manual installation is required. This preview is not notarized."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "build": 401,
+    "channel": "preview",
+    "changes": [
+      [
+        "new",
+        "首个 Apple 芯片预览版，支持菜单栏、按应用切盘和鼠标手势。",
+        "First Apple silicon preview with a menu bar app, app rules and mouse gestures."
+      ],
+      [
+        "improved",
+        "提供中英文圆盘编辑器、宏预览和深浅主题。",
+        "Bilingual wheel editor, macro preview and both appearances."
+      ],
+      [
+        "fixed",
+        "打包前隔离构建副本，避免同步目录中的元数据影响签名。",
+        "Stage the app separately to prevent metadata from interfering with signing."
+      ],
+      [
+        "known",
+        "此版本需要手动下载，关于页面的旧版说明有误。",
+        "Manual download only. About shows an outdated release message."
+      ]
+    ]
+  }
+]

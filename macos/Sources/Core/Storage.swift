@@ -109,7 +109,8 @@ struct ProfileStore {
     private(set) var stamp: Data?
     static var local: ProfileStore {
         let root = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]
-        return ProfileStore(directory:root.appendingPathComponent("OrbitPad/macOS",isDirectory:true))
+        let name = Bundle.main.bundleIdentifier?.hasSuffix(".Review") == true ? "Review" : "macOS"
+        return ProfileStore(directory:root.appendingPathComponent("OrbitPad/" + name,isDirectory:true))
     }
     init(directory: URL) { self.directory = directory }
     static func read(_ url: URL) throws -> Data {

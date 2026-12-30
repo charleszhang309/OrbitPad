@@ -33,7 +33,8 @@ xcrun swiftc -swift-version 5 -parse-as-library -whole-module-optimization -O \
     Sources/Core/*.swift Sources/Desktop/*.swift Sources/Studio/*.swift \
     -o "$app/Contents/MacOS/OrbitPad"
 cp -X Resources/Info.plist "$app/Contents/Info.plist"
-cp -X README.md ../LICENSE "$app/Contents/Resources/"
+cp -X README.md ../LICENSE Resources/Changes.json "$app/Contents/Resources/"
+plutil -convert xml1 -o /dev/null Resources/Changes.json
 plutil -lint "$app/Contents/Info.plist"
 xcrun swift Tools/Icon.swift "$stage/OrbitPad.iconset"
 iconutil -c icns "$stage/OrbitPad.iconset" -o "$app/Contents/Resources/OrbitPad.icns"

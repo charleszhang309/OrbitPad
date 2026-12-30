@@ -99,6 +99,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         add(menu,runtime.access.ready ? studio.draft.base.inputDescription : l("权限尚未就绪","Permission needed"),nil)
         menu.addItem(.separator())
         add(menu,l("打开控制中心…","Open Control Center…"),#selector(showStudio),"o")
+        add(menu,l("关于与更新…","About & Updates…"),#selector(openAbout))
         add(menu,l("鼠标设置…","Mouse Settings…"),#selector(openMouse))
         add(menu,l("设置与权限…","Settings & Permissions…"),#selector(openSettings),",")
         menu.addItem(.separator())
@@ -115,6 +116,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let main = NSMenu()
         let appMenu = NSMenu(title:"OrbitPad")
         main.addItem(withTitle:"OrbitPad",action:nil,keyEquivalent:"").submenu = appMenu
+        add(appMenu,l("关于 OrbitPad…","About OrbitPad…"),#selector(openAbout))
         add(appMenu,l("设置…","Settings…"),#selector(openSettings),",")
         add(appMenu,l("退出 OrbitPad","Quit OrbitPad"),#selector(quit),"q")
         let edit = NSMenu(title:l("编辑","Edit"))
@@ -163,6 +165,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NSApp.activate(ignoringOtherApps:true)
         window?.makeKeyAndOrderFront(nil)
     }
+    @objc private func openAbout() { studio.page = .about; showStudio() }
     @objc private func openMouse() { studio.tab = .mouse; studio.page = .settings; showStudio() }
     @objc private func openSettings() { studio.tab = .general; studio.page = .settings; showStudio() }
     @objc private func toggleMouse() { studio.master(true,on:!studio.p.mouse_enabled) }

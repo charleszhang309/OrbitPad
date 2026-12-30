@@ -1,0 +1,18 @@
+{
+  "format": "orbitpad-macos-updates-1",
+  "releases": [
+    {
+      "platform": "macos",
+      "version": "0.4.0",
+      "build": 401,
+      "channel": "preview",
+      "arch": "arm64",
+      "commit": "41be6a085a39c1ef9caa09845578626a6d65dc1d",
+      "filename": "OrbitPad-0.4.0-macOS-preview-arm64.dmg",
+      "size": 1122304,
+      "sha256": "70bbf7f7b20efbdeb2eaac56679e283f217b4c05bf6edef6749390c2f792ed62",
+      "zh": "首个 Apple 芯片预览版，支持应用匹配、鼠标手势、圆盘编辑与宏。",
+      "en": "First Apple silicon preview with app matching, mouse gestures, wheel editing and macros."
+    }
+  ]
+}

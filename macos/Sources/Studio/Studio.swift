@@ -52,6 +52,7 @@ struct Review: Identifiable {
 @MainActor
 final class Studio: ObservableObject {
     let runtime: Runtime
+    let updates = UpdateCenter()
     private var store: ProfileStore
     @Published private(set) var draft: Draft
     @Published var page = Page.design

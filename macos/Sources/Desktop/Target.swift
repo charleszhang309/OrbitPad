@@ -7,7 +7,8 @@ struct Access: Equatable {
     var post = false
     var ready: Bool { ax && listen && post }
     static func read() -> Access {
-        Access(ax:AXIsProcessTrusted(), listen:CGPreflightListenEventAccess(), post:CGPreflightPostEventAccess())
+        if Bundle.main.bundleIdentifier?.hasSuffix(".Review") == true { return Access() }
+        return Access(ax:AXIsProcessTrusted(), listen:CGPreflightListenEventAccess(), post:CGPreflightPostEventAccess())
     }
 
     @MainActor static func requestAccessibility() {
