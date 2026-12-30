@@ -459,7 +459,7 @@ class Center:
     def mode_image(self):
         with Image.open(Path(__file__).with_name('kine.ico')) as icon:
             size=win.u.GetSystemMetrics(49)
-            im=icon.ico.getimage((size,size)) if (size,size) in icon.ico.sizes() else icon.resize((size,size),Image.Resampling.LANCZOS)
+            im=icon.ico.getimage((size,size)).convert("RGBA") if (size,size) in icon.ico.sizes() else icon.resize((size,size),Image.Resampling.LANCZOS)
         if pf.is_macro(self.cfg,self.app):
             ImageDraw.Draw(im).ellipse((size*2//3,size*2//3,size-1,size-1),fill='#ffca83',outline='#171a21',width=1)
         return im

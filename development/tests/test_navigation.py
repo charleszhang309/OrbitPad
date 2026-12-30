@@ -78,3 +78,15 @@ class Navigation(unittest.TestCase):
         pf.install(c,next(item for item in pf.catalog() if item['id']=='office'))
         self.assertEqual(pf.names(c)[pf.layer_for(c,'winword')],'Word')
         self.assertFalse(pf.is_macro(c,'winword'))
+
+    def test_tray_icon_detached(self):
+        import io,pad_center as pc
+        c=pc.Center.__new__(pc.Center)
+        c.cfg=pf.validate(pf.defaults())
+        c.app='codex'
+        for flag in [False,True]:
+            c.cfg['macro']=flag
+            image=c.mode_image()
+            result=io.BytesIO()
+            image.save(result,format='ICO')
+            self.assertGreater(len(result.getvalue()),100)
