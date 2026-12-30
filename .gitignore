@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+*.py[cod]
+*.spec
+dist/
+build/
+data/
+simulation/
+development/data/
+*.log
+*.tmp
+*.zip
