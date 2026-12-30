@@ -33,6 +33,9 @@ def install(pf,cfg):
     return pf.validate(cfg)
 
 def hint(action):
+    if action.startswith('OP:'):
+        if action.startswith('OP:P') or action=='OP:skill':return '仅填入草稿'
+        return '执行动作'
     if action[3:] in PARAMS and action.startswith('LR:'):
         return '滚轮 ±0.10 EV' if action=='LR:Exposure' else '滚轮微调'
     return '恢复默认滚轮' if action=='LR:Off' else action.removeprefix('LR:')

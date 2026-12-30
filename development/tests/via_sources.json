@@ -1,0 +1,34 @@
+{
+  "ansi.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/keychron/q6/ansi.json",
+    "8b5a1ab1a58dded7064d02b1b5ec6ff6c934e1d3ca6232afad97922706c5a103"
+  ],
+  "base.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/keychron/q0/base.json",
+    "e9056e7e7c5da60c695166025676127b04b1e18ed873961846fea9889deba104"
+  ],
+  "bn003.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/binepad/bn003/bn003.json",
+    "85afa3c8ff7eeae5a106f069b815444b134e7b889bacf8875a2260ed0ad1a8f1"
+  ],
+  "bn006.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/binepad/bn006/bn006.json",
+    "17681f7e382da7a521e48e2df52cbf7f1e856274b2962504bbcb1b2d01962d97"
+  ],
+  "bn009.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/binepad/bn009/bn009.json",
+    "f02f596092fbdf695fc22e9e24073207227590df34a8b86824f4213c14baeeab"
+  ],
+  "kb16-01.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/doio/kb16/kb16-01.json",
+    "c4fc3fc7cf8f450ab54ab9f54fa697a76dcb5b6f75a66be10bb5f8bcab146bed"
+  ],
+  "macropad.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/adafruit/macropad/macropad.json",
+    "51098aaf285cf06d4f1f0b69c40f1c4c6f4c1e8d4a03e99aa000d823df5fbb9b"
+  ],
+  "numpad.json": [
+    "https://raw.githubusercontent.com/the-via/keyboards/16053a65e1bf9ab209bf7cc936f805b61eeaeca2/v3/teleport/numpad/numpad.json",
+    "4a65cb3ade400124a017d71da6b453c3c586e0fc9f41f91f2442ea84a00c6566"
+  ]
+}

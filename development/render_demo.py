@@ -1,59 +1,117 @@
-import sys
-from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0,str(Path(__file__).parent/'source'))
-import pad_profiles as pf,pad_wheel as wheel
-out=Path(__file__).resolve().parents[1]/'docs/images'
-c=pf.first_run()
-c.update(compact=True)
-# Translate labels only while rendering the documentation demo.
-from unittest.mock import patch
-labels={
-    0:['New chat','Pin 2','Pending','Reasoning','Model','Review','Find file','Pin 1'],
-    1:['Select all','Copy','Paste','Redo','Save','Undo','Cut','Find'],
-    6:['Folder','Side chat','Forward','Chat path','Chat link','Directory','Back','New chat'],
-}
-translations={'编辑':'Edit','项目导航':'Navigation','5 / Enter 确认':'5 / Enter'}
-for i,row in labels.items():
-    translations.update({c['layers'][i][k][0]:label for k,label in zip(pf.RING,row)})
-original_text=ImageDraw.ImageDraw.text
-def english_text(self,xy,text,*args,**kwargs):
-    return original_text(self,xy,translations.get(text,text),*args,**kwargs)
+"""Offline demo. Render the same localized Windows wheel and Qt editor that ship in OrbitPad.
 
-def frame(idx,key,zh):
-    im=Image.new('RGB',(1120,480),'#0e121c')
-    g=ImageDraw.Draw(im)
-    for r in range(490,0,-2):
-        n=1-r/490
-        g.ellipse((851-r,240-r,851+r,240+r),fill=(14+int(9*n),18+int(44*n),28+int(67*n)))
-    for r in (231,256,308,391):
-        g.ellipse((851-r,240-r,851+r,240+r),outline='#25394b')
-    def txt(x,y,t,size,col='#edf5fe',face='segoeuib'):
-        g.text((x,y),t,font=ImageFont.truetype('C:/Windows/Fonts/'+face+('.ttc' if face.startswith('msyh') else '.ttf'),size),fill=col,anchor='lm')
-    for i,h in enumerate([20,36,26,16]):
-        x=68+11*i
-        g.rounded_rectangle((x,73-h//2,x+6,73+h//2),3,fill='#80d5ff')
-    txt(126,72,'ORBITPAD    /    WINDOWS',17,'#80d5ff')
-    if zh:
-        txt(63,165,'切换应用，',56,'#edf5fe','msyhbd')
-        txt(63,241,'圆盘也跟着换。',56,'#8bdcff','msyhbd')
-        txt(68,317,'Ctrl + Alt + 空格',23,'#edf5fe','msyhbd')
-        txt(288,317,'打开圆盘',22,'#acbbcc','msyh')
-        txt(68,365,'滚动后点中心',23,'#edf5fe','msyhbd')
-        txt(288,365,'执行选中操作',22,'#acbbcc','msyh')
-        dial=wheel.paint(c,idx,key,'Codex',rotated=True)
-    else:
-        txt(63,164,'One wheel.',60)
-        txt(63,235,'For each app.',60,'#8bdcff')
-        txt(68,317,'Ctrl + Alt + Space',24)
-        txt(303,317,'Open the wheel',22,'#acbbcc','segoeui')
-        txt(68,365,'Scroll + click',24)
-        txt(303,365,'Confirm in the center',22,'#acbbcc','segoeui')
-        with patch.object(ImageDraw.ImageDraw,'text',english_text):
-            dial=wheel.paint(c,idx,key,'Codex',rotated=True)
-    im.paste(dial,(649,38),dial)
-    return im
-for zh in (False,True):
-    frames=[frame(idx,k,zh) for idx,keys in [(0,'8963'),(1,'7896'),(6,'4789')] for k in keys]
-    if not zh:frames[1].save(out/'overview.png')
-    frames[0].save(out/('demo.zh-CN.gif' if zh else 'demo.gif'),save_all=True,append_images=frames[1:],duration=[900,650,650,900]*3,loop=0,optimize=True)
+Uses in-memory fixtures only. Never enumerates the user's apps, opens hardware,
+sends input, patches labels or reads the user's OrbitPad configuration.
+"""
+from pathlib import Path
+import os,sys,math,io
+from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parent/'source'))
+from PySide6.QtCore import Qt,QPointF,QRectF,QEvent
+from PySide6.QtGui import QPainter,QLinearGradient,QColor,QImage,QPen,QRadialGradient
+from PySide6.QtWidgets import QApplication
+import pad_profiles as pf
+import pad_wheel
+import studio_schema as model
+import studio_words as words
+from studio_canvas import point
+from studio_window import Studio
+from studio_ui import font,draw_icon
+OUT=Path(__file__).resolve().parents[1]/'docs/images'
+
+def fixture(lang):
+    c=model.migrate(pf.first_run(),fresh=True)
+    c.update(language=lang,animations=False,compact=True)
+    c['theme']['scale']=110
+    c['theme']['color']='#88dfd1'
+    return pf.validate(c)
+
+def render_control(app,lang):
+    c=fixture(lang)
+    c['macros']['example']=dict(name='Copy & search' if lang=='en' else '复制并查找',app='',steps=[
+        dict(type='builtin',value='OD:copy'),dict(type='delay',value=220),
+        dict(type='key',value='Ctrl+F'),dict(type='delay',value=250),dict(type='builtin',value='OD:paste')])
+    w=Studio(c,scan=False,foreground='codex')
+    w.setAttribute(Qt.WA_DontShowOnScreen)
+    w.resize(1216,798)
+    w.show()
+    def snap(page):
+        app.processEvents();app.processEvents()
+        assert w.grab().save(str(OUT/f'v04-{page}.{lang}.png'))
+    w.set_slot('2')
+    snap('design')
+    w.go('macros')
+    snap('macros')
+    w.cfg['mouse_release']=True
+    w.cfg['palette']='light'
+    w.draft.base.update(mouse_release=True,palette='light')
+    w.go('settings','mouse')
+    snap('mouse')
+    w.draft.discard()
+    w.close()
+    w.deleteLater()
+    app.sendPostedEvents(None,QEvent.DeferredDelete)
+
+def frame(c,index,key,lang,pos):
+    canvas=QImage(1180,502,QImage.Format_RGB32)
+    p=QPainter(canvas)
+    p.setRenderHints(QPainter.Antialiasing|QPainter.TextAntialiasing|QPainter.SmoothPixmapTransform)
+    g=QLinearGradient(0,0,1180,480)
+    g.setColorAt(0,QColor('#10151d'));g.setColorAt(1,QColor('#182534'))
+    p.fillRect(canvas.rect(),g)
+    cxy=QPointF(880,251)
+    soft=QRadialGradient(cxy,470)
+    soft.setColorAt(0,QColor(110,211,193,79));soft.setColorAt(1,QColor(100,170,234,0))
+    p.fillRect(canvas.rect(),soft)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor('#2e4154'))
+    for x in range(470,1180,21):
+        for y in range(10,502,21):p.drawEllipse(QPointF(x,y),.92,.92)
+    p.setBrush(Qt.NoBrush);p.setPen(QPen(QColor('#32475b'),1))
+    for r in (249,282,354):p.drawEllipse(cxy,r,r)
+    def label(x,y,text,sz,tint='#f0f4f9',bold=False):
+        p.setFont(font(sz,bold));p.setPen(QColor(tint))
+        p.drawText(QRectF(x,y-50,555,100),Qt.AlignVCenter|Qt.AlignLeft,text)
+    p.setPen(Qt.NoPen);p.setBrush(QColor('#86e1cf'))
+    for i,h in enumerate([19,34,24,14]):p.drawRoundedRect(QRectF(64+i*10,73-h/2,5.5,h),3,3)
+    label(115,73,'OrbitPad',27,bold=True)
+    en=lang=='en'
+    label(59,166,'Hold. Aim. Release.' if en else '按住，指向，松手。',51,'#f0f4fb',True)
+    label(60,232,'Get back to work.' if en else '让操作触手可及。',51,'#89e2d1',True)
+    label(64,308,'A shortcut wheel for the app in focus.' if en else '跟随当前应用切换的快捷圆盘。',22,'#aab9ce')
+    for i,(label_text,slug) in enumerate([('Codex','terminal'),('Browser' if en else '浏览器','globe'),('VS Code','code-xml')]):
+        x=63+i*154
+        chosen=index==[0,2,3][i]
+        col='#8be3d1' if chosen else '#a9bace'
+        p.setBrush(QColor('#1e3b3e' if chosen else '#1b2431'))
+        p.setPen(QPen(QColor('#467870' if chosen else '#354253'),1))
+        p.drawRoundedRect(QRectF(x,381,142,47),11,11)
+        draw_icon(p,slug,x+25,404,col,20)
+        label(x+45,404,label_text,17,col,chosen)
+    dial=pad_wheel.paint(dict(c,_hover=key,_mouse=True,_release=True),index,key,'OrbitPad',ready=False)
+    img=QImage(dial.tobytes(),dial.width,dial.height,QImage.Format_RGBA8888).copy()
+    p.drawImage(QRectF(658,29,444,444),img)
+    angle=pf.RING.index(key)*45
+    ptr=point(cxy,angle,195)
+    p.translate(ptr);p.rotate(angle)
+    p.setPen(QPen(QColor('#101822'),2))
+    p.setBrush(QColor('#edf8ff'))
+    from PySide6.QtGui import QPolygonF
+    p.drawPolygon(QPolygonF([QPointF(0,-9),QPointF(9,13),QPointF(0,9),QPointF(-9,13)]))
+    p.end()
+    if pos==0:canvas.save(str(OUT/f'v04-hero.{lang}.png'))
+    rgb=canvas.convertToFormat(QImage.Format_RGB888)
+    return Image.frombytes('RGB',(1180,502),rgb.constBits().tobytes())
+
+def main():
+    app=QApplication([]);app.setStyle('Fusion')
+    OUT.mkdir(parents=True,exist_ok=True)
+    for lang in ['en','zh']:
+        words.language(lang)
+        render_control(app,lang)
+        c=fixture(lang)
+        order=[(i,k) for i,keys in [(0,'923'),(2,'789'),(3,'842')] for k in keys]
+        frames=[frame(c,i,k,lang,pos) for pos,(i,k) in enumerate(order)]
+        frames[0].save(OUT/f'v04-demo.{lang}.gif',save_all=True,append_images=frames[1:],
+                       duration=[1280,740,900]*3,loop=0,optimize=True)
+if __name__=='__main__':main()

@@ -12,6 +12,20 @@ for name in ['pycaw','comtypes','pystray','psutil','hidapi','six','Pillow','pyin
             shutil.copyfile(dist.locate_file(rel),licenses/(name+'-'+rel.name))
 for file in ['LICENSE.txt','LICENSE']:
     if (Path(sys.base_prefix)/file).exists():shutil.copyfile(Path(sys.base_prefix)/file,licenses/'Python.txt')
-for file in ['README.md','LICENSE']:
+for file in ['README.md','README.zh-CN.md','LICENSE','CONTRIBUTING.md']:
     if (root/file).exists():shutil.copyfile(root/file,folder/file)
+assets=root/'development'/'source'
+shutil.copyfile(assets/'LICENSE-Lucide.txt',licenses/'Lucide.txt')
+shutil.copyfile(root/'docs'/'third-party.md',licenses/'third-party.md')
+for doc in ['hardware.md','MAC-AGENT.md','third-party.md']:
+    path=root/'docs'/doc
+    if path.exists():
+        (folder/'docs').mkdir(exist_ok=True)
+        shutil.copy2(path,folder/'docs'/doc)
+for path in (root/'docs'/'images').glob('v04-*'):
+    (folder/'docs'/'images').mkdir(parents=True,exist_ok=True)
+    shutil.copy2(path,folder/'docs'/'images'/path.name)
+# Both of pystray's standard v3 license texts also accompany Qt and PySide.
+for origin,name in [('pystray-COPYING.LGPL','LGPL-3.0.txt'),('pystray-COPYING','GPL-3.0.txt')]:
+    shutil.copyfile(licenses/origin,licenses/name)
 shutil.make_archive(str(root/'dist/OrbitPad-windows-x64'),'zip',folder.parent,folder.name)

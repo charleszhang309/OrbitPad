@@ -7,7 +7,7 @@ def match(path, vid, pid):
     return bool(re.search(rf"VID_{vid:04X}&PID_{pid:04X}(?![0-9A-F])", path.upper()))
 
 
-def windows(emit, vid, pid, reset, stop, pin, pad=None, consumer=None):
+def windows(emit, vid, pid, reset, stop, pin, pad=None, consumer=None, accept=None):
     from ctypes import wintypes as W
 
     u = C.WinDLL("user32", use_last_error=True)
@@ -79,7 +79,7 @@ def windows(emit, vid, pid, reset, stop, pin, pad=None, consumer=None):
                 if (
                     header.kind == 1
                     and copied>=h+16
-                    and match(path.value, vid, pid)
+                    and (accept(path.value) if accept else match(path.value, vid, pid))
                     and (not pin or pin.upper() in path.value.upper())
                 ):
                     flags = C.c_ushort.from_buffer(raw, h + 2).value
@@ -229,7 +229,7 @@ def listen(emit, vid, pid, reset, stop, pin):
 
 
 def pad_name(vk,scan):
-    # Only called for the KINE keyboard. Preserve the extended Fn/Home distinction.
+    # Only called for approved keyboard paths. Preserve the extended Fn/Home distinction.
     if vk in (44,145,19):return {44:'Print',145:'Scroll',19:'Pause'}[vk]
     if 124<=vk<=135:return f'F{vk-111}'
     if scan in PAD_KEYS:return PAD_KEYS[scan]

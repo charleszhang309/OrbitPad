@@ -5,7 +5,7 @@ import pad_profiles as pf
 BASE='https://raw.githubusercontent.com/charleszhang309/kine-bridge-plugins/main/'
 
 def fetch(name):
-    with urlopen(Request(BASE+name,headers={'User-Agent':'OrbitPad/0.3','Cache-Control':'no-cache'}),timeout=9) as result:
+    with urlopen(Request(BASE+name,headers={'User-Agent':'OrbitPad/0.4','Cache-Control':'no-cache'}),timeout=9) as result:
         if result.url!=BASE+name:raise ValueError('下载地址已改变')
         data=result.read(150001)
         if len(data)>150000:raise ValueError('文件过大')
@@ -55,7 +55,7 @@ def merge(cfg,pack):
             i=pf.names(result).index(row['title'])
             for section in ('layers','direct'):
                 for k,v in result[section][i].items():
-                    if v==before['keys'][k]:result[section][i][k]=list(row['keys'][k])
+                    if k in before['keys'] and v==before['keys'][k]:result[section][i][k]=list(row['keys'][k])
         result['packs'][result['packs'].index(old)]=copy.deepcopy(pack)
     return pf.validate(result)
 

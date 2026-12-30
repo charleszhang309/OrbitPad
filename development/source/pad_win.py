@@ -5,6 +5,8 @@ from pad_profiles import chord,DIRECT
 u=C.WinDLL('user32',use_last_error=True)
 k=C.WinDLL('kernel32',use_last_error=True)
 u.GetForegroundWindow.restype=W.HWND
+u.GetShellWindow.restype=W.HWND
+u.GetClassNameW.argtypes=[W.HWND,W.LPWSTR,C.c_int]
 u.GetAncestor.argtypes=[W.HWND,W.UINT]
 u.GetAncestor.restype=W.HWND
 u.GetWindowThreadProcessId.argtypes=[W.HWND,C.POINTER(W.DWORD)]
@@ -46,16 +48,48 @@ def foreground():
     u.GetWindowThreadProcessId(hwnd,C.byref(pid))
     return hwnd,pid.value
 
-def exe(pid):
+def image_path(pid):
     h=k.OpenProcess(0x1000,False,pid)
     if not h:return ''
     try:
         b=C.create_unicode_buffer(2048)
         n=W.DWORD(2048)
         if k.QueryFullProcessImageNameW(h,0,b,C.byref(n)):
-            return b.value.split(chr(92))[-1].rsplit('.',1)[0]
+            return b.value
         return ''
     finally:k.CloseHandle(h)
+
+def exe(pid):
+    return image_path(pid).split(chr(92))[-1].rsplit('.',1)[0]
+
+# Explorer owns both the desktop and ordinary file windows. Keep the real
+# HWND/PID for action delivery. Use the class only for choosing a profile.
+DESKTOP_CLASSES={'Progman','WorkerW','#32769','Shell_TrayWnd','Shell_SecondaryTrayWnd'}
+
+def shell_target():
+    hwnd=u.GetShellWindow()
+    pid=W.DWORD()
+    if not hwnd or not u.GetWindowThreadProcessId(hwnd,C.byref(pid)) or not pid.value:return None
+    return hwnd,pid.value
+
+def window_class(hwnd):
+    if not hwnd:return ''
+    name=C.create_unicode_buffer(256)
+    u.GetClassNameW(hwnd,name,len(name))
+    return name.value
+
+def window_app(target,kind=None):
+    hwnd,pid=target
+    if not hwnd and not pid:return '__global__'
+    name=exe(pid)
+    if name.lower()=='explorer':
+        if (kind if kind is not None else window_class(hwnd)) in DESKTOP_CLASSES or hwnd==u.GetShellWindow():
+            return '__global__'
+    return name
+
+def codex_app(pid):
+    path=image_path(pid).lower()
+    return path.endswith('\\codex.exe') or ('\\openai.codex_' in path and path.endswith('\\chatgpt.exe'))
 
 class KBD(C.Structure):
     _fields_=[('vk',W.WORD),('scan',W.WORD),('flags',W.DWORD),('time',W.DWORD),('extra',C.c_size_t)]
@@ -69,13 +103,24 @@ def send(target,shortcut):
     _,keys=(shortcut,[219 if shortcut=='[' else 221]) if shortcut in ('[',']') else chord(shortcut)
     return send_keys(target,keys)
 
+def replay(target,code,vk):
+    # Recreate physical keypad scans so Windows applies Num Lock as usual.
+    if not 83<=code<=99:return send_keys(target,[vk])
+    if foreground()!=target or any(u.GetAsyncKeyState(v)&0x8000 for v in (16,17,18,91,92)):return False
+    scan=(0x45,0x35,0x37,0x4a,0x4e,0x1c,0x4f,0x50,0x51,0x4b,0x4c,0x4d,0x47,0x48,0x49,0x52,0x53)[code-83]
+    arr=(Input*2)()
+    for i in range(2):
+        arr[i].type=1
+        arr[i].value.kb=KBD(0,scan,8|int(code in (83,84,88))|2*i,0,0)
+    return foreground()==target and u.SendInput(2,arr,C.sizeof(Input))==2
+
 def send_keys(target,keys):
     if not keys or foreground()!=target:return False
     if any(u.GetAsyncKeyState(v)&0x8000 for v in (16,17,18,91,92)):return False
     arr=(Input*(len(keys)*2))()
     for i,v in enumerate(keys+keys[::-1]):
         arr[i].type=1
-        arr[i].value.kb=KBD(v,u.MapVirtualKeyW(v,0),int(33<=v<=40)|(2 if i>=len(keys) else 0),0,0)
+        arr[i].value.kb=KBD(v,u.MapVirtualKeyW(v,0),int(33<=v<=40 or v in (44,45,46,91,92) or 173<=v<=179)|(2 if i>=len(keys) else 0),0,0)
     if foreground()!=target:return False
     return u.SendInput(len(arr),arr,C.sizeof(Input))==len(arr)
 
@@ -102,13 +147,21 @@ class Router:
         self.down=set()
         self.origins={}
         self.last_special={}
+        self.mode_key='Off'
+        self.mode_down=set()
         self.five_since=None
         self.hotkey=False
+        self.keyboard_enabled=True
         self.wheel_rules={}
+        self.wheel_enabled=True
         self.adjusting=False
         self.single=True
         self.generation=0
+        import pad_routes
+        self.routes=pad_routes.routes()
+        self.owner=None
         self.menu=None
+        self.mouse_menu=False
         self.special_hook=None
         self.held_top=set()
         self.callback=HookCallback(self.special)
@@ -139,6 +192,7 @@ class Router:
         self.enabled.set()
         diag('open')
     def close_menu(self):
+        self.mouse_menu=False
         self.enabled.clear()
         if self.special_hook:
             u.UnhookWindowsHookEx(self.special_hook)
@@ -153,22 +207,74 @@ class Router:
             threading.Thread(target=fn,daemon=True).start()
     def hot(self):
         msg=W.MSG()
-        self.hotkey=bool(u.RegisterHotKey(None,103,0x4003,32))
-        if not self.hotkey:self.q.put(('conflict',None))
+        active=None
         try:
             while not self.stop.wait(.025):
+                if active!=self.keyboard_enabled:
+                    active=self.keyboard_enabled
+                    if self.hotkey:u.UnregisterHotKey(None,103)
+                    self.hotkey=bool(active and u.RegisterHotKey(None,103,0x4003,32))
+                    if active and not self.hotkey:self.q.put(('conflict',None))
                 while u.PeekMessageW(C.byref(msg),None,0x312,0x312,1):
-                    if msg.wParam==103:self.q.put(('show',foreground()))
+                    if self.hotkey and msg.wParam==103:self.q.put(('show',foreground()))
         finally:
             if self.hotkey:u.UnregisterHotKey(None,103)
+    def accept(self,path):
+        if matches_pad(path):return True
+        if not self.routes:return False
+        from pad_devices import fingerprint
+        return fingerprint(path) in self.routes
     def reset(self):
+        self.q.put(('reset_routes',None))
         self.down.clear()
+        self.mode_down.clear()
         self.origins.clear()
         self.five_since=None
         if self.enabled.is_set():self.q.put(('cancel',None))
+    def passthrough(self,path,name,up):
+        # Dedicated F codes remain on the device. Reconstruct basic keys only.
+        if matches_pad(path):
+            if name in DIRECT:action=('digit',DIRECT[name])
+            elif name in WHEEL:action=('volume',WHEEL[name])
+            else:return
+        else:
+            from pad_devices import fingerprint
+            pair=self.routes.get(fingerprint(path))
+            if not pair or name not in pair[1]['bindings']:return
+            code=pair[1]['bindings'][name][1]
+            if not code:return
+            action=('original',code)
+        token=(path,name)
+        if not up:
+            if token not in self.origins:self.origins[token]=(foreground(),self.generation)
+            return
+        origin=self.origins.pop(token,None)
+        if origin and origin==(foreground(),self.generation):
+            self.q.put(('basic_key',(*origin,*action)))
     def pad(self,path,name,up):
-        if not matches_pad(path):return
+        if not self.keyboard_enabled:
+            self.passthrough(path,name,up)
+            return
+        if not matches_pad(path):
+            from pad_devices import fingerprint
+            pair=self.routes.get(fingerprint(path))
+            if pair and (name in pair[1]['bindings'] or name in pair[1]['native']):
+                self.q.put(('device',(*pair,name,up,foreground(),self.generation,time.monotonic(),self.enabled.is_set())))
+            return
+        if self.owner and self.enabled.is_set():return
         if name in ('Print','Scroll','Pause'):
+            if up:self.mode_down.discard(name)
+            if not self.enabled.is_set():
+                if name!=self.mode_key or up:return
+                now=time.monotonic()
+                last=self.last_special.get(('mode',name),-5)
+                self.last_special['mode',name]=now
+                # Windows may emit Pause without a corresponding break.
+                if name in self.mode_down and (name!='Pause' or now-last<.85):return
+                self.mode_down.add(name)
+                if now-last<.20 or any(u.GetAsyncKeyState(v)&0x8000 for v in (16,17,18,91,92)):return
+                self.q.put(('mode_key',(foreground(),self.generation,name,now)))
+                return
             if self.special_hook:return
             if not self.enabled.is_set() or foreground()[0]!=self.menu:return
             now=time.monotonic()
@@ -202,7 +308,10 @@ class Router:
         if not up:
             if name not in self.down:
                 self.down.add(name)
-                if name in DIRECT:self.origins[name]=(foreground(),self.generation,time.monotonic())
+                if name in DIRECT:
+                    self.origins[name]=(foreground(),self.generation,time.monotonic())
+                    if getattr(self,'action_input',False):
+                        self.q.put(('action_press',('kine',DIRECT[name],*self.origins[name])))
             return
         if name not in self.down:return
         self.down.discard(name)
@@ -219,7 +328,8 @@ class Router:
         elif name in WHEEL:
             step=WHEEL[name]
             diag(('wheel',step,active))
-            if active:
+            if not self.wheel_enabled:volume(step)
+            elif active:
                 if foreground()[0]==self.menu:self.q.put(('wheel',(gen,step)))
             elif self.adjusting or self.wheel_rules:self.q.put(('encoder',(foreground(),step,gen,time.monotonic())))
             elif not volume(step):self.q.put(('error','音量调节失败'))
@@ -231,7 +341,7 @@ class Router:
                 self.q.put(('show',foreground()))
         elif active:self.q.put(('pad',name))
     def raw(self):
-        try:inputs.windows(None,0x36b0,0x3124,self.reset,self.stop,'',pad=self.pad)
+        try:inputs.windows(None,0x36b0,0x3124,self.reset,self.stop,'',pad=self.pad,accept=self.accept)
         except Exception as e:self.q.put(('error',str(e)))
 
 

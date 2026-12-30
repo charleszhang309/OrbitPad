@@ -39,13 +39,34 @@ def valid_color(value):
     import re
     return isinstance(value,str) and bool(re.fullmatch(r'#[0-9a-fA-F]{6}',value))
 
+MODE_KEYS=('Pause','Scroll','Print','Off')
 def validate(cfg):
+    if not isinstance(cfg,dict):raise ValueError('配置无效')
+    for section in ('rules','wheel_style','wheels','icons','via','theme','app_labels','layer_taps','extras','keyboard_rings'):
+        if section in cfg and not isinstance(cfg[section],dict):raise ValueError('配置无效')
+    for section in ('icons','via'):
+        if any(not isinstance(row,dict) for row in cfg.get(section,{}).values()):raise ValueError('配置无效')
+    for icons in cfg.get('icons',{}).values():
+        if any(not isinstance(data,str) or len(data)>40000 for data in icons.values()):raise ValueError('图标格式无效')
+    for section in ('titles','layers','direct','packs'):
+        if section in cfg and not isinstance(cfg[section],list):raise ValueError('配置无效')
+    if any(not isinstance(item,dict) or not isinstance(item.get('profiles'),list)
+           or not isinstance(item.get('id'),str) or not isinstance(item.get('name'),str)
+           or type(item.get('version')) is not int or not valid_color(item.get('color'))
+           or any(not isinstance(r,dict) or not isinstance(r.get('title'),str)
+                  or not isinstance(r.get('keys'),dict) for r in item['profiles'])
+           for item in cfg.get('packs',[])):raise ValueError('配置包无效')
+    for flag in ('compact','hide_tabs','meter','single','desktop_macro','keyboard_enabled','mouse_enabled','mouse_release','mouse_hold_click'):
+        if flag in cfg and type(cfg[flag]) is not bool:raise ValueError('输入开关配置无效')
+    from pad_mouse import validate_mouse
+    validate_mouse(cfg)
+    if cfg.get('mode_key','Pause') not in MODE_KEYS:raise ValueError('模式切换键无效')
     for app,pair in cfg.setdefault('wheels',{}).items():
         if app!=app_id(app) or len(pair)!=2:raise ValueError('滚轮配置无效')
         cfg['wheels'][app]=[wheel_key(x) for x in pair]
     cfg.setdefault('icons',{})
     theme=cfg.setdefault('theme',{})
-    for field,default,options in [('scale',100,(75,85,100,110,125)),('opacity',100,(65,75,85,95,100)),('count',8,(4,6,8)),('color','自动',('自动',*ACCENTS))]:
+    for field,default,options in [('scale',100,(75,85,100,110,125)),('opacity',100,(65,75,85,95,100)),('count',8,(4,6,8,10,12)),('color','自动',('自动',*ACCENTS))]:
         if field=='color' and valid_color(theme.get(field)):continue
         if theme.setdefault(field,default) not in options:raise ValueError('圆盘外观配置无效')
     cfg.setdefault('compact',False)
@@ -53,15 +74,27 @@ def validate(cfg):
     cfg.setdefault('packs',[])
     cfg.setdefault('extras',{})
     cfg.setdefault('titles',[])
+    import pad_actions,pad_catalog,studio_schema
+    additional=pad_catalog.tokens(cfg)
+    wheel_actions=pad_actions.catalog(cfg,False)|additional
+    direct_actions=pad_actions.catalog(cfg,True)|additional
+    taps=cfg.get('layer_taps',{})
+    for ident,(name,action) in list(taps.items()):
+        title,_,key=ident.rpartition('|')
+        if title not in names(cfg) or key not in DIGITS or not cfg['direct'][names(cfg).index(title)][key][1].startswith('OP:L'):
+            del taps[ident]
+        elif action.startswith(('OP:','OD:','OM:','OX:','OW:','OR:')):
+            if action not in wheel_actions:raise ValueError('组合键的原动作已失效')
+        else:sequence(action)
     total=len(names(cfg))
     if not isinstance(cfg['auto'],bool) or cfg['layer'] not in range(total) or len(cfg['layers'])!=total:raise ValueError('配置无效')
     for layer in cfg['layers']:
-        if set(layer)!=set(KEYS):raise ValueError('按键配置不完整')
-        for k in KEYS:
+        if not set(KEYS)<=set(layer)<=set(studio_schema.KEYS):raise ValueError('按键配置不完整')
+        for k in layer:
             label,s=layer[k]
             if not label.strip() or len(label)>12:raise ValueError('按键名称请使用 1–12 个字符')
             from pad_lightroom import ACTIONS
-            layer[k]=[label.strip(),s if s in ACTIONS else chord(s)[0]]
+            layer[k]=[label.strip(),s if s in ACTIONS or s in wheel_actions else chord(s)[0]]
     cfg.setdefault('follow',False)
     rules=cfg.setdefault('rules',{})
     if not isinstance(cfg['follow'],bool) or not isinstance(rules,dict):raise ValueError('自动模式配置无效')
@@ -83,8 +116,10 @@ def validate(cfg):
             label,text=row[k]
             try:
                 if not 1<=len(label.strip())<=12:raise ValueError('名称需 1–12 个字符')
-                row[k]=[label.strip(),' > '.join(sequence(text))]
+                if text.startswith('OP:') and text not in direct_actions:raise ValueError('动作或目标层已移除，请重新分配')
+                row[k]=[label.strip(),text if text in direct_actions else ' > '.join(sequence(text))]
             except ValueError as e:raise ValueError(f'{names(cfg)[i]} 键 {k} · {e}') from e
+    studio_schema.validate(cfg)
     return cfg
 def load():
     cfg=validate(json.loads(CONFIG.read_text(encoding='utf8'))) if CONFIG.exists() else first_run()
@@ -124,6 +159,11 @@ def sequence(text):
     return result
 
 def macro_layer(cfg,exe):
+    if cfg.get('follow') or cfg.get('auto'):
+        group=exe if exe in cfg['rules'] else '__global__'
+        order=cfg.get('keyboard_rings',{}).get(group)
+        if order:return names(cfg).index(order[0])
+        if group=='__global__' and cfg.get('global_ring'):return names(cfg).index(cfg['global_ring'])
     if cfg.get('follow'):return cfg['rules'].get(exe,[False,5])[1]
     return cfg['rules'].get(exe,[False,APPS.get(exe,5)])[1] if cfg['auto'] else cfg['layer']
 
@@ -139,13 +179,19 @@ def preset():
     return out
 
 def is_macro(cfg,exe):
+    if not cfg.get('keyboard_enabled',True):return False
     if not cfg.get('follow'):return cfg['macro']
+    if exe=='__global__':return cfg.get('desktop_macro',False)
     return cfg['rules'].get(exe,[False,5])[0]
 
 def set_mode(cfg,exe,enabled):
     if cfg.get('follow'):
         name=app_id(exe)
-        idx=cfg['rules'].get(name,[False,APPS.get(name,5)])[1]
+        if name=='__global__':
+            cfg['desktop_macro']=bool(enabled)
+            return
+        default=names(cfg).index(cfg['global_ring']) if cfg.get('global_ring') else APPS.get(name,5)
+        idx=cfg['rules'].get(name,[False,default])[1]
         cfg['rules'][name]=[bool(enabled),idx]
     else:cfg['macro']=bool(enabled)
 
@@ -179,7 +225,10 @@ def add_project_ring(cfg):
     for app,ids in targets.items():cfg['extras'][app]=ids[1:]+[idx]
     return validate(cfg)
 
-def original(cfg,i):
+def original(cfg,i,direct=False):
+    import studio_schema as model
+    template=model.style(cfg,i).get('template')
+    if template in model.TEMPLATES:return model.template(None if direct else template)
     if names(cfg)[i]==PROJECT_TITLE:return project_keys()
     from pad_lightroom import ROWS,layout
     if names(cfg)[i] in ROWS:return layout(names(cfg)[i])
@@ -200,25 +249,55 @@ def install(cfg,pack,verified=False):
         cfg['layers'].append(copy.deepcopy(row['keys']))
         cfg['direct'].append({k:list(row['keys'][k]) for k in DIGITS})
         for app in row['apps']:
-            if app not in cfg['rules']:
+            if app not in cfg['rules'] or app in cfg.get('implicit_apps',[]):
                 cfg['rules'].setdefault(app,[False,i])[1]=i
+                if app in cfg.get('implicit_apps',[]):cfg['implicit_apps'].remove(app)
+            elif cfg.get('global_ring'):
+                import studio_schema as model
+                current=model.app_wheels(cfg,app)
+                if len(current)<6 and i not in current:cfg['extras'][app]=current[1:]+[i]
     validate(cfg)
 
 def remove_pack(cfg,pack):
     pack=next(item for item in cfg["packs"] if item["id"]==pack["id"])
     prev=names(cfg)
+    import studio_schema as model
+    linked={a:ids[:] for a,ids in cfg['extras'].items()}
     cfg['packs']=[p for p in cfg['packs'] if p['id']!=pack['id']]
     cfg['titles']=[x for x in cfg['titles'] if x not in {r['title'] for r in pack['profiles']}]
     current=names(cfg)
-    for title in set(prev)-set(current):cfg["icons"].pop(title,None)
+    for title in set(prev)-set(current):
+        cfg['icons'].pop(title,None)
+        cfg.get('wheel_style',{}).pop(title,None)
+        for app,group in list(cfg.get('keyboard_rings',{}).items()):
+            if title in group:group.remove(title)
+            if not group:cfg['keyboard_rings'].pop(app)
+        if cfg.get('global_ring')==title:raise ValueError('请先为全局默认选择其他圆盘')
     remap={prev.index(title):i for i,title in enumerate(current)}
     for key in ('layers','direct'):cfg[key]=[cfg[key][i] for i in remap]
-    cfg['rules']={a:[m,remap[i]] for a,(m,i) in cfg['rules'].items() if i in remap}
     cfg['layer']=remap.get(cfg['layer'],0)
     cfg['extras']={a:[remap[i] for i in ids if i in remap] for a,ids in cfg['extras'].items()}
+    rules={}
+    for app,(enabled,idx) in cfg['rules'].items():
+        if idx in remap:rules[app]=[enabled,remap[idx]]
+        else:
+            ids=[remap[i] for i in linked.get(app,[]) if i in remap]
+            if not ids:ids=[current.index(n) for n in cfg.get('keyboard_rings',{}).get(app,[])]
+            if ids:
+                rules[app]=[enabled,ids[0]]
+                cfg['extras'][app]=ids[1:]
+                if app in APPS and ids==[APPS[app]] and not enabled:
+                    cfg.setdefault('implicit_apps',[]).append(app)
+            else:
+                cfg.get('app_labels',{}).pop(app,None)
+                cfg['extras'].pop(app,None)
+    cfg['rules']=rules
     validate(cfg)
 
-def rings(cfg,exe):
+def rings(cfg,exe,device='mouse'):
+    if cfg.get('global_ring'):
+        from studio_schema import active_wheels
+        return active_wheels(cfg,exe,device)
     first=layer_for(cfg,exe)
     extras=cfg.get('extras',{}).get(exe,[1] if first in (0,2,3) or first>=6 else [])
     return list(dict.fromkeys([first]+[i for i in extras if 0<=i<len(names(cfg))]))[:6]
@@ -253,8 +332,9 @@ def wheel_key(action):
     if not key or key.split('+')[-1] in (*DIRECT,'F13','F19','F20'):raise ValueError('请填写可用快捷键、音量或禁用')
     return key
 
-def ring_keys(cfg):
-    return {4:'8624',6:'893217',8:RING}[cfg.get('theme',{}).get('count',8)]
+def ring_keys(cfg,index=None):
+    from studio_schema import wheel_keys
+    return wheel_keys(cfg,index)
 
 def scale(cfg):
     return cfg.get('theme',{}).get('scale',100)/100

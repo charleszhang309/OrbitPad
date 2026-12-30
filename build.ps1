@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $src = 'development/source'
-python -m PyInstaller --clean --noconfirm --noupx --windowed --onedir --name OrbitPad --icon "$src/kine.ico" --add-data "$src/kine.ico;." --add-data "$src/kine-adobe.json;." --add-data "$src/kine-office.json;." --add-data "$src/via-demo.json;." --hidden-import pystray._win32 --exclude-module pytest --exclude-module numpy "$src/pad_center.py"
+python -m PyInstaller --clean --noconfirm --noupx --windowed --onedir --name OrbitPad --icon "$src/kine.ico" --add-data "$src/kine.ico;." --add-data "$src/kine-adobe.json;." --add-data "$src/kine-office.json;." --add-data "$src/via-demo.json;." --add-data "$src/lucide.json;." --add-data "$src/glyphs.dat;." --hidden-import pystray._win32 --exclude-module pytest --exclude-module numpy "$src/pad_center.py"
 if ($LASTEXITCODE) { throw 'Build failed' }
 python package_release.py
 if ($LASTEXITCODE) { throw 'Packaging failed' }

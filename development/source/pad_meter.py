@@ -1,5 +1,6 @@
 """Passive parameter display. Never sends keys or sets endpoint volume."""
 import ctypes as C
+from studio_words import tr
 import math,time
 from PIL import Image,ImageDraw
 from pad_wheel import font,S,blend
@@ -24,7 +25,7 @@ def gauge(title,value,lo,hi,caption,accent='#87ebda',muted=False):
     if f:d.arc(box(66),130,130+260*f,fill=accent,width=3*S)
     x,y=pt(130+260*f,65)
     d.ellipse((x-4*S,y-4*S,x+4*S,y+4*S),fill=accent)
-    for y,txt,sz,color in [(64,title,13,'#c7d2e7'),(94,caption,29,'white'),(131,'静音' if muted else 'K I N E',11,accent)]:
+    for y,txt,sz,color in [(64,title,13,'#c7d2e7'),(94,caption,29,'white'),(131,tr('静音') if muted else 'OrbitPad',11,accent)]:
         d.text((93*S,y*S),txt,font=font(sz,True),anchor='mm',fill=color)
     return im.resize((size,size),Image.Resampling.LANCZOS)
 
@@ -66,7 +67,7 @@ class Meter:
             v=round(100*self.endpoint.GetMasterVolumeLevelScalar())
             mute=bool(self.endpoint.GetMute())
             if (v,mute)!=self.last:
-                self.show(gauge('系统音量',v,0,100,str(v)+'%',muted=mute))
+                self.show(gauge(tr('系统音量'),v,0,100,str(v)+'%',muted=mute))
                 self.last=(v,mute)
             self.root.after(55,self.update)
         except Exception as exc:

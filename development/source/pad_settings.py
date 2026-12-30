@@ -45,6 +45,16 @@ def appearance(editor,f):
             preview()
         switch(left,v,310,y+10,change)
         if j!=2:tk.Frame(left,bg='#37383e').place(x=14,y=y+57,width=346,height=1)
+    label(f,281,25,'关盘时切换数字 / 宏模式',13)
+    mode=ttk.Combobox(f,values=['Pause','Scroll Lock','Print Screen','关闭'],state='readonly',font=(FONT,-13))
+    mode.place(x=462,y=18,width=155,height=34)
+    mode.current(pf.MODE_KEYS.index(cfg.get('mode_key','Pause')))
+    label(f,628,25,'KINE  ·  点按或长按',12)
+    def set_mode_key(event):
+        key=pf.MODE_KEYS[mode.current()]
+        cfg['mode_key']=key
+        editor.hint.configure(text='原键仍会触发系统功能，例如截图或滚动锁定。' if key in ('Print','Scroll') else '圆盘内保留原导航，仍可长按 5 切换模式。')
+    mode.bind('<<ComboboxSelected>>',set_mode_key)
     for j,(key,title,values,labels) in enumerate([
         ('scale','尺寸',[75,85,100,110,125],['75%','85%','100%','110%','125%']),
         ('opacity','不透明度',[65,75,85,95,100],['65%','75%','85%','95%','100%']),
@@ -104,3 +114,47 @@ def appearance(editor,f):
     Pill(options,'跟随圆盘',120,lambda:set_color('自动')).place(x=239,y=143,width=120,height=34)
     set_color(theme['color'])
     editor.hint.configure(text='强调色应用于全部圆盘。选择「跟随圆盘」可恢复每个圆盘的默认颜色。')
+
+def mouse_options(editor,parent):
+    cfg=editor.d
+    pane=tk.Frame(parent,bg=BG)
+    pane.place(x=0,y=0,width=804,height=575)
+    Pill(pane,'‹  偏好设置',113,pane.destroy).place(x=26,y=17,width=113,height=34)
+    label(pane,157,17,'鼠标侧键',22,TEXT,True)
+    top=card(pane,26,73,750,269)
+    def row(y,title,detail):
+        label(top,17,y,title,15,TEXT,True)
+        label(top,17,y+26,detail,13)
+        if y<155:tk.Frame(top,bg='#3a3d44').place(x=17,y=y+63,width=700,height=1)
+    row(15,'选择侧键','单击不触发原功能。底部鼠标总开关控制是否启用。')
+    row(98,'打开方式','长按 0.4 秒或双击。右键或 Esc 随时取消。')
+    label(top,17,181,'需要左键确认',15,TEXT,True)
+    description=label(top,17,207,'',13)
+    button=ttk.Combobox(top,state='readonly',values=['鼠标 4   ·   通常为后退','鼠标 5   ·   通常为前进'])
+    button.place(x=467,y=21,width=245,height=36)
+    button.current((cfg.get('mouse_button') or 2)-1)
+    button.bind('<<ComboboxSelected>>',lambda e:cfg.update(mouse_button=button.current()+1))
+    gesture=ttk.Combobox(top,state='readonly',values=['长按呼出 · 松手留盘','长按呼出 · 持续按住','双击呼出 · 留盘'])
+    gesture.place(x=467,y=104,width=245,height=36)
+    gesture.current(2 if cfg.get('mouse_gesture')=='double' else int(bool(cfg.get('mouse_release') or cfg.get('mouse_hold_click'))))
+    confirm=tk.BooleanVar(top,not cfg.get('mouse_release',False))
+    def update(event=None):
+        hold=gesture.current()==1
+        if not hold:confirm.set(True)
+        enabled=hold and not confirm.get()
+        cfg.update(mouse_gesture='double' if gesture.current()==2 else 'hold',
+                   mouse_release=enabled,mouse_hold_click=hold and confirm.get())
+        toggle.configure(state='normal' if hold else 'disabled')
+        description.configure(text=('越过外圈仍按方向选择，移回圆心松开取消。' if enabled else
+            '按住侧键时单击左键执行，直接松开侧键取消。') if hold else '留盘时使用左键确认。再点一次侧键可取消。')
+        heading.configure(text='松开确认' if enabled else '左键确认')
+        caption.configure(text='指向扇区，松开侧键' if enabled else '按住侧键，单击执行' if hold else '指向扇区，单击执行')
+    toggle=switch(top,confirm,666,194,update)
+    gesture.bind('<<ComboboxSelected>>',update)
+    for i,(mark,title,body) in enumerate([('↑','滚轮向上','上一个圆盘  ·  Scroll'),('↓','滚轮向下','下一个圆盘  ·  Pause'),('↖','左键确认','指向扇区，单击执行')]):
+        box=card(pane,26+i*254,356,241,132)
+        label(box,14,0,mark,28,MINT,True)
+        heading=label(box,16,44,title,16,TEXT,True)
+        caption=label(box,16,78,body,13)
+    update()
+    label(pane,27,512,'侧键和手势需要保存并应用。鼠标总开关即时生效，适用于所有发送同一侧键信号的鼠标。',13,MINT)

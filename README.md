@@ -2,61 +2,75 @@
 
 # OrbitPad
 
-**A Windows shortcut wheel that changes with the active app.**
+**A shortcut wheel for the app in front of you.**
 
 **English** · [Chinese edition](README.zh-CN.md)
 
-[Download for Windows x64](https://github.com/charleszhang309/OrbitPad/releases/latest/download/OrbitPad-windows-x64.zip) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/latest) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT license](LICENSE)
+[Windows releases](https://github.com/charleszhang309/OrbitPad/releases) · [Hardware guide](docs/hardware.md) · [Report a bug](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT](LICENSE)
 
-![OrbitPad switches between chat, editing and project navigation wheels](docs/images/demo.gif)
+![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
 
 </div>
 
-Open a new browser tab, jump to a file in VS Code, or copy a project link in Codex. Press **Ctrl + Alt + Space** in each app to open its shortcut wheel. An ordinary keyboard and mouse are enough.
+Keep one gesture and change what it does. Open a tab in your browser, find a file in VS Code or pick a model in Codex. OrbitPad brings the right set of commands to your pointer. A mouse is enough. You can share the same wheels with an optional keyboard or macro pad.
 
-> The Windows interface is currently in Simplified Chinese. The animation uses translated labels. The numbered guide below follows the sidebar from top to bottom.
+> This guide covers **0.4.0** on Windows 10 and 11 x64. Check the version on the release page. For a build from this checkout, see [Run from source](#run-from-source). The animation shows the optional **release to run** gesture.
 
-## Try your first shortcut
+## Your first wheel
 
-1. Download the [latest ZIP](https://github.com/charleszhang309/OrbitPad/releases/latest) for Windows 10 or 11 x64. The build is unsigned. Compare the ZIP’s SHA-256 with the release notes, then extract the entire folder.
-2. Run **OrbitPad.exe**. Close the control center and switch to Chrome or Edge. OrbitPad stays in the system tray.
-3. Press and release **Ctrl + Alt + Space**. Click the top segment to open a tab. To try the scroll gesture, open the wheel again, scroll to highlight an action, then click the center to confirm.
-4. Right-click inside the wheel to cycle through the app’s wheels. Press **Esc** to dismiss. Switching windows also closes the wheel.
+1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
+2. On a new install, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
+3. Switch to Chrome or Edge. Hold the trigger for **400 ms** and release it. Click the top segment for a new tab. Open the wheel again and scroll to switch wheels. Right-click or press **Esc** to dismiss. Changing windows also closes the wheel.
+4. Double-click the tray icon to return to the editor. In **Settings → General**, choose English or Simplified Chinese. First launch uses the Windows display language, with English as the fallback. Upgrades keep existing bindings.
 
-If the wheel does not appear, check whether another program has registered the same hotkey. Exit that program and restart OrbitPad.
+## Design around your apps
 
-## Set up your workspace
+![Wheel design with the app selector, live preview and action inspector](docs/images/v04-design.en.png)
 
-Double-click the tray icon to open the control center. Changes stay in a draft until you click the blue **Save and Apply** button at the bottom right.
+Pick an **app** first, then choose or create one of its **wheels**. The Windows desktop, an idle session with a desktop shell and apps without a rule use the global wheel. File Explorer windows keep their own rules. An app can have up to six wheels. Link the same wheel to several apps for shared edits, or duplicate it for an independent copy.
 
-| Sidebar | What you can do |
+- **Wheel design** — Click a segment to edit it. Drag to swap actions. Set its icon and color or open a subwheel. Choose 4, 6, 8, 10 or 12 segments.
+- **Apps** — Map executables to wheels, change the order and set the default. Pause automatic switching in **Settings → General**.
+- **Action library** — Find a built-in action, record a shortcut, insert text or open a local file, program or URL. Keep your own actions and prompts for reuse.
+- **Custom macros** — Combine up to 50 steps. Inspect the plan before testing one step or the whole sequence. Use a blank document. Tests send real input after a countdown. Press **Esc** to stop.
+- **Plug-ins** — Preview Office and Adobe shortcut packs, import a local preset or refresh the [catalog](https://github.com/charleszhang309/kine-bridge-plugins). App versions and keyboard layouts can change shortcut behavior.
+
+Press **Ctrl + K** to search, then **Ctrl + S** to save. Other edits stay in a draft while you switch pages. The input switches and Windows startup setting take effect immediately.
+
+![Reusable macros with a step list and editable details](docs/images/v04-macros.en.png)
+
+## Choose a gesture
+
+| In Settings → Mouse | Result |
 | --- | --- |
-| 1 · [Key assignments](docs/images/editor.png) | Click a segment to assign a shortcut. The [macro editor](docs/images/keypad.png) supports up to six steps with individual delays. |
-| 2 · My wheels | Select an executable and create or duplicate a wheel. Each app can have up to six. |
-| 3 · App rules | Set the default wheel and switch the keypad between numeric and macro modes per app. |
-| 4 · [Preset store](docs/images/store.png) | Preview and install Office or Adobe shortcut packs. Check shortcuts against your app version and keyboard layout. |
-| 5 · [Preferences](docs/images/settings.png) | Choose 4, 6 or 8 segments, adjust size and opacity, or enter an accent color such as `#80D5FF`. |
-| 6 · Dial settings | Assign up and down actions per app. The mapped KINE dial controls volume by default when the wheel is closed. |
-| 7 · VIA devices | Import a VIA layout and simulate bindings without writing to the keyboard. |
-| 8 · [About and updates](docs/images/about.png) | Read release notes, check for updates, or send feedback. |
+| Hold, then release · default | Release to leave the wheel open. Click an action. Press the trigger again, right-click or press Esc to cancel. |
+| Keep holding · require left-click | Aim while holding the trigger. Left-click to run. Release without clicking to cancel. |
+| Keep holding · left-click off | Aim in any direction, even past the rim. Release to run once. Return to the center and release to cancel. |
+| Double-click | Open with a double-click and choose with a left-click. |
+| Scroll trigger | Use a modifier and one scroll or tilt step to open. Left-click to choose. |
 
-Codex and ChatGPT share three wheels for chat controls, editing and project navigation. Some actions require a Codex workspace. Try macros in a blank document first.
+![Light theme, mouse input recording and gesture options](docs/images/v04-mouse.en.png)
 
-## Using a NOVA KINE
+OrbitPad recognizes the two Windows side buttons, middle, right, left, vertical scrolling and horizontal tilt. Add **Ctrl**, **Shift** or **Alt** in any combination. Left-click and scroll triggers require a modifier. A binding takes over the matching input on **all mice** that report it, including single taps on a bound side button. Proprietary buttons need to emit a supported Windows input. In **Settings → Scrolling**, choose wheel switching, action selection or off, and reverse the direction if needed.
 
-Dedicated controls have been tested on a USB LK-KINE with custom key assignments. The stock Fn key and volume dial need separate key codes. Back up your layout and read the [hardware guide](docs/hardware.md) before remapping. OrbitPad does not flash firmware or write key assignments.
+## Optional keyboard and pad
 
-Tap and release **Fn** to open the wheel. Use **Scroll** and **Pause** to switch wheels, or press **Print** to choose from a list. **Release Fn before pressing Print** because the firmware combination can reset the keyboard. Bluetooth, 2.4 GHz and other pads remain unverified.
+Turn on **Keyboard** for **Ctrl + Alt + Space** and the **Key layout** tab in the right panel. The main editor still opens on the wheel. Mapped pads support direct macros and normal number entry. The optional Codex assistant layer can use a tap for the original command, a hold for a temporary layer and a double tap to lock. Built-in prompt insertion checks for an empty, accessible composer and does not submit. That check only covers supported prompt actions. Review macros, pasted text and app shortcuts separately.
 
-## Updates, privacy and recovery
+A USB NOVA KINE with dedicated mappings has been tested. Tap and **release Fn** before pressing **Print** to list wheels. Holding both can trigger a firmware reset. Scroll Lock and Pause switch wheels while open. See the [hardware guide](docs/hardware.md) before changing a layout.
 
-- Select **One-click update** in the last sidebar section. OrbitPad checks the latest stable GitHub release, verifies the ZIP’s SHA-256 and asks before saving and restarting. A checksum does not authenticate the publisher.
-- Packaged builds store settings in `%LOCALAPPDATA%\OrbitPad\data\pad.json`. To return to the original build, exit from the tray, back up the data folder, rename `active-version` if present, then launch the original executable.
-- OrbitPad uses Windows Raw Input and sends shortcuts to the foreground window. The online [preset catalog](https://github.com/charleszhang309/kine-bridge-plugins) and update checker contact GitHub on request. No account or AI service is required.
+**Settings → VIA devices** reads a matching VIA definition and previews a mapping, including layouts without a dial. Importing a definition does not flash firmware. Applying a real map is a separate, confirmed operation that can persist on the device. Keep the keymap backup. Generic VIA layouts have simulator coverage. Bluetooth and 2.4 GHz remain unverified.
+
+## Data and updates
+
+- **Settings → General** exports or restores settings. A backup may contain local paths, macros and prompts in plain text. Keep it private. Only restore trusted files. Device mappings have separate backups.
+- The Windows ZIP uses `%LOCALAPPDATA%\OrbitPad\data\pad.json`. Older KINE installations may use `%LOCALAPPDATA%\KINEBridge03\data`. The first save of a pre-0.4 configuration creates a backup in `data\backups`.
+- **About & updates** checks GitHub for a newer stable build and verifies the download digest before restart. The checksum checks integrity. Verify the source of the release separately.
+- OrbitPad uses local Windows input hooks and sends actions to the foreground app. GitHub requests for updates and presets are optional. Actions that open sites or use third-party apps follow those apps’ policies. The ZIP requires no OrbitPad account and installs no Codex hook.
 
 ## Run from source
 
-Use Python 3.12 with Tk and PowerShell on Windows. Exit any running copy from the tray first. Run these commands in a writable checkout.
+Use PowerShell and Python 3.12 with Tk on Windows. Exit any running copy from the tray first. Start in a writable checkout.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -64,16 +78,6 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe development/source/pad_center.py --edit
 ```
 
-Source builds store settings in `development/data`. To run the test suite and build the Windows ZIP, exit OrbitPad and run the following commands from the project root.
+Source settings live in `development/data`. See [Contributing](CONTRIBUTING.md) for tests, packaging and demo rendering. To suggest a preset, [open an issue](https://github.com/charleszhang309/OrbitPad/issues/new) with the app version, keyboard layout and three shortcuts you use most.
 
-```powershell
-$env:Path = "$PWD\.venv\Scripts;$env:Path"
-New-Item -ItemType Directory simulation -Force | Out-Null
-python -m unittest discover -s development/tests -p "test_*.py" -v
-python -m pip install pyinstaller==6.22.3
-.\build.ps1
-```
-
-The ZIP appears in `dist`. See the [contribution guide](CONTRIBUTING.md) or [suggest a preset](https://github.com/charleszhang309/OrbitPad/issues/new) with the app version, keyboard layout and three shortcuts you use most.
-
-OrbitPad is an independent project released under the [MIT license](LICENSE). Product names belong to their respective owners.
+OrbitPad is an independent [MIT-licensed project](LICENSE). [Third-party notices](docs/third-party.md) apply to bundled components.

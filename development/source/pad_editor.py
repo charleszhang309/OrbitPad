@@ -75,8 +75,8 @@ class Editor:
         logo.create_text(44,22,text='OrbitPad',fill=TEXT,font=(FONT,-22,'bold'),anchor='w')
         logo.create_text(6,57,text='W I N D O W S    /    0.3',fill=SUB,font=(FONT,-11,'bold'),anchor='w')
         tk.Frame(side,bg='#303136').place(x=22,y=309,width=142,height=1)
-        for i,(icon,title) in enumerate([('','键位设计'),('','我的圆盘'),('','应用规则'),('','插件商店'),('','偏好设置'),('','滚轮设置'),('','VIA 设备'),('\ue946','关于与更新')]):
-            y=104+49*i+(22 if i>=4 else 0)
+        for i,(icon,title) in enumerate([('','键位设计'),('','我的圆盘'),('','应用规则'),('','插件商店'),('','偏好设置'),('','滚轮设置'),('','VIA 设备'),('\ue946','关于与更新'),('\ue8a5','动作库')]):
+            y=101+46*(4 if i==8 else i+1 if i>=4 else i)+(14 if 4<=i<8 else 0)
             row=tk.Canvas(side,bg=SIDE,cursor='hand2',highlightthickness=0)
             row.place(x=10,y=y,width=166,height=43)
             glyph=row.create_text(25,21,text=icon,font=('Segoe Fluent Icons',-17),fill=SUB)
@@ -172,10 +172,15 @@ class Editor:
         self.feedback.configure(wraplength=745,justify='left')
         btn('取消',556,587,93,self.close)
         btn('保存并应用',659,587,117,self.save,True)
-        for j,(key,x,width) in enumerate([('Ctrl',26,46),('Alt',78,39),('Space',123,66)]):
-            cap=tk.Label(body,bg=PANEL,fg=TEXT,font=('Segoe UI',-12,'bold'),text=key)
-            cap.place(x=x,y=592,width=width,height=25)
-        label('打开圆盘     ·     右键切盘     ·     Esc 关闭',200,593,12)
+        self.d.setdefault('mouse_enabled',bool(self.d.get('mouse_button')))
+        self.inputs={}
+        for j,(key,title) in enumerate([('keyboard_enabled','键盘'),('mouse_enabled','鼠标')]):
+            x=26+j*127
+            label(title,x,593,14,TEXT,True)
+            enabled=self.d.get(key,True) and (key!='mouse_enabled' or bool(self.d.get('mouse_button')))
+            flag=self.inputs[key]=tk.BooleanVar(w,enabled)
+            switch(body,flag,x+47,593,lambda k=key:self.toggle_input(k))
+        self.input_hint=label('总开关  ·  即时生效',287,594,12)
         btn('管理圆盘',670,73,105,lambda:self.page(1))
         self.display_mode()
         self.fill()
@@ -183,6 +188,25 @@ class Editor:
         w.geometry('990x650+%d+%d'%(max(0,(w.winfo_screenwidth()-990)//2),max(0,(w.winfo_screenheight()-650)//2)))
         w.lift()
         w.focus_force()
+    def toggle_input(self,key):
+        flag=self.inputs[key]
+        if getattr(self.c,'via_busy',False):
+            flag.set(not flag.get())
+            return
+        draft=deepcopy(self.c.cfg)
+        draft[key]=flag.get()
+        if key=='mouse_enabled' and flag.get() and not draft.get('mouse_button'):
+            draft['mouse_button']=self.d.get('mouse_button') or 2
+        try:self.c.cfg=pf.save(draft)
+        except (OSError,ValueError):
+            flag.set(not flag.get())
+            self.input_hint.configure(text='切换失败，请检查配置文件',fg='#ff967c')
+            return
+        self.d[key]=flag.get()
+        if key=='mouse_enabled' and not self.d.get('mouse_button') and draft.get('mouse_button'):
+            self.d['mouse_button']=draft['mouse_button']
+        self.c.apply_inputs()
+        self.input_hint.configure(text=('鼠标' if key=='mouse_enabled' else '键盘')+('已启用' if flag.get() else '已关闭')+'  ·  已保存',fg=MINT)
     def mode(self,i):
         try:pf.set_mode(self.d,self.app,i)
         except ValueError as exc:
@@ -272,11 +296,17 @@ class Editor:
         direct=self.tab=='direct'
         for t,b in self.tabs.items():b.configure(bg='#303943' if t==self.tab else '#26272d',fg=MINT if t==self.tab else SUB)
         self.heading.configure(text=f'{pf.names(self.d)[self.layer]}   ·   键 {self.key}',fg=TEXT)
-        if direct:self.timeline.place(x=676,y=277,width=100,height=34)
+        if direct and not self.row()[self.key][1].startswith('OP:'):self.timeline.place(x=676,y=277,width=100,height=34)
         else:self.timeline.place_forget()
         self.prompt.configure(text='快捷键序列' if direct else '快捷键')
         self.help.configure(text='示例   Ctrl+A > Ctrl+C\n最多 6 步，默认间隔 180 毫秒。切换窗口会停止后续动作。' if direct else '示例   Ctrl+Shift+P\n圆盘每个键支持一组快捷键。')
         name,keys=self.row()[self.key]
+        if keys.startswith('OP:'):
+            self.prompt.configure(text='动作库绑定')
+            self.help.configure(text='在「动作库」中更改分配。也可清空此键，重新设置快捷键。')
+            if keys.startswith('OP:L'):
+                tap=self.d.get('layer_taps',{}).get(pf.names(self.d)[self.layer]+'|'+self.key)
+                self.help.configure(text='单击 '+(tap[0] if tap else '无动作')+'，按住临时切层。双击锁定，再单击解锁。可在「动作库」解除组合键。')
         self.keys.set(keys)
         self.name.set(name)
     def edit_steps(self):
@@ -365,6 +395,7 @@ class Editor:
         self.row()[self.key]=pf.original(self.d,self.layer)[self.key]
         self.fill()
     def save(self):
+        if getattr(self.c,"via_busy",False):return
         self.collect()
         self.d.update(auto=self.auto.get(),single=self.single.get())
         if not self.d['follow']:self.d['layer']=self.layer
@@ -373,6 +404,8 @@ class Editor:
             if getattr(self,"hint",None):self.hint.configure(text=str(exc),fg='#ff967c')
             self.feedback.configure(text=str(exc),fg='#ff967c')
             return
+        self.c.apply_inputs()
+        self.c.router.mode_key=self.c.cfg.get('mode_key','Pause')
         self.c.router.wheel_rules=self.c.cfg['wheels']
         self.c.router.single=self.single.get()
         self.c.selected.clear()
@@ -381,10 +414,12 @@ class Editor:
         self.close()
         self.c.notice('已保存 · '+('宏模式，1–9 直接执行动作' if pf.is_macro(self.c.cfg,self.app) else '数字模式，1–9 输入数字'))
     def close(self,*args):
+        if getattr(self.c,"via_busy",False):return
         self.w.destroy()
         self.c.editor=None
         self.c.panel=None
     def page(self,n):
+        if getattr(self.c,"via_busy",False):return
         self.collect()
         if self.other:self.other.destroy();self.other=None
         self.hint=None
@@ -411,14 +446,21 @@ class Editor:
             return widget
         def button(x,y,width,t,cmd,primary=False):
             Pill(f,t,width,cmd,primary,35).place(x=x,y=y,width=width,height=35)
-        text(26,18,['','我的圆盘','应用规则','插件商店','偏好设置','滚轮设置','VIA 设备','关于与更新'][n],24,TEXT,True)
+        text(26,18,['','我的圆盘','应用规则','插件商店','偏好设置','滚轮设置','VIA 设备','关于与更新','动作库'][n],24,TEXT,True)
+        if n==4:
+            from pad_settings import mouse_options
+            button(147,16,110,'鼠标侧键',lambda:mouse_options(self,f))
+        if n==8:
+            from pad_library import library
+            library(self,f)
+            return
         if n==7:
             from pad_updates import about
             about(self,f)
             return
         if n==6:
             import pad_via
-            pad_via.editor(f,self.d,self.layer)
+            pad_via.editor(f,self.d,self.layer,self.c)
             return
         if n==2:
             w=tk.Frame(f,bg=BG)

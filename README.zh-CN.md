@@ -2,74 +2,75 @@
 
 # OrbitPad
 
-**随前台应用切换的 Windows 快捷键圆盘**
+**切换应用，圆盘就换成你需要的操作。**
 
 [英文版](README.md) · **简体中文**
 
-[下载 Windows 64 位版](https://github.com/charleszhang309/OrbitPad/releases/latest/download/OrbitPad-windows-x64.zip) · [更新日志](https://github.com/charleszhang309/OrbitPad/releases/latest) · [问题反馈](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 许可证](LICENSE)
+[下载 Windows 版](https://github.com/charleszhang309/OrbitPad/releases) · [硬件指南](docs/hardware.md) · [反馈问题](https://github.com/charleszhang309/OrbitPad/issues/new) · [MIT 开源协议](LICENSE)
 
-![在对话、编辑和项目导航三套圆盘之间切换](docs/images/demo.zh-CN.gif)
+![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
 
 </div>
 
-在浏览器里新建标签页，在 VS Code 里快速打开文件，在 Codex 里复制对话链接。切到不同应用，按同一组 **Ctrl + Alt + 空格** 就能打开对应的圆盘。用普通键盘和鼠标就能上手。
+在浏览器里新建标签页，在 VS Code 里找文件，回到 Codex 选择模型。用同一个手势，OrbitPad 会把当前应用的常用操作带到光标旁。只用鼠标就能上手，也可以让键盘和小键盘共用这套圆盘。
 
-## 第一次使用
+> 本文介绍 Windows 10 / 11 x64 上的 **0.4.0**。下载前请核对发布页的版本号，也可以[从源码运行](#从源码运行)。上方动图演示的是可选的「松手执行」手势。
 
-1. 从[最新版发布页](https://github.com/charleszhang309/OrbitPad/releases/latest)下载适用于 Windows 10 或 11 的 64 位压缩包。当前程序尚未签名，请先核对压缩包的 SHA-256 与发布页是否一致，再完整解压。
-2. 运行 **OrbitPad.exe**。关闭控制中心，切到 Chrome 或 Edge。程序会继续在系统托盘运行。
-3. 按下并松开 **Ctrl + Alt + 空格**，点击圆盘正上方的「新建标签页」。再打开一次圆盘，试试滚动选中动作，然后点击中心确认。
-4. 在圆盘内单击鼠标右键可切换到下一套圆盘。按 **Esc** 退出，切换窗口也会自动关闭圆盘。
+## 第一次打开圆盘
 
-如果圆盘没有出现，先检查其他程序是否占用了这组快捷键。退出冲突的程序后，重新启动 OrbitPad。
+1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
+2. 全新安装默认打开「鼠标」、关闭「键盘」。呼出键默认为鼠标**前侧键**。如果希望保留浏览器前进功能，或鼠标没有侧键，可进入「设置 → 鼠标设置 → 录入按键」，试试 **Ctrl + 鼠标中键**，再点「保存并应用」。
+3. 切到 Chrome 或 Edge。长按呼出键 **400 毫秒**，看到圆盘后松开，左键点击正上方就能新建标签页。再次呼出，滚动滚轮可以换盘。按右键或 Esc 取消，切换窗口也会自动关盘。
+4. 双击托盘图标回到控制中心。在「设置 → 全局设置」里切换简体中文或英文。首次启动跟随 Windows 显示语言，非中文系统默认英文。升级会保留已有绑定。
 
-## 配置自己的圆盘
+## 为每个应用设计圆盘
 
-双击托盘图标打开控制中心。修改会保留在草稿中，点击右下角的蓝色「保存并应用」后生效。
+![圆盘设计，左上选应用，右上选圆盘，右侧编辑动作](docs/images/v04-design.zh.png)
 
-![直接点击圆盘扇区，修改动作名称和快捷键](docs/images/editor.png)
+先选**应用**，再选或新建该应用的**圆盘**。每个应用最多关联六个圆盘，Windows 桌面、没有活动窗口时和未设置规则的应用（例如抖音客户端）使用全局默认盘。资源管理器的文件夹窗口沿用自己的规则。多个应用可以共用一个圆盘，改一次就都生效。想分别修改时，先复制一份。
 
-| 侧栏页面 | 可以做什么 |
+- **圆盘设计**　点击扇区编辑，拖动交换位置。图标、颜色和子圆盘都能单独设置，支持 4、6、8、10、12 个扇区。
+- **应用管理**　按程序关联圆盘、调整顺序、选定默认盘。在「设置 → 全局设置」里可以暂停自动切换。
+- **动作库**　搜索常用动作，录入快捷键，插入文字，打开文件、程序或网址，也能保存自己的动作和提示词。
+- **自定义宏**　组合最多 50 步。先预览，再测试单步或完整流程。倒计时结束后会向当前窗口发送真实输入，建议在空白文档中试用，按 Esc 可停止。
+- **插件商店**　预览 Office 和 Adobe 的快捷键预设，导入本地预设，或从 [GitHub 目录](https://github.com/charleszhang309/kine-bridge-plugins)刷新。不同应用版本和键盘布局可能使用不同快捷键。
+
+按 **Ctrl + K** 搜索，按 **Ctrl + S** 保存。切换页面会保留草稿。鼠标、键盘的总开关和登录自启设置即时生效。
+
+![自定义宏，左侧管理宏，右侧编辑并测试步骤](docs/images/v04-macros.zh.png)
+
+## 选择适合你的手势
+
+| 鼠标设置 | 操作 |
 | --- | --- |
-| 键位设计 | 点击扇区分配快捷键。独立宏最多支持六步，每一步都能单独设置延时。 |
-| 我的圆盘 | 选择程序，新建或复制圆盘。每个应用最多关联六套。 |
-| 应用规则 | 为每个应用指定默认圆盘，并让小键盘随前台应用切换数字模式和宏模式。 |
-| 插件商店 | 预览并安装 Office、Adobe 快捷键包。请根据应用版本和键盘布局核对快捷键。 |
-| 偏好设置 | 选择精简视图或完整视图，设置 4、6 或 8 个扇区，调整大小和透明度，也可以直接输入色值，例如 `#80D5FF`。 |
-| 滚轮设置 | 为不同程序分别设置上滚、下滚操作。圆盘关闭后，已映射的 KINE 滚轮默认调节系统音量。 |
-| VIA 设备 | 导入 VIA 布局并模拟按键绑定，不会写入键盘。 |
-| 关于与更新 | 查看版本和更新内容，检查更新，或直接反馈问题。 |
+| 长按留盘 · 默认 | 长按呼出，松手后保持打开。左键执行，再按一次呼出键、右键或 Esc 取消。 |
+| 持续按住 · 需要左键确认 | 按住呼出键，指向扇区后单击左键执行。直接松开呼出键会取消。 |
+| 持续按住 · 关闭左键确认 | 指向目标后松手执行一次。超出外圈仍按方向选择，移回圆心松手取消。 |
+| 双击留盘 | 双击呼出，单击左键确认。 |
+| 滚动呼出 | 按住修饰键，滚动或横向拨动一格呼出，左键确认。 |
 
-Codex 和 ChatGPT 共用「Codex」「编辑」「项目导航」三套圆盘。部分操作需要在 Codex 工作区使用。建议先在空白文档中测试新宏。
+![浅色主题下的鼠标输入和手势设置](docs/images/v04-mouse.zh.png)
 
-| 独立宏与键位设计 | 圆盘外观与自定义颜色 |
-| --- | --- |
-| ![小键盘键位编辑器](docs/images/keypad.png) | ![圆盘实时预览与取色器](docs/images/settings.png) |
+可识别 Windows 的前后侧键、中键、右键、左键、上下滚动和左右横滚，可以搭配 **Ctrl、Shift、Alt**。左键和滚动方向至少需要一个修饰键。绑定会接管**所有鼠标**上相同的输入，包括已绑定侧键的单击。其他厂商专用键需要先映射为系统可识别的输入。在「设置 → 滚轮设置」里可以选择换盘、选择动作、关闭滚轮控制或反转方向。
 
-<details>
-<summary>查看插件商店中的快捷键包</summary>
+## 可选的键盘和小键盘
 
-![插件商店](docs/images/store.png)
+打开「键盘」后，可使用 **Ctrl + Alt + 空格** 呼出圆盘，右侧也会出现「键盘布局」。首页默认仍编辑圆盘。已映射的小键盘可在数字输入和独立宏之间切换。为 Codex 添加 AI 助手并绑定组合层后，可短按保留原动作、长按临时切层、双击锁定。内置提示词会检查可访问的输入框是否为空，插入后不会自动发送。普通粘贴、自定义快捷键和宏需自行检查。
 
-</details>
+已在完成专用映射的 USB NOVA KINE 上进行过真机测试。轻按并**松开 Fn** 后再按 Print 可查看圆盘列表。切勿同时按住 Fn 和 Print，原厂组合可能重置键盘。开盘后 Scroll Lock 和 Pause 可直接换盘。改键前请看[硬件指南](docs/hardware.md)。
 
-## 搭配 NOVA KINE 使用
+「设置 → VIA 设备」可读取匹配的设备定义，预览键位分配，也支持没有滚轮的布局。导入定义不会刷写固件。实际改键需另行确认，写入结果可能在设备断电后保留，请妥善保存原键位备份。通用 VIA 设备目前以模拟测试为主，蓝牙和 2.4G 尚未完成真机验收。
 
-已在通过 USB 连接、配置过独立键码的 LK-KINE 上进行真机验证。原厂 Fn 和滚轮需要先映射到独立键码。改键前请备份原始布局，阅读[硬件说明和键码对照表](docs/hardware.md)。OrbitPad 不会刷写固件或改写键位。
+## 本地数据与更新
 
-轻按并松开 **Fn** 打开圆盘。按 **Scroll** 切到上一盘，按 **Pause** 切到下一盘，也可以按 **Print** 打开选盘列表。**务必先松开 Fn 再按 Print**，同时按住可能触发原厂重置功能。蓝牙、2.4 GHz 和其他小键盘尚未完成真机验证。
-
-## 更新、隐私与回退
-
-![关于与更新页面](docs/images/about.png)
-
-- 在「关于与更新」中点击「一键更新」。程序会检查 GitHub 最新正式版，核对压缩包的 SHA-256，确认后保存并重启。校验值只能检查文件完整性，不能代替发布者签名。
-- 发行版配置保存在 `%LOCALAPPDATA%\OrbitPad\data\pad.json`。如需回到最初版本，请先从托盘退出，备份整个配置目录，将其中的 `active-version` 文件重命名，再启动原始程序。没有该文件时可跳过重命名。
-- OrbitPad 通过 Windows 原始输入接口读取按键，向当前前台窗口发送快捷键。只有主动使用[在线预设目录](https://github.com/charleszhang309/kine-bridge-plugins)或检查更新时才会连接 GitHub。使用圆盘无需登录账号或调用人工智能服务。
+- 在「设置 → 全局设置」导出或恢复配置。备份可能含有本地路径、宏和明文提示词，请妥善保管，只恢复可信文件。设备键位另有独立备份。
+- Windows 压缩包版使用 `%LOCALAPPDATA%\OrbitPad\data\pad.json`。旧版 KINE 安装可能使用 `%LOCALAPPDATA%\KINEBridge03\data`。首次保存 0.4 之前的配置时，原文件会备份到 `data\backups`。
+- 「关于与更新」可检查 GitHub 上的更新版本，下载后核对摘要再重启。摘要用于检查文件完整性，仍需核对发布来源。
+- OrbitPad 在本机处理 Windows 输入，并把操作发送到前台应用。检查更新和刷新预设时会访问 GitHub。打开网站或调用外部工具时，数据由对应应用处理。无需注册 OrbitPad 账号，压缩包不会安装 Codex 钩子。
 
 ## 从源码运行
 
-使用带有 Tk 的 Python 3.12 和 Windows PowerShell。先从托盘退出正在运行的 OrbitPad，再在可写的项目根目录执行以下命令。
+使用 Windows PowerShell 和带 Tk 的 Python 3.12。先从托盘退出已运行的副本，再在可写的项目目录运行以下命令。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -77,16 +78,6 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe development/source/pad_center.py --edit
 ```
 
-源码版配置保存在 `development/data`。如需运行测试并打包，请先退出程序，再在项目根目录执行以下命令。
+源码版将配置保存在 `development/data`。测试、打包与生成演示图的步骤见[贡献指南](CONTRIBUTING.md)。想要新的预设，欢迎[提交建议](https://github.com/charleszhang309/OrbitPad/issues/new)，附上应用版本、键盘布局和最常用的三个快捷键。
 
-```powershell
-$env:Path = "$PWD\.venv\Scripts;$env:Path"
-New-Item -ItemType Directory simulation -Force | Out-Null
-python -m unittest discover -s development/tests -p "test_*.py" -v
-python -m pip install pyinstaller==6.22.3
-.\build.ps1
-```
-
-生成的压缩包位于 `dist` 目录。欢迎阅读[贡献指南](CONTRIBUTING.md)，或[提交预设建议](https://github.com/charleszhang309/OrbitPad/issues/new)，告诉我们应用版本、键盘布局和你最常用的三个快捷键。
-
-OrbitPad 是独立项目，源码采用 [MIT 许可证](LICENSE)。各产品名称归相应权利人所有。
+OrbitPad 是采用 [MIT 协议](LICENSE)的独立开源项目。随附组件适用各自的[第三方许可](docs/third-party.md)。

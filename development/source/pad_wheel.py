@@ -2,6 +2,28 @@ from functools import lru_cache
 import math,os
 from PIL import Image,ImageDraw,ImageFont
 from pad_profiles import *
+import pad_catalog as catalog_actions
+from studio_words import tr
+import studio_schema as model
+
+@lru_cache(1)
+def atlas():
+    import zipfile
+    with zipfile.ZipFile(Path(__file__).with_name('glyphs.dat')) as file:
+        return {key:file.read(key) for key in file.namelist()},json.loads(file.read('aliases.json'))
+
+@lru_cache(192)
+def glyph(name,tone):
+    import io
+    try:
+        data,aliases=atlas()
+        name=aliases.get(name,name)
+        if name not in data:name='command'
+        with Image.open(io.BytesIO(data[name])) as mask:
+            result=Image.new('RGBA',mask.size,tone)
+            result.putalpha(mask.getchannel('A'))
+            return result
+    except (OSError,KeyError,ValueError):return None
 W,H=580,632
 CX,CY=290,306
 S=3
@@ -11,7 +33,13 @@ TEXT='#f2f6ff'
 SUB='#acb8cf'
 @lru_cache(64)
 def font(n,bold):
-    return ImageFont.truetype(str(Path(os.environ['WINDIR'])/'Fonts'/('msyhbd.ttc' if bold else 'msyh.ttc')),n*S)
+    base=Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
+    for normal,heavy in [('msyh.ttc','msyhbd.ttc'),('segoeui.ttf','segoeuib.ttf'),('arial.ttf','arialbd.ttf')]:
+        path=base/(heavy if bold else normal)
+        if path.is_file():
+            try:return ImageFont.truetype(str(path),n*S)
+            except OSError:pass
+    return ImageFont.load_default(size=n*S)
 def hit(x,y,keys=RING):
     if 55<=y<=92 and 19<=x<559:return ('layer',int((x-19)//90))
     if 12<=y<=46 and 333<=x<=445:return ('mode',None)
@@ -29,8 +57,9 @@ def hit(x,y,keys=RING):
 def paint(cfg,idx,key,exe,ready=True,rotated=False):
     im=Image.new('RGB',(W*S,H*S),BG)
     g=ImageDraw.Draw(im)
-    col=cfg.get('theme',{}).get('color','自动')
-    if col=='自动':col=ACCENTS[idx%len(ACCENTS)]
+    col=model.accent(cfg,idx) if 'theme' in cfg else ACCENTS[idx%len(ACCENTS)]
+    colors=model.style(cfg,idx).get('colors',{})
+    keyboard=cfg.get('keyboard_enabled',True)
     from PIL.ImageColor import getrgb
     def contrast(c):
         r,g,b=getrgb(c)
@@ -39,7 +68,8 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     badge='#101827' if contrast(col)>145 else '#ffffff'
     def resize(image,w,h):
         return image.resize((round(w*scale(cfg)),round(h*scale(cfg))),Image.Resampling.LANCZOS)
-    layer=cfg['layers'][idx]
+    layer={k:model.slot(cfg,idx,k) for k in model.KEYS}
+    if cfg.get('_return'):layer['5']=['返回上一级','']
     from pad_icons import thumb
     def icon(key,x,y):
         pic=thumb(cfg.get('icons',{}).get(names(cfg)[idx],{}).get(key),24*S)
@@ -48,7 +78,11 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     def box(coords,r,fill,border=None):
         g.rounded_rectangle(tuple(int(z*S) for z in coords),r*S,fill,outline=border,width=S)
     def txt(x,y,s,size=14,color=TEXT,b=False,anchor='mm',width=180):
+        s=tr(s)
         while size>9 and font(size,b).getlength(s)>width*S:size-=1
+        if font(size,b).getlength(s)>width*S:
+            while s and font(size,b).getlength(s+'…')>width*S:s=s[:-1]
+            s+='…'
         g.text((round(x*S),round(y*S)),s,font=font(size,b),fill=color,anchor=anchor)
     def circle(r,color,outline=None):
         box((CX-r,CY-r,CX+r,CY+r),r,color,outline)
@@ -64,36 +98,45 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     txt(300,29,'拖动',12,SUB)
     macro=cfg.get('macro',False)
     tone='#ffca83' if macro else '#6be6cc'
-    box((333,13,445,46),9,'#362e25' if macro else '#193537')
-    txt(379,29,'宏模式' if macro else '数字模式',14,tone,True)
-    for coords in [[(416,26),(430,26),(426,22)],[(430,32),(416,32),(420,36)]]:
-        g.line([(x*S,y*S) for x,y in coords],fill=tone,width=3)
+    if keyboard:
+        box((333,13,445,46),9,'#362e25' if macro else '#193537')
+        txt(376,29,'宏模式' if macro else '数字模式',14,tone,True,width=74)
+        for coords in [[(416,26),(430,26),(426,22)],[(430,32),(416,32),(420,36)]]:
+            g.line([(x*S,y*S) for x,y in coords],fill=tone,width=3)
     box((456,13,523,46),8,PANEL)
     txt(489,29,'编辑',13)
     txt(548,29,'×',22,SUB)
     choices=cfg.get('_rings',list(range(6)))
     for i,idx2 in enumerate(choices):
-        n=names(cfg)[idx2]
+        n=model.title(cfg,idx2)
         x=19+90*i
         box((x,55,x+86,91),9,col if idx2==idx else PANEL)
         txt(x+43,73,n,13,badge if idx2==idx else SUB,True,width=77)
-    keys=ring_keys(cfg)
+    keys=ring_keys(cfg,idx)
     arc=360/len(keys)
     active=key if rotated else cfg.get('_hover')
-    base=disc(keys,active,col)
+    base=disc(keys,active,colors.get(active,col))
     im.paste(base,((CX-202)*S,(CY-202)*S),base)
     for i,k in enumerate(keys):
         angle=i*arc-90
         chosen=k==active
-        x,y=point(angle,138)
-        tone=ink if chosen else '#cad5ec'
+        x,y=point(angle,140 if len(keys)<=8 else 145)
+        tone=colors.get(k,ink if chosen else '#cad5ec')
+        if contrast(tone)<100:tone='#e7efff'
         label=layer[k][0]
         symbol=action_mark(label)
-        has_image=icon(k,x-12,y-13)
+        show_key=keyboard and k.isdecimal()
+        icon_x=x-12 if show_key else x
+        has_image=icon(k,icon_x,y-13)
+        if not has_image and (cfg.get('schema_version') or not show_key) and not layer[k][1].startswith('LR:'):
+            pic=glyph(catalog_actions.icon_for(*layer[k]),tone)
+            if pic:
+                im.paste(pic,(round(icon_x*S-pic.width/2),round((y-13)*S-pic.height/2)),pic)
+                has_image=True
         if not has_image and layer[k][1] in ('LR:Exposure','LR:Contrast','LR:Highlights','LR:Shadows','LR:Temperature','LR:Tint','LR:Whites','LR:Blacks'):
             a=layer[k][1][3:]
-            x0,y0=round((x-12)*S),round((y-13)*S)
-            def dot(r):
+            x0,y0=round(icon_x*S),round((y-13)*S)
+            def dot(r,x0=x0,y0=y0):
                 return (x0-r*S,y0-r*S,x0+r*S,y0+r*S)
             if a=='Exposure':
                 for angle0 in range(0,360,45):
@@ -113,33 +156,44 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
                     g.pieslice(dot(7),start,start+(360 if a=='Whites' else 180),fill=tone)
             has_image=True
         if not has_image and symbol:
-            xy=(round((x-12)*S),round((y-13)*S))
+            xy=(round(icon_x*S),round((y-13)*S))
             if label in ('向左旋转','向右旋转','自动求和'):
-                txt(x-12,y-13,{'向左旋转':'↶','向右旋转':'↷','自动求和':'Σ'}[label],18,tone,True)
+                txt(icon_x,y-13,{'向左旋转':'↶','向右旋转':'↷','自动求和':'Σ'}[label],18,tone,True)
             else:
                 face=marks()
                 if face:g.text(xy,symbol,font=face,fill=tone,anchor='mm')
                 else:symbol=''
         z=x+13 if has_image or symbol else x
-        box((z-9,y-22,z+9,y-4),7,col if chosen else '#39445a')
-        txt(z,y-13,k,11,badge if chosen else '#d1dce7',True)
-        txt(x,y+12,label,14,ink if chosen else '#edf2ff',True,width=91 if i%2 else 94)
+        if show_key:
+            box((z-9,y-22,z+9,y-4),7,col if chosen else '#39445a')
+            txt(z,y-13,k,11,badge if chosen else '#d1dce7',True)
+        txt(x,y+12,label,14 if len(keys)<=8 else 12,tone if chosen else '#edf2ff',True,
+            width=91 if len(keys)<=8 else 71 if len(keys)==10 else 64)
     from pad_lightroom import hint
     center=key if rotated else '5'
-    if not icon(center,CX,CY-41):
-        txt(CX,CY-41,names(cfg)[idx],12,'#acc0ce',True,width=106)
-    txt(CX,CY-11,layer[center][0],18,ink,True,width=139)
-    txt(CX,CY+14,hint(layer[center][1]) or '点击编辑分配',12,'#dce6ef',width=126)
-    box((CX-44,CY+32,CX+44,CY+53),10,'#222f3a')
-    txt(CX,CY+42,'5 / Enter 确认' if rotated else '5  ·  直选',11,'#c1d3df',True,width=81)
+    if cfg.get('_return') or not icon(center,CX,CY-41):
+        txt(CX,CY-41,model.title(cfg,idx),12,'#acc0ce',True,width=106)
+    tint=colors.get(center,ink)
+    txt(CX,CY-11,layer[center][0],18,tint if contrast(tint)>110 else '#edf2ff',True,width=139)
+    code=layer[center][1]
+    detail=catalog_actions.describe(cfg,code) if code.startswith(('OD:','OX:','OM:','OR:','OW:')) else hint(code)
+    if cfg.get('_return') and center=='5':detail='返回'
+    txt(CX,CY+14,detail or '点击编辑分配',12,'#dce6ef',width=126)
+    box((CX-48,CY+32,CX+48,CY+53),10,'#222f3a')
+    help_text='5 / Enter 确认' if rotated else '5  ·  直选'
+    if cfg.get('_release'):help_text='松手执行'
+    elif cfg.get('_mouse'):help_text='左键确认'
+    txt(CX,CY+42,help_text,11,'#c1d3df',True,width=89)
     for i,k in enumerate('0/*'):
         x=20+180*i
         box((x,519,x+175,570),10,PANEL,col if k==key else None)
         if not icon(k,x+24,544):txt(x+24,544,k,18,ink,True)
         txt(x+47,544,layer[k][0],14,TEXT,True,'lm',119)
-    status='USB' if ready else '鼠标模式'
-    txt(290,589,status+'   ·   滚轮或 ± 选择   ·   5 / Enter 确认   ·   长按 5 切模式   ·   小数点换层',13,SUB,width=536)
-    txt(290,613,'已选  '+key+'   '+layer[key][0]+'    '+layer[key][1],12,ink,width=530)
+    footer='滚轮或 ± 选择   ·   5 / Enter 确认   ·   长按 5 切模式   ·   小数点换层'
+    if cfg.get('_mouse'):footer='指向扇区松手执行   ·   回到圆心取消' if cfg.get('_release') else '左键确认   ·   右键或 Esc 取消'
+    txt(290,589,footer,13,SUB,width=536)
+    shown=active if active in layer else key
+    txt(290,613,tr('已选')+'   '+tr(layer[shown][0])+'    '+tr(catalog_actions.describe(cfg,layer[shown][1])),12,ink,width=530)
     if cfg.get('compact'):
         image=resize(im.crop(((CX-202)*S,(CY-202)*S,(CX+202)*S,(CY+202)*S)),404,404)
         image.putalpha(coverage(image.width).point(lambda a:round(a*.953)))
@@ -154,15 +208,15 @@ def chooser(cfg,exe,choices,active):
     im=Image.new('RGB',(420*S,(100+len(choices)*56)*S),BG)
     d=ImageDraw.Draw(im)
     def label(x,y,text,sz,color,b=False):
-        d.text((x*S,y*S),text,fill=color,font=font(sz,b),anchor='lm')
+        d.text((x*S,y*S),tr(text),fill=color,font=font(sz,b),anchor='lm')
     label(22,30,'切换圆盘',19,TEXT,True)
     label(154,31,exe[:22],13,SUB)
     for j,i in enumerate(choices):
         y=60+j*56
-        tone=ACCENTS[i%6]
+        tone=model.accent(cfg,i)
         d.rounded_rectangle((16*S,y*S,404*S,(y+48)*S),12*S,fill=tone if active==i else PANEL)
         label(32,y+24,str(j+1),15,BG if active==i else tone,True)
-        label(72,y+24,names(cfg)[i],16,BG if active==i else TEXT,True)
+        label(72,y+24,model.title(cfg,i),16,BG if active==i else TEXT,True)
     label(25,im.height//S-21,'滚轮选择    ·    Enter 确认    ·    Esc 取消',13,SUB)
     return im.resize((420,im.height//S),Image.Resampling.LANCZOS)
 
