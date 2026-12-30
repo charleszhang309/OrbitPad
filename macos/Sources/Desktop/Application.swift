@@ -1,0 +1,184 @@
+import AppKit
+import SwiftUI
+import Combine
+
+@main
+@MainActor
+struct OrbitPad {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = ApplicationDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}
+
+@MainActor
+final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
+    private let runtime = Runtime()
+    private lazy var studio = Studio(runtime,personal:CommandLine.arguments.contains("--personal"))
+    private var item: NSStatusItem?
+    private var window: NSWindow?
+    private var observer: AnyCancellable?
+    private var wasDirty = false
+    private var previousLanguage: Language?
+    private var previousPalette: Palette?
+    private var l: Language { studio.l }
+    private var duplicate = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if let id = Bundle.main.bundleIdentifier,
+           let other = NSRunningApplication.runningApplications(withBundleIdentifier:id).first(where:{ $0.processIdentifier != getpid() && !$0.isTerminated }) {
+            duplicate = true
+            other.activate(options:[])
+            NSApp.terminate(nil); return
+        }
+        let first = !FileManager.default.fileExists(atPath:ProfileStore.local.location.path)
+        // Load a damaged profile into recovery mode before installing callbacks.
+        _ = studio
+        runtime.openStudio = { [weak self] in self?.showStudio() }
+        runtime.stateChanged = { [weak self] in self?.refreshStatus() }
+        let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
+        item = status
+        status.button?.image = mark()
+        status.button?.setAccessibilityLabel("OrbitPad")
+        let menu = NSMenu(title:"OrbitPad")
+        menu.delegate = self; status.menu = menu
+        runtime.start(studio.draft.base)
+        updateInterface()
+        observer = studio.$draft.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.updateInterface() }
+        }
+        refreshStatus()
+        if first || studio.recovery || !runtime.access.ready || CommandLine.arguments.contains("--studio") { showStudio() }
+    }
+
+    private func mark() -> NSImage {
+        let image = NSImage(size:NSSize(width:20,height:18),flipped:false) { _ in
+            NSColor.black.setFill()
+            for (i,h) in [9.0,17.0,13.0,7.0].enumerated() {
+                let rect = NSRect(x:1+CGFloat(i)*5,y:(18-h)/2,width:3,height:h)
+                NSBezierPath(roundedRect:rect,xRadius:1.5,yRadius:1.5).fill()
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+    private func refreshStatus() {
+        let state = runtime.access.ready ? studio.draft.base.inputDescription : l("需要授权","Permission needed")
+        item?.button?.toolTip = "OrbitPad · " + state
+    }
+    private func updateInterface() {
+        if previousLanguage != l {
+            previousLanguage = l; setupMainMenu()
+            window?.title = "OrbitPad · " + l("控制中心","Control Center")
+            refreshStatus()
+        }
+        if studio.dirty != wasDirty { wasDirty = studio.dirty; window?.isDocumentEdited = wasDirty }
+        if previousPalette != studio.p.palette {
+            previousPalette = studio.p.palette
+            switch studio.p.palette {
+            case .system: NSApp.appearance = nil
+            case .dark: NSApp.appearance = NSAppearance(named:.darkAqua)
+            case .light: NSApp.appearance = NSAppearance(named:.aqua)
+            }
+        }
+    }
+    @discardableResult private func add(_ menu: NSMenu, _ title: String, _ action: Selector?, _ key: String = "") -> NSMenuItem {
+        let item = NSMenuItem(title:title,action:action,keyEquivalent:key)
+        item.target = self
+        if action == nil { item.isEnabled = false }
+        menu.addItem(item)
+        return item
+    }
+    func menuNeedsUpdate(_ menu:NSMenu) {
+        menu.removeAllItems()
+        add(menu,"OrbitPad  ·  macOS",nil)
+        add(menu,runtime.access.ready ? studio.draft.base.inputDescription : l("权限尚未就绪","Permission needed"),nil)
+        menu.addItem(.separator())
+        add(menu,l("打开控制中心…","Open Control Center…"),#selector(showStudio),"o")
+        add(menu,l("鼠标设置…","Mouse Settings…"),#selector(openMouse))
+        add(menu,l("设置与权限…","Settings & Permissions…"),#selector(openSettings),",")
+        menu.addItem(.separator())
+        let mouse = add(menu,l("启用鼠标","Enable Mouse"),#selector(toggleMouse))
+        mouse.state = studio.p.mouse_enabled ? .on : .off
+        let keyboard = add(menu,l("启用键盘","Enable Keyboard"),#selector(toggleKeyboard))
+        keyboard.state = studio.p.keyboard_enabled ? .on : .off
+        if runtime.testing { add(menu,l("停止测试","Stop Test"),#selector(stopTest)) }
+        menu.addItem(.separator())
+        add(menu,l("退出 OrbitPad","Quit OrbitPad"),#selector(quit),"q")
+    }
+
+    private func setupMainMenu() {
+        let main = NSMenu()
+        let appMenu = NSMenu(title:"OrbitPad")
+        main.addItem(withTitle:"OrbitPad",action:nil,keyEquivalent:"").submenu = appMenu
+        add(appMenu,l("设置…","Settings…"),#selector(openSettings),",")
+        add(appMenu,l("退出 OrbitPad","Quit OrbitPad"),#selector(quit),"q")
+        let edit = NSMenu(title:l("编辑","Edit"))
+        main.addItem(withTitle:edit.title,action:nil,keyEquivalent:"").submenu = edit
+        add(edit,l("撤销","Undo"),#selector(undoEdit),"z")
+        add(edit,l("重做","Redo"),#selector(redoEdit),"Z")
+        edit.addItem(.separator())
+        for (name,sel,key) in [
+            (l("剪切","Cut"),#selector(NSText.cut(_:)),"x"), (l("复制","Copy"),#selector(NSText.copy(_:)),"c"),
+            (l("粘贴","Paste"),#selector(NSText.paste(_:)),"v"),(l("全选","Select All"),#selector(NSText.selectAll(_:)),"a")
+        ] { edit.addItem(withTitle:name,action:sel,keyEquivalent:key) }
+        edit.addItem(.separator())
+        add(edit,l("搜索","Find"),#selector(quickFind),"k")
+        add(edit,l("保存并应用","Save & Apply"),#selector(save),"s")
+        edit.addItem(withTitle:l("关闭窗口","Close Window"),action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
+        NSApp.mainMenu = main
+    }
+    @objc private func quickFind() { studio.search = true }
+    @objc private func save() { if studio.dirty { studio.save() } }
+    @objc private func undoEdit() {
+        if let editor = window?.firstResponder as? NSTextView, let undo = editor.undoManager, undo.canUndo { undo.undo() }
+        else { studio.undo() }
+    }
+    @objc private func redoEdit() {
+        if let editor = window?.firstResponder as? NSTextView, let undo = editor.undoManager, undo.canRedo { undo.redo() }
+        else { studio.redo() }
+    }
+
+    @objc private func showStudio() {
+        runtime.cancel()
+        if window == nil {
+            let visible = NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1280,height:800)
+            let size = NSSize(width:min(1160,visible.width-24),height:min(770,visible.height-48))
+            let w = NSWindow(contentRect:NSRect(origin:.zero,size:size),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+            w.isReleasedWhenClosed = false; w.delegate = self
+            w.title = "OrbitPad · " + l("控制中心","Control Center")
+            w.contentMinSize = NSSize(width:1010,height:660)
+            let hosted = NSHostingView(rootView:StudioWindow().environmentObject(studio).environmentObject(runtime))
+            hosted.sizingOptions = [.minSize]
+            w.contentView = hosted
+            w.setContentSize(size)
+            w.center()
+            w.setFrameAutosaveName("OrbitPadStudio")
+            window = w
+        }
+        NSApp.activate(ignoringOtherApps:true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+    @objc private func openMouse() { studio.tab = .mouse; studio.page = .settings; showStudio() }
+    @objc private func openSettings() { studio.tab = .general; studio.page = .settings; showStudio() }
+    @objc private func toggleMouse() { studio.master(true,on:!studio.p.mouse_enabled) }
+    @objc private func toggleKeyboard() { studio.master(false,on:!studio.p.keyboard_enabled) }
+    @objc private func stopTest() { runtime.cancel(.stopped) }
+    @objc private func quit() { NSApp.terminate(nil) }
+    func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool { showStudio(); return true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { false }
+    func windowShouldClose(_ sender:NSWindow) -> Bool { studio.canClose() }
+    func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
+        if duplicate { return .terminateNow }
+        runtime.cancel()
+        return studio.canClose() ? .terminateNow : .terminateCancel
+    }
+    func applicationWillTerminate(_ notification:Notification) {
+        if !duplicate { runtime.stop() }
+        if let item { NSStatusBar.system.removeStatusItem(item) }
+    }
+}

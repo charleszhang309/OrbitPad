@@ -1,0 +1,251 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+enum Page: String, CaseIterable, Identifiable {
+    case design, apps, library, macros, plugins, settings, about
+    var id: String { rawValue }
+    func title(_ l: Language) -> String {
+        switch self {
+        case .design: return l("圆盘设计","Wheel Designer")
+        case .apps: return l("应用管理","Applications")
+        case .library: return l("动作库","Action Library")
+        case .macros: return l("自定义宏","Macros")
+        case .plugins: return l("插件商店","Plugin Store")
+        case .settings: return l("设置","Settings")
+        case .about: return l("关于与更新","About & Updates")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .design: return "circle.hexagongrid"
+        case .apps: return "macwindow.on.rectangle"
+        case .library: return "square.grid.2x2"
+        case .macros: return "bolt"
+        case .plugins: return "puzzlepiece.extension"
+        case .settings: return "slider.horizontal.3"
+        case .about: return "info.circle"
+        }
+    }
+}
+
+enum SettingsTab: String, CaseIterable, Identifiable {
+    case general, appearance, mouse, keyboard, scroll, via
+    var id: String { rawValue }
+    func title(_ l: Language) -> String {
+        switch self {
+        case .general: return l("全局设置","General")
+        case .appearance: return l("圆盘外观","Appearance")
+        case .mouse: return l("鼠标设置","Mouse")
+        case .keyboard: return l("键盘设置","Keyboard")
+        case .scroll: return l("滚轮设置","Scrolling")
+        case .via: return l("VIA 设备","VIA")
+        }
+    }
+}
+
+struct Review: Identifiable {
+    let id = UUID()
+    let title: String
+    let plan: Plan
+}
+
+@MainActor
+final class Studio: ObservableObject {
+    let runtime: Runtime
+    private var store: ProfileStore
+    @Published private(set) var draft: Draft
+    @Published var page = Page.design
+    @Published var tab = SettingsTab.general
+    @Published var app = Layout.global
+    @Published var index = 0
+    @Published var key = "8"
+    @Published var libraryToken = "OD:copy"
+    @Published var macroID = ""
+    @Published var step = 0
+    @Published var search = false
+    @Published var review: Review?
+    @Published var error = ""
+    @Published private(set) var recovery = false
+    @Published var layout = false
+    var p: Profile { draft.value }
+    var l: Language { p.language }
+    var dirty: Bool { draft.dirty }
+    var diskLocation: URL { store.location }
+    var slot: Slot { p.slot(index,key) }
+    var wheelID: String { p.titles[index] }
+    var useCount: Int { p.users(index).count }
+    private var lastWheel: [String:String] = [:]
+    private var restoreAllowed = false
+
+    init(_ runtime: Runtime, personal: Bool) {
+        self.runtime = runtime
+        var store = ProfileStore.local
+        do {
+            let p = try store.load(personal:personal)
+            draft = Draft(p)
+        } catch {
+            draft = Draft(Profile.fresh())
+            recovery = true
+            self.error = Language.system("无法读取当前配置。已暂停输入，原文件已保留。请在设置中恢复备份或重新载入。","Cannot load configuration. Input paused. The original file is intact. Restore a backup or reload in Settings.")
+        }
+        self.store = store
+        index = draft.value.globalIndex
+        if recovery { runtime.pause(true) }
+    }
+
+    func report(_ failure: Error) {
+        error = (failure as? Problem)?.message(l) ?? failure.localizedDescription
+    }
+    func go(_ next: Page) { page = next }
+    func select(app newApp: String) {
+        lastWheel[app] = wheelID
+        app = newApp
+        let ids = p.indices(newApp)
+        if let last = lastWheel[newApp], let i = p.titles.firstIndex(of:last), ids.contains(i) { index = i }
+        else { index = ids[0] }
+        key = p.keys(index)[0]
+    }
+    func select(wheel i: Int) {
+        guard p.indices(app).contains(i) else { return }
+        index = i; lastWheel[app] = p.titles[i]; key = p.keys(i)[0]
+    }
+    func advance(_ step: Int) {
+        let ids = p.indices(app)
+        select(wheel:ids[((ids.firstIndex(of:index) ?? 0)+step+ids.count)%ids.count])
+    }
+    func normalize() {
+        if app != Layout.global && p.rules[app] == nil { app = Layout.global }
+        if !p.indices(app).contains(index) { index = p.indices(app)[0] }
+        if !p.keys(index).contains(key) { key = p.keys(index)[0] }
+        if !p.keyboard_enabled { layout = false }
+        if p.macros[macroID] == nil { macroID = p.macros.keys.sorted().first ?? "" }
+        step = min(max(0,step),max(0,(p.macros[macroID]?.steps.count ?? 0)-1))
+        if libraryToken.hasPrefix("OX:") && p.custom_actions[String(libraryToken.dropFirst(3))] == nil { libraryToken = "OD:copy" }
+    }
+    @discardableResult
+    func change(_ group: String = "", _ edit: (inout Profile) throws -> Void) -> Bool {
+        var next = draft
+        do {
+            try next.change(group:group,edit)
+            if next.value != p { draft = next; normalize() }
+            return true
+        } catch { report(error); return false }
+    }
+    func field<V>(_ path: WritableKeyPath<PadFields,V>, group: String = "") -> Binding<V> {
+        Binding(get:{ self.p.fields[keyPath:path] }, set:{ value in self.change(group) { $0.fields[keyPath:path] = value } })
+    }
+    func undo() { draft.undo(); normalize() }
+    func redo() { draft.redo(); normalize() }
+    func discard(ask: Bool = true) {
+        guard !ask || confirm(l("放弃未保存的修改？","Discard unsaved edits?"), l("放弃","Discard")) else { return }
+        draft = Draft(draft.base); restoreAllowed = false; normalize()
+    }
+    func master(_ mouse: Bool, on: Bool) {
+        guard !recovery else { report(Problem.invalid); return }
+        do {
+            try draft.master(mouse:mouse,on:on,store:&store)
+            normalize(); runtime.apply(draft.base)
+        } catch { report(error) }
+    }
+    @discardableResult
+    func save() -> Bool {
+        guard !recovery || restoreAllowed else { report(Problem.invalid); return false }
+        do {
+            try draft.apply(to:&store)
+            if recovery { recovery = false; restoreAllowed = false; runtime.pause(false) }
+            runtime.apply(draft.base)
+            return true
+        } catch { report(error); return false }
+    }
+
+    func confirm(_ text: String, _ ok: String, info: String = "") -> Bool {
+        let panel = NSAlert()
+        panel.messageText = text; panel.informativeText = info
+        panel.addButton(withTitle:ok); panel.addButton(withTitle:l("取消","Cancel"))
+        return panel.runModal() == .alertFirstButtonReturn
+    }
+
+    func canClose() -> Bool {
+        guard dirty else { return true }
+        let panel = NSAlert()
+        panel.messageText = l("保存对圆盘的修改？","Save your edits?")
+        panel.informativeText = l("关闭后将丢失未保存的草稿。","Closing will discard the unsaved draft.")
+        for label in [l("保存","Save"),l("取消","Cancel"),l("不保存","Don’t Save")] { panel.addButton(withTitle:label) }
+        switch panel.runModal() {
+        case .alertFirstButtonReturn: return save()
+        case .alertThirdButtonReturn: discard(ask:false); return true
+        default: return false
+        }
+    }
+    func reload() {
+        guard !dirty || confirm(l("重新载入并放弃草稿？","Reload and discard the draft?"),l("载入","Reload")) else { return }
+        do {
+            var newStore = store
+            let configuration = try newStore.load()
+            draft = Draft(configuration); store = newStore
+            recovery = false; normalize(); runtime.pause(false); runtime.apply(configuration)
+        } catch { report(error) }
+    }
+    func exportConfig() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "OrbitPad-Mac.json"; panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try store.export(p,to:url) } catch { report(error) }
+    }
+    func importConfig(backup: Bool = false) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]; panel.canChooseDirectories = false
+        if backup { panel.directoryURL = store.backups }
+        guard panel.runModal() == .OK, let file = panel.url else { return }
+        do {
+            let data = try ProfileStore.read(file)
+            let (next,disabled) = try ProfileCodec.importing(data,into:p,app:app)
+            let details = l("仅从可信来源恢复。请检查快捷键、文件路径和宏。保存后才生效，两项输入开关保持原状。",
+                            "Only restore a trusted file. Review shortcuts, paths and macros. Input switches stay unchanged until you adjust them.")
+            let count = l("圆盘 \(next.layers.count) 个，停用 \(disabled) 个不兼容的绑定。","\(next.layers.count) wheels, \(disabled) incompatible bindings disabled.")
+            guard confirm(l("载入为草稿？","Load as draft?"),l("载入","Load"),info:count + "\n" + details) else { return }
+            try draft.replace(next)
+            restoreAllowed = true; normalize()
+            if next.layers.count > draft.base.layers.count, next.indices(app).contains(next.layers.count-1) {
+                select(wheel:next.layers.count-1)
+            }
+            go(.design)
+        } catch { report(error) }
+    }
+
+    func addWheel(copy: Bool) {
+        var i = 0
+        if change("", { p in i = try p.addWheel(to:self.app,copying:copy ? self.index : nil) }) { select(wheel:i) }
+    }
+    func link(_ ids: [Int]) { change { try $0.link(self.app,ids) } }
+    func assign(_ token: String) {
+        if change("", { p in
+            p.layers[self.index][self.key] = Slot(token)
+            if token.isEmpty {
+                p.icons[self.wheelID]?[self.key] = nil
+                p.wheel_style[self.wheelID]?.colors[self.key] = nil
+            }
+            try p.checkChildren()
+        }) { page = .design }
+    }
+    func addApplication() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = URL(fileURLWithPath:"/Applications")
+        panel.allowedContentTypes = [.applicationBundle]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let bundle = Bundle(url:url), let id = bundle.bundleIdentifier, id.isBundleID, id != Bundle.main.bundleIdentifier else {
+            report(Problem.invalid); return
+        }
+        let name = (bundle.object(forInfoDictionaryKey:"CFBundleDisplayName") as? String) ?? url.deletingPathExtension().lastPathComponent
+        if p.rules[id] == nil {
+            guard change("", { p in
+                try p.link(id,[p.globalIndex]); p.app_labels[id] = String(name.prefix(100))
+            }) else { return }
+        }
+        select(app:id)
+    }
+    func reviewAction(_ token: String, single: Int? = nil) {
+        do { review = Review(title:p.name(token),plan:try p.plan(for:token,single:single)) }
+        catch { report(error) }
+    }
+}
