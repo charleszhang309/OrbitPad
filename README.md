@@ -35,13 +35,20 @@ You can try the wheel with an ordinary mouse and keyboard. There is no account s
 | --- | --- |
 | ![Keypad editor](docs/images/keypad.png) | ![Live preview and color picker](docs/images/settings.png) |
 
+<details>
+<summary>Browse optional Adobe and Office presets</summary>
+
+![The preset store](docs/images/store.png)
+
+</details>
+
 ## Using a NOVA KINE
 
 The hardware integration has been exercised on a **USB LK-KINE** with special key assignments. Stock Fn and volume events do not automatically become dedicated controls. Read the [key map and compatibility notes](docs/hardware.md) before changing anything. The Windows app does not flash firmware or remap the keyboard. VIA JSON import is a layout simulator. Wireless modes and other pads have not been verified.
 
 ## Updates and privacy
 
-Open **关于与更新 → 一键更新** for the latest stable build. OrbitPad checks GitHub’s release metadata and the ZIP’s SHA-256, then offers to save and restart. Older builds are kept. Integrity checking is not a publisher signature.
+Open **关于与更新 → 一键更新** for the latest stable build. OrbitPad checks GitHub’s release metadata (with a published manifest fallback) and the ZIP’s SHA-256, then offers to save and restart. Older builds are kept. Integrity checking is not a publisher signature.
 
 ![About, release notes and GitHub links](docs/images/about.png)
 

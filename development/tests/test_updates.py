@@ -48,3 +48,11 @@ class Updates(unittest.TestCase):
         with patch.object(u,'urlopen',side_effect=TimeoutError):
             self.assertRaises(TimeoutError,u.latest)
             self.assertFalse(u.redirect(self.base))
+
+    def test_rate_limited(self):
+        import json
+        from urllib.error import HTTPError
+        response=io.BytesIO(json.dumps(self.doc).encode())
+        response.geturl=lambda:'https://release-assets.githubusercontent.com/manifest'
+        with patch.object(u,'urlopen',side_effect=[HTTPError(u.API,403,'rate limit',{},None),response]):
+            self.assertEqual(u.latest()[0],'8.2.4')

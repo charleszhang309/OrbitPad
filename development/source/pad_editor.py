@@ -72,8 +72,23 @@ class Editor:
             row.bind('<Button-1>',lambda e,i=i:self.page(i))
             row.bind('<Enter>',lambda e,row=row:row.configure(bg='#25262b'))
             row.bind('<Leave>',lambda e,row=row:row.configure(bg=SIDE))
-        tk.Label(side,text='NOVA KINE',font=(FONT,-15,'bold'),bg=side['bg'],fg=TEXT).place(x=22,y=566)
-        tk.Label(side,text='Windows   /   USB',font=(FONT,-13),bg=side['bg'],fg=SUB).place(x=22,y=597)
+        device=card(side,10,553,166,79)
+        dot=tk.Canvas(device,width=15,height=15,bg=CARD,highlightthickness=0)
+        dot.place(x=7,y=12)
+        status=tk.Label(device,font=(FONT,-13,'bold'),bg=CARD,fg=TEXT)
+        status.place(x=28,y=6)
+        detail=tk.Label(device,font=(FONT,-12),bg=CARD,fg=SUB)
+        detail.place(x=28,y=34)
+        def connection():
+            import hid
+            try:online=any(d['usage_page']==1 and d['usage']==6 for d in hid.enumerate(0x36b0,0x3124))
+            except OSError:online=False
+            dot.delete('all')
+            dot.create_oval(2,2,11,11,fill='#65dfbb' if online else MINT,outline='')
+            status.configure(text='NOVA KINE' if online else '鼠标与键盘')
+            detail.configure(text='USB 已连接' if online else '未连接小键盘')
+            w.after(4000,connection)
+        connection()
         def label(txt,x,y,size=14,fg=SUB,bold=False):
             a=tk.Label(body,text=txt,fg=fg,bg=BG,font=(FONT,-size,'bold' if bold else 'normal'),anchor='w')
             a.place(x=x,y=y)
@@ -144,7 +159,10 @@ class Editor:
         self.feedback.configure(wraplength=745,justify='left')
         btn('取消',556,587,93,self.close)
         btn('保存并应用',659,587,117,self.save,True)
-        label('更改会保留在草稿中，保存后生效',25,594,13)
+        for j,(key,x,width) in enumerate([('Ctrl',26,46),('Alt',78,39),('Space',123,66)]):
+            cap=tk.Label(body,bg=PANEL,fg=TEXT,font=('Segoe UI',-12,'bold'),text=key)
+            cap.place(x=x,y=592,width=width,height=25)
+        label('打开圆盘     ·     右键切盘     ·     Esc 关闭',200,593,12)
         btn('管理圆盘',670,73,105,lambda:self.page(1))
         self.display_mode()
         self.fill()
@@ -166,7 +184,7 @@ class Editor:
         self.active.place_configure(x=165,width=390)
         self.active.configure(text=scope+'  ·  '+('宏模式' if i else '数字模式')+('   /   待保存' if changed else ''),fg='#ffca83' if changed else MINT)
         if self.d['follow']:
-            msg='自动模式开启。右上模式只修改 '+scope+'，可在「应用规则」设置其他程序。'
+            msg='仅修改 '+scope+' 的输入模式。其他程序可在「应用规则」中设置。'
         else:msg='手动模式。右上模式对所有应用生效。'
         self.feedback.configure(text=msg+'  保存后生效。',fg=SUB)
     def rules(self,w):
@@ -464,7 +482,8 @@ class Editor:
                 else:text(671,y+7,'默认圆盘')
         elif n==3:
             import json
-            text(26,69,'本地目录    /    离线安装应用快捷键包，支持保存到文件。不会运行第三方代码。')
+            text(26,69,'快捷键预设',16,TEXT,True)
+            button(614,18,159,'GitHub 在线商店',lambda:online(self),True)
             def update(pack,remove):
                 if remove and not messagebox.askyesno('卸载配置包','将删除包内圆盘、修改和对应规则。继续？',parent=self.w):return
                 draft=deepcopy(self.d)
@@ -486,20 +505,24 @@ class Editor:
                     if pf.Path(path).stat().st_size>100000:raise ValueError('文件过大')
                     update(json.loads(pf.Path(path).read_text(encoding='utf-8-sig')),False)
                 except (OSError,ValueError) as e:warn(e)
+            from pad_store import online
+            from pad_glass import label
             for j,pack in enumerate(pf.catalog()):
-                y=124+j*159
+                panel=card(f,26,112+j*158,750,143)
                 active=any(p['id']==pack['id'] for p in self.d['packs'])
                 tone=pack['color']
-                tk.Frame(f,bg=tone).place(x=28,y=y,width=4,height=109)
-                text(52,y,pack['name'],21,tone,True)
-                text(52,y+42,'   ·   '.join(x['title'] for x in pack['profiles']),14,TEXT)
-                text(52,y+78,'v1   /   6 个应用   ·   '+('已加入配置' if active else '可安装')+'   ·   仅快捷键预设')
-                button(660,y,108,'卸载' if active else '安装',lambda p=pack,a=active:update(p,a),not active)
-                button(660,y+55,108,'保存包',lambda p=pack:download(p))
-            from pad_store import online
-            button(26,443,148,'导入本地包',import_pack)
-            button(600,443,166,'GitHub 在线商店',lambda:online(self),True)
-            text(193,450,'本地只接受内置包。在线商店可预览更新。',13)
+                badge=tk.Canvas(panel,bg=CARD,width=66,height=66,highlightthickness=0)
+                badge.place(x=14,y=17)
+                badge.lens=ImageTk.PhotoImage(surface(64,64,'#483136' if j==0 else '#253c55',16))
+                badge.create_image(1,1,anchor='nw',image=badge.lens)
+                badge.create_text(33,33,text=chr(0xe790 if j==0 else 0xe8a5),fill=tone,font=('Segoe Fluent Icons',-30))
+                label(panel,95,12,pack['name'],19,TEXT,True)
+                label(panel,95,50,'  ·  '.join(x['title'] for x in pack['profiles']),13)
+                label(panel,95,88,'v'+str(pack['version'])+'     /     6 个应用     /     '+('已加入配置' if active else '可安装'),12,tone)
+                Pill(panel,'卸载' if active else '安装',98,lambda p=pack,a=active:update(p,a),not active).place(x=621,y=22,width=98,height=34)
+                Pill(panel,'导出',98,lambda p=pack:download(p)).place(x=621,y=68,width=98,height=34)
+            button(26,447,144,'导入本地包',import_pack)
+            text(182,453,'仅导入与内置预设一致的配置。在线商店提供版本更新。',13)
         else:
             from pad_settings import appearance
             appearance(self,f)

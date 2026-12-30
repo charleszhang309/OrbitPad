@@ -1,17 +1,17 @@
 """User-initiated GitHub Releases updates. No shell command from the feed."""
-import hashlib,json,os,queue,re,shutil,subprocess,sys,tempfile,threading,webbrowser,zipfile
+import hashlib,json,os,queue,re,subprocess,sys,tempfile,threading,webbrowser,zipfile
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 
-VERSION='0.3.0'
+VERSION='0.3.1'
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO
 API='https://api.github.com/repos/'+REPO+'/releases/latest'
 ASSET='OrbitPad-windows-x64.zip'
-NOTES=['声波图标与全新控制中心，应用规则、滚轮和 VIA 页面统一到侧栏。',
-       '新增项目导航圆盘，支持鼠标右键切盘和自定义强调色。',
-       '一键检查 GitHub 正式版，校验下载内容并保留旧版。']
+NOTES=['侧栏显示 USB 连接状态，插件商店使用新版应用卡片。',
+       '改进偏好设置与更新提示，新增按键操作说明。',
+       '更新检查遇到 GitHub API 限流时，自动改用正式版校验清单。']
 
 def version(v):
     if not isinstance(v,str) or not re.fullmatch(r'v?\d{1,5}\.\d{1,5}\.\d{1,5}',v):raise ValueError('版本号无效')
@@ -29,10 +29,19 @@ def release(doc):
     return tag.lstrip('v'),target,digest[7:],asset['size']
 
 def latest():
-    req=Request(API,headers={'Accept':'application/vnd.github+json','User-Agent':'OrbitPad/'+VERSION})
-    with urlopen(req,timeout=12) as r:
-        if r.geturl()!=API:raise ValueError('发布仓库地址已改变')
-        return release(json.loads(r.read(1024*1024)))
+    from urllib.error import URLError
+    # The manifest is a release asset with the same strict repository and digest checks.
+    manifest=HOME+'/releases/latest/download/orbitpad-update.json'
+    for url in (API,manifest):
+        try:
+            req=Request(url,headers={'User-Agent':'OrbitPad/'+VERSION,'Cache-Control':'no-cache'})
+            with urlopen(req,timeout=12) as r:
+                final=urlsplit(r.geturl())
+                if final.scheme!='https' or final.hostname not in ('api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'):
+                    raise ValueError('发布仓库地址已改变')
+                return release(json.loads(r.read(1024*1024)))
+        except (URLError,TimeoutError):
+            if url==manifest:raise
 
 def unpack(archive,folder):
     with zipfile.ZipFile(archive) as z:

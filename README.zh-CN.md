@@ -27,6 +27,8 @@
 
 ![偏好设置](docs/images/settings.png)
 
+![插件商店](docs/images/store.png)
+
 ## 数据与回退
 
 普通发行版配置在 `%LOCALAPPDATA%\OrbitPad\data\pad.json`。原 KINE Bridge 本机开发版保留原路径。更新仅在点击按钮后检查 GitHub 正式发布，校验 ZIP 后确认重启，旧版本仍保留。要回到最初版本，请退出托盘程序、备份配置，将 data 目录中的 active-version 文件重命名，再运行原始程序。

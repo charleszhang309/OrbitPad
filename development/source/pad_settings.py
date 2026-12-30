@@ -16,10 +16,14 @@ def appearance(editor,f):
     label(right,13,10,'实时预览',15,TEXT,True)
     previewbox=tk.Label(right,bg=CARD,bd=0)
     previewbox.place(x=3,y=49,width=330,height=325)
-    label(right,12,387,'高亮预览  /  '+pf.names(cfg)[editor.layer],13)
+    layer=ttk.Combobox(right,values=pf.names(cfg),state='readonly',font=(FONT,-13))
+    layer.current(editor.layer)
+    label(right,12,389,'预览圆盘',13)
+    layer.place(x=102,y=382,width=213,height=35)
+    layer.bind('<<ComboboxSelected>>',lambda e:refresh())
     def preview():
         draft=dict(cfg,_rings=pf.rings(cfg,editor.app))
-        im=paint(draft,editor.layer,'8',editor.app,rotated=True)
+        im=paint(draft,layer.current(),'8',editor.app,rotated=True)
         size=round(317*pf.scale(cfg)/1.25)
         im.thumbnail((size,size),Image.Resampling.LANCZOS)
         back=Image.new('RGB',im.size,CARD)
@@ -64,8 +68,9 @@ def appearance(editor,f):
     palette.place(x=10,y=100)
     colors=['自动',*pf.ACCENTS,'#ff838e','#ff9858']
     def current():
-        return theme['color'] if theme['color']!='自动' else pf.ACCENTS[editor.layer%6]
+        return theme['color'] if theme['color']!='自动' else pf.ACCENTS[layer.current()%6]
     def refresh():
+        if theme['color']=='自动':entry.set(current().upper())
         status.configure(text='跟随圆盘' if theme['color']=='自动' else current().upper(),fg=SUB)
         image=Image.new('RGB',(1065,111),CARD)
         pen=ImageDraw.Draw(image)
