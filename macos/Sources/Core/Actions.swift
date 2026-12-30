@@ -132,7 +132,7 @@ enum Catalog {
 }
 
 enum Kind: String, CaseIterable, Codable {
-    case builtin, key, text, delay, url, file, app
+    case builtin, key, text, delay, url, file, app, prompt, chat
     func name(_ l: Language) -> String {
         switch self {
         case .builtin: return l("内置动作","Built-in")
@@ -142,6 +142,8 @@ enum Kind: String, CaseIterable, Codable {
         case .url: return l("打开网址","Open URL")
         case .file: return l("打开文档或文件夹","Open document or folder")
         case .app: return l("启动应用","Open app")
+        case .prompt: return l("提示词","Prompt")
+        case .chat: return "ChatGPT / Codex"
         }
     }
     var icon: String {
@@ -153,6 +155,8 @@ enum Kind: String, CaseIterable, Codable {
         case .url: return "globe"
         case .file: return "doc"
         case .app: return "app"
+        case .prompt: return "sparkles"
+        case .chat: return "bubble.left.and.bubble.right"
         }
     }
     var initial: String {
@@ -160,6 +164,8 @@ enum Kind: String, CaseIterable, Codable {
         case .builtin: return "OD:copy"
         case .delay: return "250"
         case .key: return "Cmd+C"
+        case .prompt: return "1"
+        case .chat: return "commands"
         default: return ""
         }
     }
@@ -212,6 +218,8 @@ extension Record where Fields == StepFields {
             return b.title(l) + "   " + ((try? b.chord(bundle.isEmpty ? (b.apps.first ?? "") : bundle).display) ?? "")
         case .key: return (try? Chord(value).display) ?? value
         case .delay: return value + " ms"
+        case .prompt: return "P" + value
+        case .chat: return ChatCommand.byID[value]?.name(l) ?? "—"
         default: return value
         }
     }
@@ -223,6 +231,8 @@ extension Record where Fields == StepFields {
         case .builtin: guard Catalog.byID[value]?.navigation == false else { throw Problem.unsupported }
         case .delay:
             guard let ms = Int(value), (10...60_000).contains(ms) else { throw Problem("等待时间需在 10 到 60000 毫秒之间。","Delay must be 10–60000 ms.") }
+        case .prompt: guard PromptLibrary.number(value) != nil else {throw Problem.invalid}
+        case .chat: guard ChatCommand.byID[value] != nil else {throw Problem.invalid}
         case .text: break
         case .url:
             guard let url = URLComponents(string:value), let scheme = url.scheme?.lowercased(), ["https","http"].contains(scheme),

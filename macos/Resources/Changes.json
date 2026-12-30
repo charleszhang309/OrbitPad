@@ -1,6 +1,33 @@
 [
   {
     "version": "0.4.1",
+    "build": 403,
+    "channel": "preview",
+    "changes": [
+      [
+        "new",
+        "ChatGPT 四盘、提示词库、AI 助手层和设备内听写。",
+        "Four ChatGPT wheels, prompts, an AI layer and on-device dictation."
+      ],
+      [
+        "improved",
+        "共享圆盘导入预览、插件目录和 Mac 更新校验。",
+        "Preview shared wheels, browse plugins and verify Mac updates."
+      ],
+      [
+        "fixed",
+        "修复双击计时和按键重复，增加未保存草稿恢复。",
+        "Fixed double-click timing and key repeats. Recover unsaved edits."
+      ],
+      [
+        "known",
+        "部分动作依赖应用菜单与辅助功能。仅支持手动安装。",
+        "Some actions require matching menus and Accessibility. Manual installation only."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
     "build": 402,
     "channel": "preview",
     "changes": [

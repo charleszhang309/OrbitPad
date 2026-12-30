@@ -56,7 +56,7 @@ struct GestureMachine {
     }
     mutating func timer(_ id: Int, at now: Double, profile p: Profile) -> Effect {
         guard serial == id else { return .pass }
-        if let firstUp, now - firstUp >= Double(p.mouse_double_ms)/1000 { close(); return .pass }
+        if let firstUp, now - firstUp + 1e-6 >= Double(p.mouse_double_ms)/1000 { close(); return .pass }
         guard let start = started, p.mouse_gesture == .hold,
               now - start + 0.000_001 >= Double(p.mouse_hold_ms)/1000 else { return .pass }
         show(p.confirm)
@@ -75,6 +75,7 @@ struct GestureMachine {
         guard let start = started else { return .consume }
         started = nil
         if p.mouse_gesture == .double && now - start <= Double(p.mouse_double_ms)/1000 {
+            serial &+= 1
             firstUp = now
             return .wait(serial)
         }
@@ -100,6 +101,7 @@ struct DiscGeometry {
         let y = min(bounds.maxY-pad, max(bounds.minY+pad, point.y))
         return Self(center:CGPoint(x:x,y:y), radius:r, origin:point)
     }
+    func inCenter(_ point:CGPoint)->Bool { hypot(point.x-center.x,point.y-center.y) < radius * 0.42 }
     func direction(_ point: CGPoint, count: Int, bounded: Bool = false) -> String? {
         let dx = point.x-center.x, dy = point.y-center.y
         let distance = hypot(dx,dy)

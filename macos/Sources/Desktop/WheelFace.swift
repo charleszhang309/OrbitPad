@@ -155,12 +155,14 @@ struct WheelFace: View {
                     .position(x:r+sin(a)*distance,y:r-cos(a)*distance)
                 }
                 VStack(spacing:5*f) {
+                    let center = !child && profile.centerSlot(index) && !profile.slot(index,"5").token.isEmpty
+                    let idle = center ? profile.label(index,"5") : profile.appName(app)
                     Text(child ? "↩  " + profile.title(index) : profile.title(index))
                         .font(.system(size:12*f,weight:.medium)).foregroundStyle(fg.opacity(0.75))
-                    Text(selected.map { profile.label(index,$0) } ?? profile.appName(app))
+                    Text(selected.map { profile.label(index,$0) } ?? idle)
                         .font(.system(size:18*f,weight:.bold)).foregroundStyle(tone)
                     let desc = selected.map { profile.hint(profile.slot(index,$0).token,app:app) } ?? ""
-                    Text(desc.isEmpty ? hint : desc)
+                    Text(selected == nil && center ? profile.language("点击圆心 · 松手取消","Click center · Release cancels") : (desc.isEmpty ? hint : desc))
                         .font(.system(size:12*f,weight:.medium)).foregroundStyle(fg.opacity(0.86))
                         .frame(height:15*f)
                     HStack(spacing:4*f) {

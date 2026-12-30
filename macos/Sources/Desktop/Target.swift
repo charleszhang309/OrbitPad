@@ -167,6 +167,8 @@ enum Output {
             try check(target)
         }
         guard !held else { throw Problem.mods }
+        let needsEditor=plan.steps.contains{$0.type == .prompt || ($0.type == .chat && $0.value=="skill")}
+        let editor=needsEditor ? try ProtectedComposer(target:target) : nil
         for (i,step) in plan.steps.enumerated() {
             if i > 0 && step.type != .delay && plan.steps[i-1].type != .delay {
                 try await Task.sleep(nanoseconds:180_000_000)
@@ -183,6 +185,14 @@ enum Output {
                 guard let action = Catalog.byID[step.value] else { throw Problem.unsupported }
                 try send(action.chord(target.bundle),to:target)
             case .text: try await text(step.value,to:target)
+            case .chat:
+                if step.value=="skill",let editor {try editor.insert("$");break}
+                guard let command=ChatCommand.byID[step.value] else { throw Problem.unsupported }
+                try await ChatActions.perform(command, target:target)
+            case .prompt:
+                guard let item=plan.prompt, item.id==step.value else {throw Problem.missing}
+                guard let editor else {throw Problem.target}
+                try editor.insert(item.text)
             case .file,.app,.url:
                 let url: URL
                 if step.type == .url {

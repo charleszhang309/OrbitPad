@@ -21,7 +21,13 @@ enum ProfileCodec {
                 for (k,v) in defaults where root[k] == nil { root[k] = v }
                 root["schema_version"] = 4
             }
-            let updated = version < 4 ? try JSONSerialization.data(withJSONObject:root) : data
+            let extensions = ["prompts","assistant","managed"]
+            let missing = extensions.filter {root[$0] == nil}
+            if !missing.isEmpty {
+                let defaults=try object(JSONEncoder().encode(PadFields()))
+                for key in missing {root[key]=defaults[key]}
+            }
+            let updated = version < 4 || !missing.isEmpty ? try JSONSerialization.data(withJSONObject:root) : data
             let p = try JSONDecoder().decode(Profile.self,from:updated)
             try p.validate()
             return p
@@ -43,11 +49,13 @@ enum ProfileCodec {
             guard let name = root["name"] as? String, name.visible(max:48), let raw = root["slots"] as? [String:Any],
                   Set("8963214750/*".map(String.init)).isSubset(of: Set(raw.keys)),
                   root["style"] == nil || root["style"] is [String:Any],
+                  root["macSymbols"] == nil || root["macSymbols"] is [String:String],
                   root["icons"] == nil || root["icons"] is [String:String] else { throw Problem.invalid }
             let i = try p.addWheel(to:app)
             p.layers[i] = try windowsSlots(raw, disabled:&disabled)
             let id = p.titles[i]
             p.wheel_style[id] = try windowsStyle(root["style"] as? [String:Any] ?? [:], fallback:name, count:8)
+            if let symbols=root["macSymbols"] as? [String:String] {p.icons[id]=symbols}
             p.unknown["source_" + id] = try JSONDecoder().decode(JSON.self,from:data)
         } else {
             guard root["format"] == nil, let version = root["schema_version"] as? Int, version == 4,
@@ -64,6 +72,7 @@ enum ProfileCodec {
             guard ids.contains(global), Set(ids).count == rows.count else { throw Problem.invalid }
             p.titles = ids; p.layers = []; p.wheel_style = [:]; p.icons = [:]
             p.custom_actions = [:]; p.macros = [:]; p.global_ring = global
+            p.managed=[:]; p.assistant = .defaults; p.prompts = .defaults
             p.rules = [:]; p.app_labels = [:]; p.extras = [Layout.global:extras[Layout.global] ?? []]
             for (i,raw) in rows.enumerated() {
                 guard Set("8963214750/*".map(String.init)).isSubset(of:Set(raw.keys)) else { throw Problem.invalid }
@@ -89,7 +98,10 @@ enum ProfileCodec {
         for (k,row) in raw {
             guard Layout.all.contains(k), let pair = row as? [String], pair.count == 2, pair[1].count <= 2048 else { throw Problem.invalid }
             var token = pair[1]
-            if !token.isEmpty && Catalog.byID[token] == nil { token = ""; disabled += 1 }
+            if !token.isEmpty {
+                if let known=Portable.token(token) {token=known}
+                else {token="";disabled+=1}
+            }
             slots[k] = Slot(token, name:pair[0])
         }
         return slots
@@ -140,6 +152,10 @@ struct ProfileStore {
     private func write(_ data: Data, to url: URL) throws {
         try data.write(to:url,options:.atomic)
         try FileManager.default.setAttributes([.posixPermissions:0o600], ofItemAtPath:url.path)
+    }
+    func snapshot(_ p:Profile) throws {
+        try FileManager.default.createDirectory(at:backups,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+        try write(ProfileCodec.encoded(p),to:backups.appendingPathComponent("before-import-"+UUID().uuidString+".json"))
     }
     mutating func save(_ profile: Profile) throws {
         let data = try ProfileCodec.encoded(profile)

@@ -204,6 +204,9 @@ struct PadFields: Codable, Equatable {
     var app_labels: [String:String] = [:]
     var custom_actions: [String:CustomAction] = [:]
     var macros: [String:Macro] = [:]
+    var prompts = PromptLibrary.defaults
+    var assistant = AssistantSettings.defaults
+    var managed:[String:InstalledWheel] = [:]
 }
 
 typealias Profile = Record<PadFields>
@@ -320,7 +323,7 @@ extension Record where Fields == PadFields {
         self.icons[id]?[a] = otherIcon; self.icons[id]?[b] = icon
         self.wheel_style[id]?.colors[a] = otherColor; self.wheel_style[id]?.colors[b] = color
     }
-    func references(_ token: String) -> Bool { self.layers.contains { $0.values.contains { $0.token == token } } }
+    func references(_ token: String) -> Bool { hasAIReference(token) || self.layers.contains { $0.values.contains { $0.token == token } } }
     func checkChildren() throws {
         let parents = Set(self.layers.indices.filter { i in self.layers[i].values.contains { $0.token.hasPrefix("OR:") } })
         for i in parents {

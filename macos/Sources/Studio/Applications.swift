@@ -26,6 +26,7 @@ struct AppsPage: View {
                             }
                         }
                     }
+                    ChatPresetButton()
                     Button { studio.addApplication() } label: {
                         Label(l("添加应用","Add App"),systemImage:"plus").frame(maxWidth:.infinity)
                     }.buttonStyle(.borderedProminent).controlSize(.large)

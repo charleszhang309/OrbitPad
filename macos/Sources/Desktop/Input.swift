@@ -44,38 +44,57 @@ final class EventTap {
     }
 }
 
-// Register exactly one optional hot key. No system-wide keyboard stream while idle.
+// Use Carbon registrations for individual shortcuts. A separate ID is used for
+// hold-to-dictate only while ChatGPT is active. Never capture a whole layout.
 @MainActor
 final class Launcher {
     private var handle: EventHotKeyRef?
     private var handler: EventHandlerRef?
     var invoke: (() -> Void)?
+    var released: (() -> Void)?
+    private var down=false
+    private var identifier:UInt32=0
     private static let signature: UInt32 = 0x4f524254
     var active: Bool { handle != nil }
-    func start() -> Bool {
+    func start(_ chord:Chord?=nil,id:UInt32=1) -> Bool {
         if active { return true }
+        identifier=id
         if handler == nil {
-            var spec = EventTypeSpec(eventClass:OSType(kEventClassKeyboard),eventKind:UInt32(kEventHotKeyPressed))
+            var spec = [kEventHotKeyPressed,kEventHotKeyReleased].map {
+                EventTypeSpec(eventClass:OSType(kEventClassKeyboard),eventKind:UInt32($0))
+            }
             let result = InstallEventHandler(GetApplicationEventTarget(), { _, event, data -> OSStatus in
                 guard let data, let event else { return OSStatus(eventNotHandledErr) }
                 var id = EventHotKeyID()
                 let status = GetEventParameter(event,EventParamName(kEventParamDirectObject),
                     EventParamType(typeEventHotKeyID),nil,MemoryLayout<EventHotKeyID>.size,nil,&id)
-                guard status == noErr, id.signature == 0x4f524254, id.id == 1 else { return OSStatus(eventNotHandledErr) }
+                guard status == noErr, id.signature == 0x4f524254 else { return OSStatus(eventNotHandledErr) }
                 let hotKey = Unmanaged<Launcher>.fromOpaque(data).takeUnretainedValue()
-                MainActor.assumeIsolated { hotKey.invoke?() }
-                return noErr
-            },1,&spec,Unmanaged.passUnretained(self).toOpaque(),&handler)
+                let pressed=GetEventKind(event)==UInt32(kEventHotKeyPressed)
+                return MainActor.assumeIsolated {
+                    guard hotKey.identifier == id.id else {return OSStatus(eventNotHandledErr)}
+                    if hotKey.down != pressed {
+                        hotKey.down=pressed
+                        if pressed {hotKey.invoke?()} else {hotKey.released?()}
+                    }
+                    return noErr
+                }
+            },2,&spec,Unmanaged.passUnretained(self).toOpaque(),&handler)
             guard result == noErr else { return false }
         }
-        let key = EventHotKeyID(signature:Self.signature,id:1)
-        return RegisterEventHotKey(UInt32(kVK_Space),UInt32(controlKey | optionKey),key,
-            GetApplicationEventTarget(),OptionBits(kEventHotKeyExclusive),&handle) == noErr
+        let key = EventHotKeyID(signature:Self.signature,id:id)
+        let bits=chord?.bits ?? 5
+        let flags=[(1,controlKey),(2,shiftKey),(4,optionKey),(8,cmdKey)].reduce(0){$0 | ((bits & $1.0) != 0 ? $1.1:0)}
+        let code=UInt32(chord?.code ?? kVK_Space)
+        let registered=RegisterEventHotKey(code,UInt32(flags),key,GetApplicationEventTarget(),
+                                           OptionBits(kEventHotKeyExclusive),&handle)==noErr
+        if !registered {stop()}
+        return registered
     }
     func stop() {
         if let handle { UnregisterEventHotKey(handle) }
         if let handler { RemoveEventHandler(handler) }
-        handle = nil; handler = nil
+        handle = nil; handler = nil; down=false
     }
 }
 

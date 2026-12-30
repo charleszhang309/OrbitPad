@@ -54,7 +54,34 @@ final class Studio: ObservableObject {
     let runtime: Runtime
     let updates = UpdateCenter()
     private var store: ProfileStore
-    @Published private(set) var draft: Draft
+    @Published private(set) var draft: Draft {didSet{scheduleRecovery()}}
+    private var checkpoint:DispatchWorkItem?
+    private var recoveryURL:URL {store.directory.appendingPathComponent("draft.json")}
+    @Published private(set) var pendingDraft=false
+    private func scheduleRecovery(){
+        checkpoint?.cancel()
+        guard !pendingDraft,!recovery else{return}
+        let url=recoveryURL
+        guard dirty else {try? FileManager.default.removeItem(at:url);return}
+        let job=DispatchWorkItem { [weak self] in
+            guard let self,self.dirty else{return}
+            do {
+                try FileManager.default.createDirectory(at:self.store.directory,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+                try self.store.export(self.p,to:url)
+            } catch { /* Keep the last valid checkpoint during unfinished edits. */ }
+        }
+        checkpoint=job
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.85,execute:job)
+    }
+    func recoverEdits(_ restore:Bool){
+        guard confirm(restore ? l("用上次草稿替换当前编辑？","Replace current edits with the prior draft?"):l("丢弃上次草稿？","Discard the prior draft?"),l("继续","Continue")) else{return}
+        do {
+            if restore {try draft.replace(ProfileCodec.decode(ProfileStore.read(recoveryURL)));normalize()}
+            else {try FileManager.default.removeItem(at:recoveryURL)}
+            pendingDraft=false
+            scheduleRecovery()
+        }catch{report(error)}
+    }
     @Published var page = Page.design
     @Published var tab = SettingsTab.general
     @Published var app = Layout.global
@@ -90,10 +117,15 @@ final class Studio: ObservableObject {
             self.error = Language.system("无法读取当前配置。已暂停输入，原文件已保留。请在设置中恢复备份或重新载入。","Cannot load configuration. Input paused. The original file is intact. Restore a backup or reload in Settings.")
         }
         self.store = store
+        pendingDraft=FileManager.default.fileExists(atPath:recoveryURL.path)
         index = draft.value.globalIndex
         if recovery { runtime.pause(true) }
     }
 
+    func draftForReview(_ language:Language) {
+        guard Bundle.main.bundleIdentifier?.hasSuffix(".Review")==true else{return}
+        draft=Draft(.fresh(language:language));normalize()
+    }
     func report(_ failure: Error) {
         error = (failure as? Problem)?.message(l) ?? failure.localizedDescription
     }
@@ -117,11 +149,12 @@ final class Studio: ObservableObject {
     func normalize() {
         if app != Layout.global && p.rules[app] == nil { app = Layout.global }
         if !p.indices(app).contains(index) { index = p.indices(app)[0] }
-        if !p.keys(index).contains(key) { key = p.keys(index)[0] }
+        if !p.editableKeys(index).contains(key) { key = p.keys(index)[0] }
         if !p.keyboard_enabled { layout = false }
         if p.macros[macroID] == nil { macroID = p.macros.keys.sorted().first ?? "" }
         step = min(max(0,step),max(0,(p.macros[macroID]?.steps.count ?? 0)-1))
         if libraryToken.hasPrefix("OX:") && p.custom_actions[String(libraryToken.dropFirst(3))] == nil { libraryToken = "OD:copy" }
+        if libraryToken.hasPrefix("OP:P"), p.prompts.item(for:libraryToken)==nil { libraryToken = "OD:copy" }
     }
     @discardableResult
     func change(_ group: String = "", _ edit: (inout Profile) throws -> Void) -> Bool {
@@ -200,11 +233,22 @@ final class Studio: ObservableObject {
         guard panel.runModal() == .OK, let file = panel.url else { return }
         do {
             let data = try ProfileStore.read(file)
+            if try ProfileCodec.object(data)["format"] as? String == "orbitpad-wheel-1" {
+                guard let updated=try previewWheel(data) else{return}
+                if !recovery {try store.snapshot(p)}
+                let added=updated.layers.count>p.layers.count
+                try draft.replace(updated)
+                normalize()
+                if added {select(wheel:updated.layers.count-1)}
+                go(.design)
+                return
+            }
             let (next,disabled) = try ProfileCodec.importing(data,into:p,app:app)
             let details = l("仅从可信来源恢复。请检查快捷键、文件路径和宏。保存后才生效，两项输入开关保持原状。",
                             "Only restore a trusted file. Review shortcuts, paths and macros. Input switches stay unchanged until you adjust them.")
             let count = l("圆盘 \(next.layers.count) 个，停用 \(disabled) 个不兼容的绑定。","\(next.layers.count) wheels, \(disabled) incompatible bindings disabled.")
             guard confirm(l("载入为草稿？","Load as draft?"),l("载入","Load"),info:count + "\n" + details) else { return }
+            if !recovery {try store.snapshot(p)}
             try draft.replace(next)
             restoreAllowed = true; normalize()
             if next.layers.count > draft.base.layers.count, next.indices(app).contains(next.layers.count-1) {
@@ -221,6 +265,9 @@ final class Studio: ObservableObject {
     func link(_ ids: [Int]) { change { try $0.link(self.app,ids) } }
     func assign(_ token: String) {
         if change("", { p in
+            if token != p.slot(self.index,self.key).token && token.hasPrefix("OP:") {
+                p.icons[self.wheelID]?[self.key] = nil
+            }
             p.layers[self.index][self.key] = Slot(token)
             if token.isEmpty {
                 p.icons[self.wheelID]?[self.key] = nil

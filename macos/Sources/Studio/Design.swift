@@ -131,7 +131,8 @@ struct DesignPage: View {
         }
     }
     private func key(_ point: CGPoint, _ g: DiscGeometry) -> String? {
-        g.direction(CGPoint(x:point.x,y:2*g.center.y-point.y),count:studio.p.style(studio.index).count,bounded:true)
+        if g.inCenter(point), studio.p.centerSlot(studio.index) {return "5"}
+        return g.direction(CGPoint(x:point.x,y:2*g.center.y-point.y),count:studio.p.style(studio.index).count,bounded:true)
     }
     private var footer: some View {
         let l = studio.l
@@ -155,7 +156,7 @@ struct Inspector: View {
         let slot = studio.slot
         let ordinal = (studio.p.keys(studio.index).firstIndex(of:studio.key) ?? 0) + 1
         VStack(spacing:12) {
-            PaneHeader(l("动作设置","Action"),l("扇区 ","Sector ") + String(format:"%02d",ordinal))
+            PaneHeader(l("动作设置","Action"),studio.key=="5" ? l("圆心 · 点击","Center · Click") : l("扇区 ","Sector ") + String(format:"%02d",ordinal))
             ScrollView {
                 VStack(alignment:.leading,spacing:13) {
                     Text(l("显示名称","Display name")).foregroundStyle(.secondary)
@@ -214,6 +215,18 @@ struct Inspector: View {
         let l = studio.l
         let p = studio.p
         return Menu {
+            Menu("ChatGPT / Codex") {
+                ForEach(ChatCommand.list) { c in
+                    Button { studio.assign(c.token) } label: { Label(c.name(l),systemImage:c.icon) }.disabled(c.disabled)
+                }
+            }
+            if !p.prompts.items.isEmpty {
+                Menu(l("提示词","Prompts")) {
+                    ForEach(p.prompts.items,id:\.id) { item in
+                        Button {studio.assign(item.token)} label:{Label(item.displayName(l),systemImage:item.icon)}
+                    }
+                }
+            }
             ForEach(Catalog.groups.indices,id:\.self) { i in
                 let group = Catalog.groups[i]
                 Menu(l(group.0,group.1)) {
@@ -256,7 +269,7 @@ struct Inspector: View {
         return DisclosureGroup(l("键盘布局","Keyboard Layout"),isExpanded:$studio.layout) {
             LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:3),spacing:7) {
                 ForEach("789456123".map(String.init),id:\.self) { k in
-                    let present = studio.p.keys(studio.index).contains(k)
+                    let present = studio.p.editableKeys(studio.index).contains(k)
                     Button { studio.key = k } label: {
                         VStack { Text(k).font(.headline); Text(present ? studio.p.label(studio.index,k) : "—").lineLimit(1).font(.caption) }
                             .frame(maxWidth:.infinity)

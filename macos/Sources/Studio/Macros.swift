@@ -37,6 +37,7 @@ struct MacroPage: View {
                             Menu {
                                 ForEach(Kind.allCases,id:\.self) { kind in
                                     Button { add(kind) } label: { Label(kind.name(l),systemImage:kind.icon) }
+                                        .disabled(kind == .prompt && studio.p.prompts.items.isEmpty)
                                 }
                             } label: { Label(l("添加步骤","Add Step"),systemImage:"plus") }
                                 .fixedSize().disabled(macro.steps.count >= 50)
@@ -94,7 +95,7 @@ struct MacroPage: View {
                                 HStack(spacing:10) {
                                     Text(String(format:"%02d",n+1)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                     Image(systemName:s.type.icon).foregroundStyle(Color.orbit)
-                                    Text(s.summary(l,bundle:macro.app)).lineLimit(1).truncationMode(.middle)
+                                    Text(s.type == .prompt ? studio.p.name("OP:P"+s.value) : s.summary(l,bundle:macro.app)).lineLimit(1).truncationMode(.middle)
                                     Spacer()
                                     Text(s.type.name(l)).font(.caption).foregroundStyle(.secondary)
                                 }.contentShape(Rectangle())
@@ -124,8 +125,15 @@ struct MacroPage: View {
         })).id(current+String(n)).padding(13).background(.quaternary.opacity(0.45),in:RoundedRectangle(cornerRadius:12))
     }
     private func add(_ kind: Kind) {
-        studio.change { $0.macros[id]?.steps.append(Step(kind)) }
-        studio.step = max(0,(studio.p.macros[id]?.steps.count ?? 1)-1)
+        guard let m=studio.p.macros[id] else {return}
+        let last=m.steps.last
+        let offset=(last?.type == .prompt || last == Step(.chat,"skill")) ? 1:0
+        let at=m.steps.count-offset
+        if studio.change("", { p in
+            let newStep=Step(kind,kind == .prompt ? p.prompts.items.first?.id:nil)
+            p.macros[id]?.steps.insert(newStep,at:at)
+            try Plan.validateComposition(p.macros[id]?.steps ?? [],app:m.app)
+        }) {studio.step=at}
     }
     private func move(_ n: Int,_ by: Int) {
         guard studio.p.macros[id]?.steps.indices.contains(n+by) == true else { return }

@@ -15,6 +15,11 @@ struct OrbitPad {
 }
 
 @MainActor
+final class StudioHost<Content:View>:NSHostingView<Content> {
+    override func acceptsFirstMouse(for event:NSEvent?) -> Bool {true}
+}
+
+@MainActor
 final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private let runtime = Runtime()
     private lazy var studio = Studio(runtime,personal:CommandLine.arguments.contains("--personal"))
@@ -37,6 +42,11 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let first = !FileManager.default.fileExists(atPath:ProfileStore.local.location.path)
         // Load a damaged profile into recovery mode before installing callbacks.
         _ = studio
+        if Bundle.main.bundleIdentifier?.hasSuffix(".Review")==true,CommandLine.arguments.contains("--review-pages") {
+            Task {await self.reviewPages()}
+            return
+        }
+        studio.updates.startIfNeeded()
         runtime.openStudio = { [weak self] in self?.showStudio() }
         runtime.stateChanged = { [weak self] in self?.refreshStatus() }
         let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
@@ -154,7 +164,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             w.isReleasedWhenClosed = false; w.delegate = self
             w.title = "OrbitPad · " + l("控制中心","Control Center")
             w.contentMinSize = NSSize(width:1010,height:660)
-            let hosted = NSHostingView(rootView:StudioWindow().environmentObject(studio).environmentObject(runtime))
+            let hosted = StudioHost(rootView:StudioWindow().environmentObject(studio).environmentObject(runtime))
             hosted.sizingOptions = [.minSize]
             w.contentView = hosted
             w.setContentSize(size)
@@ -181,7 +191,44 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         return studio.canClose() ? .terminateNow : .terminateCancel
     }
     func applicationWillTerminate(_ notification:Notification) {
-        if !duplicate { runtime.stop() }
+        if !duplicate { studio.updates.cancel();runtime.stop() }
         if let item { NSStatusBar.system.removeStatusItem(item) }
+    }
+}
+
+// This harness is reachable only in the isolated review bundle. Use the actual
+// AppKit view hierarchy without capturing the desktop or activating any app.
+extension ApplicationDelegate {
+    private func reviewPages() async {
+        let dir=ProfileStore.local.directory.appendingPathComponent("Screens")
+        do {
+            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+            guard !studio.pendingDraft,!studio.recovery else {throw Problem.conflict}
+            for lang in [Language.zh,.en] {
+                studio.draftForReview(lang)
+                for page in [Page.about,.plugins] {
+                    studio.page=page
+                    let rect=NSRect(x:-15000,y:-15000,width:1160,height:770)
+                    let w=NSWindow(contentRect:rect,styleMask:[.borderless],backing:.buffered,defer:false)
+                    w.isReleasedWhenClosed=false
+                    w.ignoresMouseEvents=true
+                    w.appearance=NSAppearance(named:.aqua)
+                    let host=StudioHost(rootView:StudioWindow().environmentObject(studio).environmentObject(runtime))
+                    host.sizingOptions=[]
+                    w.contentView=host;w.setContentSize(rect.size)
+                    w.orderBack(nil)
+                    try await Task.sleep(nanoseconds:450_000_000)
+                    host.layoutSubtreeIfNeeded()
+                    guard let rep=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:2320,pixelsHigh:1540,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0) else {throw Problem.invalid}
+                    rep.size=host.bounds.size
+                    host.cacheDisplay(in:host.bounds,to:rep)
+                    let file="macos-"+page.rawValue+"."+lang.rawValue+".png"
+                    guard let png=rep.representation(using:.png,properties:[:]) else {throw Problem.invalid}
+                    try png.write(to:dir.appendingPathComponent(file),options:.atomic)
+                    w.orderOut(nil)
+                }
+            }
+            NSApp.terminate(nil)
+        } catch {exit(1)}
     }
 }

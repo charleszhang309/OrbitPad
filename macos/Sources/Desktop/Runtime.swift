@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import GameController
 
 @MainActor
 final class Runtime: NSObject, ObservableObject {
@@ -14,7 +15,10 @@ final class Runtime: NSObject, ObservableObject {
     private var l: Language { profile.language }
     private let mouse = EventTap()
     private let keys = EventTap()
+    private var intercepted=Set<Int64>()
     private let launcher = Launcher()
+    let assistant=AssistantInput()
+    var dictation:LocalDictation {assistant.voice}
     private var gesture = GestureMachine()
     private var target: Target?
     private var selection: Selection?
@@ -44,24 +48,37 @@ final class Runtime: NSObject, ObservableObject {
     private var hasActivity: Bool { gesture.active || task != nil || testing }
     private static let mouseEvents: [CGEventType] = [
         .leftMouseDown,.leftMouseUp,.rightMouseDown,.rightMouseUp,.otherMouseDown,.otherMouseUp,
-        .leftMouseDragged,.rightMouseDragged,.otherMouseDragged,.mouseMoved,.scrollWheel
+        .leftMouseDragged,.rightMouseDragged,.otherMouseDragged,.scrollWheel
     ]
 
     func start(_ p: Profile) {
         guard !hasStarted else { return }
         hasStarted = true
         mouse.filter = { [weak self] type,event in self?.handleMouse(type,event) ?? false }
-        keys.filter = { [weak self] type,event in self?.handleKey(type,event) ?? false }
+        keys.filter = { [weak self] type,event in
+            if type == .mouseMoved {return self?.handleMouse(type,event) ?? false}
+            return self?.handleKey(type,event) ?? false
+        }
         mouse.disabled = { [weak self] in self?.tapLost() }
         keys.disabled = { [weak self] in self?.tapLost() }
         launcher.invoke = { [weak self] in self?.keyboardToggle() }
+        assistant.feedback={ [weak self] text in self?.notify(text) }
+        assistant.lost={ [weak self] in self?.tapLost() }
+        assistant.canBegin={ [weak self] in self?.hasActivity == false }
+        assistant.execute={ [weak self] token,target in self?.runAssistant(token,target) }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self,selector:#selector(frontChanged),name:NSWorkspace.didActivateApplicationNotification,object:nil)
         for event in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
             center.addObserver(self,selector:#selector(contextChanged),name:event,object:nil)
         }
         NotificationCenter.default.addObserver(self,selector:#selector(contextChanged),name:NSApplication.didChangeScreenParametersNotification,object:nil)
-        refresh = Timer.scheduledTimer(withTimeInterval:2,repeats:true) { [weak self] _ in
+        for name in [Notification.Name.GCKeyboardDidDisconnect,Notification.Name.GCMouseDidDisconnect] {
+            NotificationCenter.default.addObserver(self,selector:#selector(contextChanged),name:name,object:nil)
+        }
+        for name in [NSWorkspace.didWakeNotification,NSWorkspace.sessionDidBecomeActiveNotification] {
+            center.addObserver(self,selector:#selector(resume),name:name,object:nil)
+        }
+        refresh = Timer.scheduledTimer(withTimeInterval:5,repeats:true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkAccess() }
         }
         apply(p)
@@ -91,6 +108,7 @@ final class Runtime: NSObject, ObservableObject {
         } else if usable && profile.keyboard_enabled && !shortcutReady {
             message = l("⌃⌥空格已被占用。","⌃⌥Space is unavailable.")
         } else { message = "" }
+        assistant.configure(profile,usable:usable)
         stateChanged?()
     }
     func stop() {
@@ -98,20 +116,30 @@ final class Runtime: NSObject, ObservableObject {
         cancel()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
-        mouse.stop(); keys.stop(); launcher.stop()
+        mouse.stop(); keys.stop(); launcher.stop();assistant.stop()
         gesture.close(resetButtons:true)
         banner?.orderOut(nil)
     }
     private func tapLost() {
+        intercepted.removeAll()
         gesture.close(resetButtons:true)
         cancel()
         DispatchQueue.main.async { [weak self] in self?.checkAccess(force:true) }
     }
 
+    @objc private func resume(_ notification:Notification) {
+        cancel()
+        gesture.close(resetButtons:true)
+        mouse.stop();launcher.stop()
+        checkAccess(force:true)
+    }
     @objc private func contextChanged(_ notification: Notification) {
-        if hasActivity { cancel(Problem.target) }
+        if hasActivity || assistant.busy { cancel(Problem.target) }
+        gesture.close(resetButtons:true)
+        triggerScroll=ScrollAccumulator()
     }
     @objc private func frontChanged(_ notification: Notification) {
+        assistant.configure(profile,usable:access.ready && !suspended)
         guard hasActivity else { return }
         if testing && countdown != nil && target == nil { captureTestTarget(); return }
         let incoming = (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
@@ -142,32 +170,41 @@ final class Runtime: NSObject, ObservableObject {
     private func armKeys() -> Bool {
         // This temporary tap looks only at Escape and, if enabled, navigation key
         // codes. It never asks for characters and is removed on cancel/finish.
-        keys.start([.keyDown])
+        keys.start([.keyDown,.keyUp,.mouseMoved])
     }
     private func handleKey(_ type: CGEventType, _ event: CGEvent) -> Bool {
-        guard type == .keyDown, hasActivity else { return false }
         let code = event.getIntegerValueField(.keyboardEventKeycode)
-        if code == 53 { cancel(Problem.stopped); return true }
+        if type == .keyUp {
+            let consumed=intercepted.remove(code) != nil
+            if intercepted.isEmpty && !hasActivity {keys.stop()}
+            return consumed
+        }
+        guard type == .keyDown else {return false}
+        if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {return intercepted.contains(code)}
+        intercepted.remove(code)
+        guard hasActivity else{return false}
+        if code == 53 { intercepted.insert(code);cancel(Problem.stopped); return true }
         guard profile.keyboard_enabled, gesture.isOpen, event.flags.orbitBits == 0 else { return false }
-        if code == 123 || code == 124 { cycle(code == 123 ? -1 : 1,at:previousPoint); return true }
+        if code == 123 || code == 124 { intercepted.insert(code);cycle(code == 123 ? -1 : 1,at:previousPoint); return true }
         if code == 125 || code == 126 {
+            intercepted.insert(code)
             selection?.rotate(code == 125 ? 1 : -1,at:previousPoint,keys:profile.keys(index))
             paint(); return true
         }
         if code == 36 || code == 76 {
-            if event.getIntegerValueField(.keyboardEventAutorepeat) == 0 { choose(selection?.key) }
+            intercepted.insert(code);choose(selection?.key)
             return true
         }
         let numbers: [Int64:String] = [18:"1",19:"2",20:"3",21:"4",23:"5",22:"6",26:"7",28:"8",25:"9"]
-        if let key = numbers[code], profile.keys(index).contains(key) {
-            if event.getIntegerValueField(.keyboardEventAutorepeat) == 0 { choose(key) }
+        if let key = numbers[code] ?? AssistantLayer.padCodes[code], profile.editableKeys(index).contains(key) {
+            intercepted.insert(code);choose(key)
             return true
         }
         return false
     }
     private func keyboardToggle() {
         guard profile.keyboard_enabled, access.ready, !suspended else { return }
-        if hasActivity { cancel(); return }
+        if hasActivity || assistant.busy { cancel(); return }
         guard let t = Target.capture() else { return }
         target = t; gesture.show()
         open(at:NSEvent.mouseLocation)
@@ -182,6 +219,7 @@ final class Runtime: NSObject, ObservableObject {
         case .rightMouseDown,.rightMouseUp,.rightMouseDragged: button = 1
         default: button = Int(event.getIntegerValueField(.mouseEventButtonNumber))
         }
+        if button>=2 && assistant.mouse(type,button,modifiers:event.flags.orbitBits) {return true}
         switch type {
         case .mouseMoved,.otherMouseDragged,.leftMouseDragged,.rightMouseDragged:
             guard gesture.active || !gesture.owned.isEmpty else { return false }
@@ -198,7 +236,7 @@ final class Runtime: NSObject, ObservableObject {
             }
             return owned
         case .leftMouseDown,.rightMouseDown,.otherMouseDown:
-            if task != nil || testing { return false }
+            if task != nil || testing || dictation.isActive { return false }
             let mods = event.flags.orbitBits
             let wasActive = gesture.active
             var allowed = true
@@ -206,6 +244,7 @@ final class Runtime: NSObject, ObservableObject {
                 if profile.mouse_enabled, profile.mouse_button.button == button, mods == profile.mouse_mods {
                     // Don't steal the middle of a normal primary-button drag.
                     if button != 0 && CGEventSource.buttonState(.combinedSessionState,button:.left) { return false }
+                    if assistant.busy {assistant.reset()}
                     guard let t = Target.capture() else { if wasActive { cancel() }; return false }
                     if wasActive && target?.isCurrent() != true { cancel() }
                     target = t
@@ -214,6 +253,11 @@ final class Runtime: NSObject, ObservableObject {
                 else { allowed = false }
             }
             let effect = gesture.down(button,modifiers:mods,at:now,profile:profile,allowed:allowed)
+            if button==0, gesture.isOpen, parent==nil, effect == .confirm || effect == .consume,
+               profile.centerSlot(index), selection?.geometry.inCenter(event.appKitPoint)==true {
+                choose("5")
+                return true
+            }
             if wasActive && !gesture.active && effect == .pass { cancel() }
             return perform(effect,at:event.appKitPoint)
         case .leftMouseUp,.rightMouseUp,.otherMouseUp:
@@ -234,6 +278,7 @@ final class Runtime: NSObject, ObservableObject {
         case .wait(let id):
             guard armKeys() else { cancel(Problem.permission); return true }
             watchFocus()
+            if profile.mouse_gesture == .double && gesture.firstUp==nil {break}
             let ms = profile.mouse_gesture == .hold ? profile.mouse_hold_ms : profile.mouse_double_ms
             DispatchQueue.main.asyncAfter(deadline:.now() + .milliseconds(ms)) { [weak self] in
                 guard let self, self.gesture.serial == id else { return }
@@ -264,7 +309,7 @@ final class Runtime: NSObject, ObservableObject {
             }
             return true
         }
-        guard !hasActivity, !momentum, profile.mouse_button == direction, profile.mouse_mods != 0,
+        guard !hasActivity, !assistant.busy, !momentum, profile.mouse_button == direction, profile.mouse_mods != 0,
               event.flags.orbitBits == profile.mouse_mods, let t = Target.capture() else { return false }
         if triggerScroll.feed(delta,continuous:continuous,now:now) != 0 && now-scrollOpenedAt > 0.5 {
             target = t; gesture.show(); scrollOpenedAt = now
@@ -310,7 +355,7 @@ final class Runtime: NSObject, ObservableObject {
     }
     private func switchTo(_ i: Int, at point: CGPoint, remember: Bool = true) {
         guard let geometry = selection?.geometry else { return }
-        index = i
+        index = i; previousPoint=point
         if remember && choices.contains(i) { remembered[app] = i }
         selection = Selection(geometry:geometry)
         selection?.point(point,count:profile.style(i).count)
@@ -358,7 +403,7 @@ final class Runtime: NSObject, ObservableObject {
     }
 
     func test(_ plan: Plan) {
-        guard !hasActivity else { notify(Problem.busy.message(l)); return }
+        guard !hasActivity,!assistant.busy else { notify(Problem.busy.message(l)); return }
         guard access.ready, !suspended, armKeys() else { notify(Problem.permission.message(l)); return }
         testing = true; target = nil; generation &+= 1
         countdown = Date()
@@ -376,6 +421,22 @@ final class Runtime: NSObject, ObservableObject {
             self.execute(plan,target:t)
         }
     }
+    private func runAssistant(_ token:String,_ target:Target) {
+        guard !hasActivity,access.ready,!suspended,target.isCurrent(),target.bundle==ChatCommand.bundle else {return}
+        do {
+            let plan:Plan
+            if token=="OP:launch" {
+                guard !profile.assistant.appPath.isEmpty else {
+                    throw Problem("请先在 AI 助手层中选择应用。","Select an app in AI Layer first.")
+                }
+                plan=Plan(app:ChatCommand.bundle,steps:[Step(.app,profile.assistant.appPath)])
+            } else {plan=try profile.plan(for:token)}
+            try plan.validateTarget(target.bundle)
+            guard armKeys() else {throw Problem.permission}
+            self.target=target
+            execute(plan,target:target)
+        } catch {notify((error as? Problem ?? .unsupported).message(l))}
+    }
     private func execute(_ plan: Plan, target: Target) {
         generation &+= 1
         let id = generation
@@ -387,7 +448,7 @@ final class Runtime: NSObject, ObservableObject {
                 try await Output.run(plan,target:target)
                 guard self.generation == id else { return }
                 let showResult = self.testing
-                self.cancel()
+                self.cancel(keepLayer:true)
                 if showResult { self.notify(self.l("测试步骤已发出，请确认效果。","Steps dispatched. Check the result.")) }
             } catch {
                 if self.generation == id { self.cancel(error as? Problem ?? .stopped) }
@@ -399,14 +460,15 @@ final class Runtime: NSObject, ObservableObject {
         selection = nil; parent = nil
         gesture.close()
     }
-    func cancel(_ reason: Problem? = nil) {
+    func cancel(_ reason: Problem? = nil,keepLayer:Bool=false) {
         generation &+= 1
+        if !keepLayer {assistant.reset()}
         let hadTask = task != nil || testing
         task?.cancel(); task = nil
         if testing { testing = false }
         countdown = nil; target = nil; hide()
         watch?.invalidate(); watch = nil; focusWatch.stop()
-        keys.stop()
+        if intercepted.isEmpty {keys.stop()}
         if let reason, hadTask || (reason != .target && reason != .stopped) { notify(reason.message(l)) }
     }
 
@@ -433,6 +495,7 @@ final class Runtime: NSObject, ObservableObject {
         let id = bannerID
         DispatchQueue.main.asyncAfter(deadline:.now()+2.8) { [weak self] in
             guard self?.bannerID == id else { return }
+            if self?.dictation.isActive==true {return}
             self?.banner?.orderOut(nil)
             if self?.message == text { self?.message = "" }
         }

@@ -10,7 +10,7 @@ struct Assignment: View {
         HStack(spacing:9) {
             VStack(alignment:.leading,spacing:4) {
                 Text(l("当前扇区","Selected sector")).foregroundStyle(.secondary).font(.caption)
-                Text(studio.p.appName(studio.app) + "  ›  " + studio.p.title(studio.index) + "  ›  \(number)").lineLimit(1)
+                Text(studio.p.appName(studio.app) + "  ›  " + studio.p.title(studio.index) + "  ›  " + (studio.key=="5" ? l("圆心","Center") : String(number))).lineLimit(1)
             }
             Spacer()
             Button { studio.assign(token) } label: {
@@ -34,17 +34,32 @@ struct PayloadEditor: View {
     private var type: Binding<Kind> {
         Binding(get:{ value.type },set:{ selected in
             guard selected != value.type else { return }
-            var next = value; next.type = selected; next.value = selected.initial; value = next
+            var next = value; next.type = selected
+            next.value = selected == .prompt ? (studio.p.prompts.items.first?.id ?? "") : selected.initial
+            value = next
         })
     }
     var body: some View {
         VStack(alignment:.leading,spacing:12) {
             Picker(l("类型","Type"),selection:type) {
-                ForEach(Kind.allCases.filter { !custom || ![.builtin,.delay].contains($0) },id:\.self) { kind in
+                ForEach(Kind.allCases.filter { !custom || ![.builtin,.delay,.prompt,.chat].contains($0) },id:\.self) { kind in
                     Label(kind.name(l),systemImage:kind.icon).tag(kind)
                 }
             }.frame(maxWidth:300)
             switch value.type {
+            case .prompt:
+                Picker(l("提示词","Prompt"),selection:text) {
+                    ForEach(studio.p.prompts.items,id:\.id) { item in
+                        Text("P"+item.id+"  ·  "+item.displayName(l)).tag(item.id)
+                    }
+                }.frame(maxWidth:350)
+                Text(l("仅可作为最后一步。仅写入空白对话框，永不发送。","Last step only. Inserts into an empty composer. Never sends.")).font(.caption)
+            case .chat:
+                Picker("ChatGPT",selection:text) {
+                    ForEach(ChatCommand.list.filter{!$0.disabled}) { c in
+                        Text(c.name(l)+"  ·  "+c.hint(l)).tag(c.id)
+                    }
+                }.frame(maxWidth:430)
             case .builtin:
                 Menu {
                     ForEach(Catalog.groups.indices,id:\.self) { i in
@@ -97,6 +112,7 @@ struct PayloadEditor: View {
 struct LibraryPage: View {
     @EnvironmentObject private var studio: Studio
     @State private var search = ""
+    @State private var prompts = false
     private var token: String { studio.libraryToken }
     private var id: String { String(token.dropFirst(3)) }
     private var l: Language { studio.l }
@@ -108,11 +124,16 @@ struct LibraryPage: View {
                 VStack(spacing:11) {
                     TextField(l("搜索动作或快捷键","Find action or shortcut"),text:$search).textFieldStyle(.roundedBorder)
                     Button { add() } label: { Label(l("新建动作","New Action"),systemImage:"plus").frame(maxWidth:.infinity) }
+                    Button { prompts=true } label: { Label(l("提示词管理","Prompt Library"),systemImage:"text.bubble").frame(maxWidth:.infinity) }
                     ScrollView {
                         LazyVStack(alignment:.leading,spacing:3) {
                             if !studio.p.custom_actions.isEmpty {
                                 groupLabel(l("我的动作","My Actions"))
                                 ForEach(studio.p.custom_actions.keys.sorted(),id:\.self) { key in row("OX:"+key) }
+                            }
+                            if studio.p.prompts.items.contains(where:{matches($0.token)}) {
+                                groupLabel(l("提示词","Prompts"))
+                                ForEach(studio.p.prompts.items,id:\.id) { item in row(item.token) }
                             }
                             ForEach(Catalog.groups.indices,id:\.self) { i in
                                 let group = Catalog.groups[i]
@@ -120,6 +141,10 @@ struct LibraryPage: View {
                                     groupLabel(l(group.0,group.1))
                                     ForEach(group.2) { b in row(b.id) }
                                 }
+                            }
+                            if ChatCommand.list.contains(where:{matches($0.token)}) {
+                                groupLabel("ChatGPT / Codex")
+                                ForEach(ChatCommand.list) { c in row(c.token) }
                             }
                         }
                     }
@@ -137,9 +162,18 @@ struct LibraryPage: View {
                         VStack(alignment:.leading,spacing:16) {
                             if let item { customEditor(item) }
                             else if let builtin = Catalog.byID[token] { builtInInfo(builtin) }
+                            else if let prompt=studio.p.prompts.item(for:token) {
+                                Text("P"+prompt.id+"  ·  "+prompt.category).font(.headline)
+                                Text(prompt.text).textSelection(.enabled)
+                                Text(l("仅插入空白的 ChatGPT 对话框。请手动发送。","Inserts only into an empty ChatGPT composer. Send manually.")).foregroundStyle(.secondary)
+                                Button(l("编辑提示词","Edit Prompt")) {prompts=true}
+                            } else if let command=ChatCommand.get(token) {
+                                Text(command.hint(l)).font(.headline)
+                                Text(command.details(l)).foregroundStyle(.secondary)
+                            }
                         }.frame(maxWidth:.infinity,alignment:.leading)
                     }
-                    if Catalog.byID[token]?.navigation != true {
+                    if Catalog.byID[token]?.navigation != true && ChatCommand.get(token)?.disabled != true {
                         Button { studio.reviewAction(token) } label: {
                             Label(l("预览与测试","Preview & Test"),systemImage:"eye")
                         }
@@ -148,7 +182,7 @@ struct LibraryPage: View {
                     Assignment(token:token)
                 }
             }
-        }
+        }.sheet(isPresented:$prompts) { PromptManager(initialID:studio.p.prompts.item(for:token)?.id) }
     }
     private func groupLabel(_ value: String) -> some View {
         Text(value).font(.caption.bold()).foregroundStyle(.secondary).padding(.top,10).padding(.horizontal,8)

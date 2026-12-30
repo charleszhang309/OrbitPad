@@ -10,8 +10,11 @@ struct StudioWindow: View {
             Divider()
             VStack(spacing:15) {
                 header
+                if studio.pendingDraft && studio.page != .settings {
+                    Button(studio.l("上次有未保存的草稿 · 前往恢复","Unsaved draft · Open Recovery")) {studio.tab = .general;studio.page = .settings}
+                }
                 Divider()
-                if studio.recovery || !runtime.access.ready, studio.page != .settings { accessStrip }
+                if studio.recovery || !runtime.access.ready, ![Page.settings,.about,.plugins].contains(studio.page) { accessStrip }
                 content.frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
             }.padding(.horizontal,22).padding(.bottom,20).padding(.top,18)
                 .background(Color(nsColor:.windowBackgroundColor))

@@ -3,8 +3,29 @@ import Foundation
 struct Plan: Equatable {
     var app = ""
     var steps: [Step]
+    var prompt:PromptItem?
+    static func validateComposition(_ steps:[Step],app:String) throws {
+        for (n,item) in steps.enumerated() {
+            if item.type == .prompt || item.type == .chat {
+                guard app.isEmpty || app == ChatCommand.bundle else {throw Problem.unsupported}
+            }
+            if item.type == .prompt || (item.type == .chat && item.value == "skill") {
+                guard steps.prefix(n).allSatisfy({$0.type == .delay}) else {
+                    throw Problem("为保护草稿，提示词或技能前只允许等待。","Only delays may precede a prompt or Skills to protect drafts.")
+                }
+                guard n == steps.count-1 else {
+                    throw Problem("提示词和技能只可作为宏的最后一步。","Prompts and Skills must be the final macro step.")
+                }
+            }
+        }
+    }
     func validateTarget(_ bundle: String) throws {
         guard app.isEmpty || app == bundle else { throw Problem.unsupported }
+        try Self.validateComposition(steps,app:bundle)
+        for step in steps {
+            if step.type == .prompt && prompt?.id != step.value { throw Problem.missing }
+            if step.type == .chat && ChatCommand.byID[step.value]?.disabled != false {throw Problem.unsupported}
+        }
         for step in steps where step.type == .builtin {
             guard let action = Catalog.byID[step.value] else { throw Problem.unsupported }
             _ = try action.chord(bundle)
@@ -14,6 +35,10 @@ struct Plan: Equatable {
 
 extension Record where Fields == PadFields {
     func name(_ token: String) -> String {
+        if let prompt=self.prompts.item(for:token) {return prompt.displayName(self.language)}
+        if let c=ChatCommand.get(token){return c.name(self.language)}
+        if token=="OP:voice" {return self.language("按住听写","Hold to Dictate")}
+        if token=="OP:launch" {return self.language("启动指定应用","Launch App")}
         if let b = Catalog.byID[token] { return b.title(self.language) }
         let id = String(token.dropFirst(3))
         if token.hasPrefix("OX:"), let a = self.custom_actions[id] { return a.name }
@@ -29,6 +54,10 @@ extension Record where Fields == PadFields {
         return s.name.isEmpty ? name(s.token) : s.name
     }
     func icon(_ token: String) -> String {
+        if let prompt=self.prompts.item(for:token) {return prompt.icon}
+        if let c=ChatCommand.get(token){return c.icon}
+        if token=="OP:voice" {return "mic"}
+        if token=="OP:launch" {return "app"}
         if let b = Catalog.byID[token] { return b.icon }
         if token.hasPrefix("OM:") { return "bolt" }
         if token.hasPrefix("OX:") { return self.custom_actions[String(token.dropFirst(3))]?.type.icon ?? "sparkles" }
@@ -37,6 +66,8 @@ extension Record where Fields == PadFields {
         return token.isEmpty ? "plus" : "nosign"
     }
     func hint(_ token: String, app: String) -> String {
+        if self.prompts.item(for:token) != nil {return self.language("仅空白输入框","Empty composer only")}
+        if let c=ChatCommand.get(token){return c.hint(self.language)}
         if let b = Catalog.byID[token] {
             if b.navigation { return self.language("圆盘导航","Navigation") }
             let target = app == Layout.global || app.isEmpty ? b.apps.first ?? app : app
@@ -56,13 +87,22 @@ extension Record where Fields == PadFields {
     func plan(for token: String, single: Int? = nil) throws -> Plan {
         let id = String(token.dropFirst(3))
         var plan: Plan
-        if token.hasPrefix("OD:") { plan = Plan(steps: [Step(.builtin,token)]) }
+        if let p=self.prompts.item(for:token) {plan=Plan(app:ChatCommand.bundle,steps:[Step(.prompt,p.id)])}
+        else if let c=ChatCommand.get(token) {plan=Plan(app:ChatCommand.bundle,steps:[Step(.chat,c.id)])}
+        else if token.hasPrefix("OD:") { plan = Plan(steps: [Step(.builtin,token)]) }
         else if token.hasPrefix("MK:") { plan = Plan(steps: [Step(.key,id)]) }
         else if token.hasPrefix("OX:"), let a = self.custom_actions[id] { plan = Plan(steps:[Step(a.type,a.value)]) }
         else if token.hasPrefix("OM:"), let m = self.macros[id] { plan = Plan(app:m.app, steps:m.steps) }
         else { throw token.isEmpty ? Problem.unbound : Problem.unsupported }
         guard (1...50).contains(plan.steps.count) else { throw Problem.invalid }
         for step in plan.steps { try step.validate() }
+        try Plan.validateComposition(plan.steps,app:plan.app)
+        if plan.steps.contains(where:{$0.type == .prompt || $0.type == .chat}) {plan.app=ChatCommand.bundle}
+        if let item=plan.steps.last, item.type == .prompt {
+            guard let prompt=self.prompts[item.value] else {throw Problem.missing}
+            try prompt.validatePrompt()
+            plan.prompt=prompt
+        }
         if let single {
             guard plan.steps.indices.contains(single) else { throw Problem.missing }
             plan.steps = [plan.steps[single]]
@@ -71,6 +111,8 @@ extension Record where Fields == PadFields {
     }
 
     func validate() throws {
+        try self.prompts.validate()
+        try checkAssistant()
         guard self.format == "orbitpad-macos-1", self.schema_version == 4, (1...256).contains(self.titles.count),
               self.titles.count == self.layers.count, Set(self.titles).count == self.titles.count,
               self.titles.contains(self.global_ring), self.titles.allSatisfy({ $0.visible(max: 64) }),
@@ -89,15 +131,21 @@ extension Record where Fields == PadFields {
             guard (1...6).contains(ids.count), ids.allSatisfy(self.layers.indices.contains),
                   Set(ids).count == ids.count else { throw Problem.limit }
         }
-        guard self.macros.count <= 500, self.custom_actions.count <= 500 else { throw Problem.invalid }
+        guard self.macros.count <= 500, self.custom_actions.count <= 500,self.managed.count <= 256,
+              self.managed.values.allSatisfy({ self.titles.contains($0.wheel) && $0.app.isBundleID }),
+              Set(self.managed.values.map(\.wheel)).count == self.managed.count else { throw Problem.invalid }
         for (id, a) in self.custom_actions {
-            guard id.isIdentifier, a.name.visible(max:48), ![.delay,.builtin].contains(a.type) else { throw Problem.invalid }
+            guard id.isIdentifier, a.name.visible(max:48), ![.delay,.builtin,.chat,.prompt].contains(a.type) else { throw Problem.invalid }
             try Step(a.type,a.value).validate()
         }
         for (id, m) in self.macros {
             guard id.isIdentifier, m.name.visible(max: 48), m.app.isEmpty || m.app.isBundleID,
                   (1...50).contains(m.steps.count) else { throw Problem.invalid }
-            for step in m.steps { try step.validate() }
+            try Plan.validateComposition(m.steps,app:m.app)
+            for step in m.steps {
+                try step.validate()
+                if step.type == .prompt && self.prompts[step.value] == nil {throw Problem.missing}
+            }
         }
         for i in self.layers.indices {
             let id = self.titles[i], style = style(i)
@@ -109,6 +157,7 @@ extension Record where Fields == PadFields {
                 guard Layout.all.contains(key), slot.name.isEmpty || slot.name.visible(max: 64) else { throw Problem.invalid }
                 let t = slot.token, payload = String(t.dropFirst(3))
                 if t.isEmpty || Catalog.byID[t] != nil { continue }
+                if ChatCommand.get(t) != nil || self.prompts.item(for:t) != nil {continue}
                 if t.hasPrefix("MK:") { _ = try Chord(payload); continue }
                 if t.hasPrefix("OM:"), self.macros[payload] != nil { continue }
                 if t.hasPrefix("OX:"), self.custom_actions[payload] != nil { continue }

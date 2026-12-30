@@ -10,7 +10,8 @@ fi
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
 arch="$(lipo -archs "$app/Contents/MacOS/OrbitPad")"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && ( "$arch" == arm64 || "$arch" == x86_64 ) ]]
-name="OrbitPad-$version-macOS-preview-$arch.dmg"
+name="OrbitPad-$version-macos-$arch.dmg"
+[[ ! -e "build/$name" && ! -e "build/$name.sha256" ]] || { echo "Move the prior disk image and checksum first."; exit 1; }
 stage="$(mktemp -d "${TMPDIR:-/tmp}/OrbitPadImage.XXXXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/files"

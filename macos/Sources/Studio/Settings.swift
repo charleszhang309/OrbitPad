@@ -68,6 +68,14 @@ struct SettingsPage: View {
         Surface {
             VStack(alignment:.leading,spacing:12) {
                 PaneHeader(l("配置与恢复","Configuration & Recovery"))
+                Button(l("导出选中圆盘供 Windows 使用…","Export Selected Wheel for Windows…")){studio.shareWheel()}
+                if studio.pendingDraft {
+                    HStack {
+                        Text(l("发现上次未保存的草稿","Unsaved edits found"))
+                        Button(l("恢复草稿","Recover Draft")){studio.recoverEdits(true)}
+                        Button(l("丢弃草稿","Discard Draft")){studio.recoverEdits(false)}
+                    }
+                }
                 Text(l("备份可能包含明文文本和本机路径。只恢复可信文件。","Backups may include plain text and local paths. Restore only trusted files."))
                     .font(.callout).foregroundStyle(.secondary)
                 HStack {
@@ -136,6 +144,7 @@ struct SettingsPage: View {
                 if studio.p.keyboard_enabled && !runtime.shortcutReady { Text(l("快捷键未启用，请检查权限或组合键冲突。","Shortcut unavailable. Check permissions and conflicts.")).foregroundStyle(.orange) }
             }.frame(maxWidth:.infinity,alignment:.leading)
         }
+        AssistantSettingsView(voice:runtime.dictation)
         disabledDevices
     }
     private var disabledDevices: some View {

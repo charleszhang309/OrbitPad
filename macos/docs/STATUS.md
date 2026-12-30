@@ -1,3 +1,31 @@
+# OrbitPad macOS · 0.4.1 Preview · Build 403
+
+**仅本地试用，暂不具备正式发布条件。** 当前公开下载是 401。本页下半部分保留原包的实测记录。新包请结合 [验收清单](ACCEPTANCE.md)、[跨平台规范](CROSS-PLATFORM.md)、[听写限制](VOICE.md) 和 [更新策略](UPDATES.md) 查看。
+
+| 项目 | 401 | 403 候选 | 证据与边界 |
+| --- | --- | --- | --- |
+| 关于与更新 | 占位提示 | 真实版本、双语历史、架构和渠道过滤、可关闭的启动检查、校验下载、手动安装 | 402 成功读取公开 401 清单。无更高版本可做真实升级 |
+| 鼠标 | A/B/C/D，默认 A | 保留 D，改进重复事件、双击、激活、休眠恢复 | 旧版 D 有真机记录，新版四模式为模拟 |
+| ChatGPT | 可选单盘 | 主盘、编辑、项目、AI 助手。更新保留自定义项 | 共享 com.openai.codex，未识别独立视图 |
+| 提示词与听写 | 无 | 多行文本、分类、搜索、稳定引用、仅空白编辑器插入、Apple 设备内识别 | 仅策略检查。若 AX 不可写则无法填入，未录音 |
+| AI 组合键 | 无 | 小键盘可选、模拟器、热键及鼠标听写 | 不识别物理设备身份，无固件或驱动操作 |
+| 共享 | 受限导入 | 35 个 OD 映射、单盘双向交换、冲突选项、备份 | Mac 上跑 Windows Python 配置模块。私有宏和设备配置不跨平台执行 |
+| 插件 | 本地动作 | 内置预设、远程 JSON 目录、SHA-256、Office 部分映射 | Adobe 仅查看。VS Code、Lightroom Classic 无核验预设。Word、Excel、PowerPoint 未实机验证 |
+| 发布 | arm64 临时签名 | arm64 临时签名 | 无 Intel 真机、通用包、Developer ID、公证、独立更新签名或自动替换 |
+
+### ChatGPT / Codex 可用性
+
+- 用户在当前桌面应用确认了命令菜单 ⇧⌘P、模型 ⌃⌘M、推理强度 ⌃⇧M。前者还有 401 真机侧键记录。403 的新盘与组合键层仍待实测。
+- 置顶对话 1/2、搜索 ChatGPT、查找和替换保留位置但停用。⌘F 在用户窗口无效。其他菜单动作要求当前应用公开的同名、同键、可用菜单项，缺失时停止。菜单匹配仅覆盖部分中英文名称。[命令参考](https://learn.chatgpt.com/docs/reference/commands)
+- 选区截图打开系统截屏工具，由用户自行选择范围。技能入口尝试向空白编辑器插入 $，不保证出现技能菜单。提示词与技能前仅允许等待。界面未提供可靠的编辑器标识、字符数、可写选区或焦点时会拒绝执行。
+- 本机选择区域截图和启动指定应用均需主动触发。AI 助手层不会把主键盘数字映射为触发键。主键盘数字在开启键盘控制且圆盘已打开时仍用于选扇区。
+
+### 界面
+
+[关于与更新 · 中文](images/macos-about.zh.png) · [About & Updates](images/macos-about.en.png) · [插件商店 · 中文](images/macos-plugins.zh.png) · [Plugin Store](images/macos-plugins.en.png)
+
+---
+
 # OrbitPad 0.4.0 Preview · macOS
 
 2026-12-30 · 构建 401 · [预览版源码](https://github.com/charleszhang309/OrbitPad/tree/41be6a085a39c1ef9caa09845578626a6d65dc1d/macos) · [安装和构建说明](../README.md) · [第一阶段验收记录](ACCEPTANCE.md)
