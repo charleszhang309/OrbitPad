@@ -39,10 +39,23 @@ class Editor:
         w.title('OrbitPad   ·   控制中心')
         def titlebar():
             import ctypes as ct
-            hwnd=ct.windll.user32.GetAncestor(w.winfo_id(),2)
+            u=ct.windll.user32
+            u.GetAncestor.restype=ct.c_void_p
+            hwnd=u.GetAncestor(ct.c_void_p(w.winfo_id()),2)
+            if icon_file.is_file():
+                # Tk may reuse the small icon for both slots. Keep HICONs for this process.
+                load=u.LoadImageW
+                load.restype=ct.c_void_p
+                load.argtypes=[ct.c_void_p,ct.c_wchar_p,ct.c_uint,ct.c_int,ct.c_int,ct.c_uint]
+                for big,metric in ((0,49),(1,11)):
+                    size=u.GetSystemMetrics(metric)
+                    cache=vars(Editor).get('_icons')
+                    if cache is None:cache=Editor._icons={}
+                    if size not in cache:cache[size]=load(None,str(icon_file),1,size,size,0x10)
+                    if cache[size]:u.SendMessageW(ct.c_void_p(hwnd),0x80,big,ct.c_void_p(cache[size]))
             for attr,value in [(20,1),(35,0x1a1615)]:
                 ct.windll.dwmapi.DwmSetWindowAttribute(ct.c_void_p(hwnd),attr,ct.byref(ct.c_int(value)),4)
-        w.after_idle(titlebar)
+        w.after(80,titlebar)
         w.configure(bg=BG)
         style.configure('TEntry',fieldbackground=PANEL,foreground=TEXT,insertcolor=TEXT,bordercolor='#42444a',lightcolor=PANEL,darkcolor=PANEL,padding=6)
         w.resizable(False,False)

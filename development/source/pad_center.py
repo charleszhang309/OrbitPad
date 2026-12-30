@@ -458,9 +458,10 @@ class Center:
         self.notice((app+' · ' if self.cfg['follow'] else '')+('宏模式 · 1–9 执行快捷键' if pf.is_macro(self.cfg,app) else '数字模式 · 1–9 输入数字'))
     def mode_image(self):
         with Image.open(Path(__file__).with_name('kine.ico')) as icon:
-            im=icon.convert('RGBA').resize((64,64),Image.Resampling.LANCZOS)
+            size=win.u.GetSystemMetrics(49)
+            im=icon.ico.getimage((size,size)) if (size,size) in icon.ico.sizes() else icon.resize((size,size),Image.Resampling.LANCZOS)
         if pf.is_macro(self.cfg,self.app):
-            ImageDraw.Draw(im).ellipse((43,43,63,63),fill='#ffca83',outline='#171a21',width=2)
+            ImageDraw.Draw(im).ellipse((size*2//3,size*2//3,size-1,size-1),fill='#ffca83',outline='#171a21',width=1)
         return im
     def tray(self):
         im=self.mode_image()

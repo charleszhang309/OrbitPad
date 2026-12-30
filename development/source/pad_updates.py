@@ -9,7 +9,7 @@ REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO
 API='https://api.github.com/repos/'+REPO+'/releases/latest'
 ASSET='OrbitPad-windows-x64.zip'
-NOTES=['侧栏显示 USB 连接状态，插件商店使用新版应用卡片。',
+NOTES=['任务栏图标按像素绘制，侧栏新增 USB 状态，优化插件卡片。',
        '改进偏好设置与更新提示，新增按键操作说明。',
        '更新检查遇到 GitHub API 限流时，自动改用正式版校验清单。']
 
