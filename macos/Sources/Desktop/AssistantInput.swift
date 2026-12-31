@@ -16,7 +16,9 @@ final class AssistantInput {
     private var layer=AssistantLayer()
     private var pinned:Target?
     private var source:Input?
-    private var mouseOwned:Int?
+    private var mouseHold = DictationMousePress()
+    private var mousePress = UUID()
+    private var holdMS = 400
     private var settings=AssistantSettings.defaults
     private var keypad=false
     private var consumedCodes=Set<Int64>()
@@ -38,6 +40,7 @@ final class AssistantInput {
     func configure(_ profile:Profile,usable:Bool) {
         stop()
         settings=profile.assistant
+        holdMS=profile.mouse_hold_ms
         voice.language=profile.language
         guard usable, NSWorkspace.shared.frontmostApplication?.bundleIdentifier == ChatCommand.bundle else {return}
         if profile.mouse_enabled {button=Trigger(rawValue:settings.voiceButton)?.button}
@@ -71,28 +74,50 @@ final class AssistantInput {
            let chord=try? Chord(settings.voiceHotkey),
            !CGEventSource.keyState(.combinedSessionState,key:CGKeyCode(chord.code)) {reset();return}
         // Loss of a device can omit the final up event. Never treat it as a release.
-        if let mouseOwned, let button=CGMouseButton(rawValue:UInt32(mouseOwned)),
-           !CGEventSource.buttonState(.combinedSessionState,button:button) {reset();return}
+        // A session tap consumes the down event before combinedSessionState
+        // sees it. Only the physical state follows the held side button.
+        if let number = mouseHold.active, let button = CGMouseButton(rawValue: UInt32(number)),
+           !CGEventSource.buttonState(.hidSystemState, button: button) {
+            // HID can see release just before the queued mouse-up reaches us.
+            // Allow that real event to finish the press. Never invent a release.
+            let press = mousePress
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(40)) { [weak self] in
+                guard let self, self.mousePress == press, self.mouseHold.active == number,
+                      !CGEventSource.buttonState(.hidSystemState, button: button) else { return }
+                self.reset()
+            }
+        }
         for (code,key) in AssistantLayer.padCodes where layer.pressed.contains(key) {
             if !CGEventSource.keyState(.combinedSessionState,key:CGKeyCode(code)) {reset();return}
         }
     }
     func mouse(_ type:CGEventType,_ number:Int,modifiers:Int) -> Bool {
-        if type == .otherMouseUp,mouseOwned==number {
-            mouseOwned=nil;finish(.mouse(number));return true
+        if type == .otherMouseUp {
+            switch mouseHold.release(number) {
+            case .pass: return false
+            case .consume: return true
+            case .finish: finish(.mouse(number)); return true
+            }
         }
-        if type == .otherMouseDragged, mouseOwned==number {return true}
-        if type == .otherMouseDown,mouseOwned==number {reset()}
-        guard type == .otherMouseDown,number==button,modifiers==0,mouseOwned==nil,
+        if type == .otherMouseDragged { return mouseHold.ownsDrag(number) }
+        guard type == .otherMouseDown else { return false }
+        if mouseHold.active == number { reset() }
+        mouseHold.newDown(number)
+        guard number == button, modifiers == 0, mouseHold.active == nil,
               !CGEventSource.buttonState(.combinedSessionState,button:.left),begin(.mouse(number)) else {return false}
-        mouseOwned=number
+        mousePress = UUID()
+        mouseHold.start(number)
         return true
     }
     private func begin(_ input:Input) -> Bool {
         guard !voice.isActive,voice.state == .idle,canBegin?()==true,holdTarget(),let pinned else {return false}
         guard keypad || tap.start([.keyDown]) else {reset();feedback?(Problem.permission.message(l));return false}
         source=input
-        voice.start(target:pinned)
+        if case .mouse(let number) = input {
+            voice.start(target: pinned, mouseButton: number, holdMS: holdMS)
+        } else {
+            voice.start(target: pinned)
+        }
         return true
     }
     private func finish(_ input:Input) {
@@ -156,7 +181,7 @@ final class AssistantInput {
     }
     func reset() {
         layer.clear();ticket &+= 1
-        mouseOwned=nil;source=nil
+        mouseHold.cancel();source=nil
         voice.cancel()
         prune()
     }

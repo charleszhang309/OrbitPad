@@ -110,3 +110,37 @@ struct AssistantLayer {
         return result
     }
 }
+
+/// A consumed mouse-down owns its drag and up even if the voice session ends
+/// first. A fresh down on that button supersedes any lost release.
+struct DictationMousePress {
+    enum Release { case pass, consume, finish }
+    private(set) var active: Int?
+    private var cancelled = Set<Int>()
+
+    mutating func start(_ button: Int) {
+        cancelled.remove(button)
+        active = button
+    }
+
+    mutating func cancel() {
+        if let active { cancelled.insert(active) }
+        active = nil
+    }
+
+    mutating func newDown(_ button: Int) {
+        cancelled.remove(button)
+    }
+
+    func ownsDrag(_ button: Int) -> Bool {
+        active == button || cancelled.contains(button)
+    }
+
+    mutating func release(_ button: Int) -> Release {
+        guard active == button else {
+            return cancelled.remove(button) == nil ? .pass : .consume
+        }
+        active = nil
+        return .finish
+    }
+}

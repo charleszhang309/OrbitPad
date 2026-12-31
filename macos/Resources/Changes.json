@@ -1,6 +1,35 @@
 [
   {
     "version": "0.4.1",
+    "build": 410,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "按 Esc 或切换窗口取消听写后，拦截同一次侧键松开事件。",
+        "Consume the matching mouse release after dictation is cancelled by Escape or a window change."
+      ],
+      [
+        "improved",
+        "鼠标听写沿用鼠标长按时间，快速点击不启动麦克风。",
+        "Mouse dictation uses the mouse hold duration. Quick clicks do not start capture."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "build": 409,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "鼠标按住听写改为检查物理按键状态，避免截获侧键后误取消。",
+        "Check the physical mouse button during dictation to avoid cancelling a captured press."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
     "build": 408,
     "channel": "preview",
     "changes": [

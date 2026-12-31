@@ -78,7 +78,9 @@ open macos/build/OrbitPad.app --args --studio
 open "$HOME/Applications/OrbitPad.app" --args --personal --studio
 ```
 
-构建脚本将编译结果写到 `macos/build/OrbitPad.app`，使用本地 ad hoc 签名并校验包。未用分发证书，未公证。安装选项不会覆盖个人应用目录中已有的同名应用。请先退出旧版，再选择要使用的副本。重新构建后系统可能要求重新确认权限。脚本不操作系统权限、登录项或硬件。定向测试使用 `Tests/Preview403.swift`，输出 `macos/build/preview-403.txt`。可额外传入已下载的插件目录与 Office JSON 文件，路径相对 macos/。
+如已在登录钥匙串创建仅用于本机的代码签名身份 `OrbitPad Local Signing`，使用 `ORBITPAD_LOCAL_SIGNING=1 ./macos/build.sh`。同名身份缺失或不唯一时停止。首次变更签名可能需要重新授权。证书和私钥不得提交到仓库。自签名不能替代 Developer ID 或公证，跨版本权限延续需真机验证。
+
+构建脚本将编译结果写到 `macos/build/OrbitPad.app`，默认使用本地 ad hoc 签名并校验包。未用分发证书，未公证。安装选项不会覆盖个人应用目录中已有的同名应用。请先退出旧版，再选择要使用的副本。重新构建后系统可能要求重新确认权限。脚本不操作系统权限、登录项或硬件。定向测试使用 `Tests/Preview403.swift`，输出 `macos/build/preview-403.txt`。可额外传入已下载的插件目录与 Office JSON 文件，路径相对 macos/。
 
 需要制作磁盘映像时，构建应用后运行 `./macos/package-dmg.sh`。脚本使用现有应用生成对应架构的 DMG 和 SHA-256 文件，输出到 `macos/build/`，不会覆盖仓库里已经提供的下载文件。
 

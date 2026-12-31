@@ -41,8 +41,16 @@ iconutil -c icns "$stage/OrbitPad.iconset" -o "$app/Contents/Resources/OrbitPad.
 for metadata in com.apple.FinderInfo com.apple.ResourceFork; do
     xattr -rd "$metadata" "$app" 2>/dev/null || true
 done
-# Use a local ad-hoc identity only. No distribution certificate or network operation.
-codesign --force --sign - --timestamp=none "$app"
+# Local development only. Never substitute a different project identity.
+identity=-
+if [[ "${ORBITPAD_LOCAL_SIGNING:-0}" == 1 ]]; then
+    identity="$(security find-identity -p codesigning | awk -F '"' '$2 == "OrbitPad Local Signing" {print $1}' | awk '{print $2}' | sort -u)"
+    if [[ ! "$identity" =~ ^[0-9A-Fa-f]{40}$ ]]; then
+        echo "Expected exactly one OrbitPad Local Signing identity in Keychain." >&2
+        exit 1
+    fi
+fi
+codesign --force --sign "$identity" --timestamp=none "$app"
 codesign --verify --strict "$app"
 if [[ -e "$out" ]]; then
     if [[ -L "$out" || ! -f "$out/Contents/MacOS/OrbitPad" ]]; then

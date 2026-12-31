@@ -107,7 +107,7 @@ private final class LocalMicrophone: NSObject, AVCaptureAudioDataOutputSampleBuf
 
 @MainActor
 final class LocalDictation: ObservableObject {
-    enum State: Equatable { case idle, requesting, listening, transcribing }
+    enum State: Equatable { case idle, requesting, waitingForHold, listening, transcribing }
     @Published private(set) var state = State.idle
     @Published private(set) var isReady = false
     @Published private var availability = ""
@@ -122,10 +122,10 @@ final class LocalDictation: ObservableObject {
     }
     var feedback: ((String) -> Void)?
     var onEnd: (() -> Void)?
-    var isActive: Bool { state == .listening || state == .transcribing }
+    var isActive: Bool { state == .waitingForHold || state == .listening || state == .transcribing }
     var status: String {
         switch state {
-        case .idle: return availability
+        case .idle, .waitingForHold: return availability
         case .requesting: return language("等待系统授权…", "Awaiting permission…")
         case .listening:
             return inputStarted
@@ -203,23 +203,43 @@ final class LocalDictation: ObservableObject {
         }
     }
 
-    func start(target: Target) {
+    func start(target: Target, mouseButton: Int? = nil, holdMS: Int = 0) {
         guard state == .idle, let id = session.start() else { return }
-        state = .listening
+        state = mouseButton == nil ? .listening : .waitingForHold
         inputStarted = false
-        deadline = now + 5
-        // Leave the event tap before contacting the target app or initializing audio.
-        Task { [weak self] in self?.begin(target, id: id) }
+        let threshold = now + Double(holdMS) / 1000
+        Task { [weak self] in
+            guard let self, self.session.id == id else { return }
+            // Pin the original editor outside the event tap. A short click
+            // never creates a recognition request or opens an audio device.
+            let editor = Result { try ProtectedComposer(target: target) }
+            if let number = mouseButton {
+                let delay = max(0, threshold - self.now)
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard self.session.id == id, self.state == .waitingForHold else { return }
+                guard let button = CGMouseButton(rawValue: UInt32(number)),
+                      CGEventSource.buttonState(.hidSystemState, button: button) else {
+                    self.end(nil)
+                    return
+                }
+                self.state = .listening
+            }
+            self.begin(editor, id: id)
+        }
     }
 
-    private func begin(_ target: Target, id: UUID) {
+    private func begin(_ editor: Result<ProtectedComposer, Error>, id: UUID) {
         guard id == session.id, state == .listening else { return }
+        deadline = now + 5
         guard permissions else {
             end(language("请先在设置中授权麦克风和语音识别。", "Allow microphone and speech recognition in Settings first."))
             return
         }
-        do { pinned = try ProtectedComposer(target: target) }
-        catch { end((error as? Problem)?.message(language) ?? Problem.target.message(language)); return }
+        do {
+            let original = try editor.get()
+            try original.check()
+            pinned = original
+        } catch { end((error as? Problem)?.message(language) ?? Problem.target.message(language)); return }
         guard let engine = supportedRecognizer() else { end(noSpeech, unavailable: true); return }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = false
@@ -265,6 +285,7 @@ final class LocalDictation: ObservableObject {
     }
 
     func finish() {
+        if state == .waitingForHold { end(nil); return }
         guard state == .listening else { return }
         guard session.release() else {
             end(language("未采集到语音，已取消。", "No speech captured. Cancelled.")); return
@@ -299,7 +320,7 @@ final class LocalDictation: ObservableObject {
         end(language("听写已取消。", "Dictation cancelled."))
     }
 
-    private func end(_ message: String, unavailable: Bool = false) {
+    private func end(_ message: String?, unavailable: Bool = false) {
         guard isActive else { return }
         session.clear()
         watchdog?.cancel()
@@ -315,11 +336,11 @@ final class LocalDictation: ObservableObject {
         if !permissions {
             isReady = false
             availability = language("需要在系统中允许麦克风和语音识别。", "Allow Microphone and Speech Recognition in macOS.")
-        } else if unavailable {
+        } else if unavailable, let message {
             isReady = false
             availability = message
         }
-        feedback?(message)
+        if let message { feedback?(message) }
         onEnd?()
     }
 }
