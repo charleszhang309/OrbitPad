@@ -10,3 +10,8 @@ development/data/
 *.log
 *.tmp
 *.zip
+
+# Local coordination notes
+*-HANDOFF.md
+*-AGENT.md
+HANDOFF.md

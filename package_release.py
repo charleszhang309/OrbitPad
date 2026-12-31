@@ -17,7 +17,9 @@ for file in ['README.md','README.zh-CN.md','LICENSE','CONTRIBUTING.md']:
 assets=root/'development'/'source'
 shutil.copyfile(assets/'LICENSE-Lucide.txt',licenses/'Lucide.txt')
 shutil.copyfile(root/'docs'/'third-party.md',licenses/'third-party.md')
-for doc in ['hardware.md','MAC-AGENT.md','third-party.md']:
+# Build directories can survive a previous release.
+(folder/'docs'/'MAC-AGENT.md').unlink(missing_ok=True)
+for doc in ['hardware.md','third-party.md']:
     path=root/'docs'/doc
     if path.exists():
         (folder/'docs').mkdir(exist_ok=True)
