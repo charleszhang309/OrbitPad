@@ -68,6 +68,8 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 ## Windows quick start
 
+Mouse gestures show centered icons without key badges. Keyboard triggers keep the numeric hints.
+
 ![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
 
 The screenshots, shortcuts and hardware instructions below cover Windows.

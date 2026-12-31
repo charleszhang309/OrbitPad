@@ -11,7 +11,7 @@ API='https://api.github.com/repos/'+REPO+'/releases/latest'
 ASSET='OrbitPad-windows-x64.zip'
 NOTES=['修复导入长名称圆盘后扇区数量和颜色丢失的问题。',
        '修复名称截断后重复导入同一圆盘失败的问题。',
-       '精简安装包文档，更新跨平台圆盘共享说明。']
+       '鼠标呼出时隐藏扇区键位，键盘呼出时保留键位提示。']
 
 def version(v):
     if not isinstance(v,str) or not re.fullmatch(r'v?\d{1,5}\.\d{1,5}\.\d{1,5}',v):raise ValueError('版本号无效')

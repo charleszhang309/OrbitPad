@@ -125,7 +125,7 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
         if contrast(tone)<100:tone='#e7efff'
         label=layer[k][0]
         symbol=action_mark(label)
-        show_key=keyboard and k.isdecimal()
+        show_key=keyboard and not cfg.get('_mouse') and k.isdecimal()
         icon_x=x-12 if show_key else x
         has_image=icon(k,icon_x,y-13)
         if not has_image and (cfg.get('schema_version') or not show_key) and not layer[k][1].startswith('LR:'):
@@ -187,7 +187,11 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     for i,k in enumerate('0/*'):
         x=20+180*i
         box((x,519,x+175,570),10,PANEL,col if k==key else None)
-        if not icon(k,x+24,544):txt(x+24,544,k,18,ink,True)
+        if not icon(k,x+24,544):
+            if cfg.get('_mouse'):
+                txt(x+87,544,layer[k][0],14,TEXT,True,width=155)
+                continue
+            txt(x+24,544,k,18,ink,True)
         txt(x+47,544,layer[k][0],14,TEXT,True,'lm',119)
     footer='滚轮或 ± 选择   ·   5 / Enter 确认   ·   长按 5 切模式   ·   小数点换层'
     if cfg.get('_mouse'):footer='指向扇区松手执行   ·   回到圆心取消' if cfg.get('_release') else '左键确认   ·   右键或 Esc 取消'

@@ -68,6 +68,8 @@
 
 ## Windows 快速上手
 
+鼠标呼出圆盘时，扇区图标居中，隐藏键位角标。键盘呼出时保留数字提示。
+
 ![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
 
 以下截图、快捷键和设备说明适用于 Windows 版。

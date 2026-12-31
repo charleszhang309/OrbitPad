@@ -5,6 +5,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import pad_wheel as w,pad_meter as m,pad_profiles as pf,pad_win as win
 
 class Navigation(unittest.TestCase):
+    def test_badges_follow_trigger(self):
+        cfg=pf.validate(dict(pf.defaults(),compact=True))
+        def frame(mouse,keyboard,release=False):
+            return w.paint(dict(cfg,_mouse=mouse,keyboard_enabled=keyboard,_release=release),
+                           0,'8','Codex',ready=not mouse).tobytes()
+        for release in (True,False):
+            self.assertEqual(frame(True,True,release),frame(True,False,release))
+        self.assertNotEqual(frame(False,True),frame(False,False))
+
     def test_gauge(self):
         def frame(v):return m.gauge('Volume',v,0,100,'test').tobytes()
         self.assertEqual(frame(-1),frame(0))

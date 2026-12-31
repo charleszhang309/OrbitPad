@@ -412,8 +412,8 @@ EN = {
         'Keep segment counts and colors when importing wheels with long names.',
     '修复名称截断后重复导入同一圆盘失败的问题。':
         'Import a wheel again even when its shortened name ends at a space.',
-    '精简安装包文档，更新跨平台圆盘共享说明。':
-        'Streamlined bundled documentation and updated cross-platform sharing guidance.',
+    '鼠标呼出时隐藏扇区键位，键盘呼出时保留键位提示。':
+        'Mouse gestures now show centered icons without key badges. Keyboard shortcuts keep the badges.',
     '仅在点击更新时连接 GitHub。更新前会校验 SHA-256。':
         'The updater contacts GitHub only when you select Update. It verifies the SHA-256 checksum before installation.',
     '一键更新': 'Update now',
