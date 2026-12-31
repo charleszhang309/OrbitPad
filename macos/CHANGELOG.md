@@ -2,6 +2,8 @@
 
 ## 0.5.0 Preview · 501 · 公开预览 / Public preview
 
+[下载 501 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+
 - 新用户引导、窗口内练习、最近 10 份有效配置的本地预览及草稿恢复。
 - 菜单栏暂停、可选热键、应用排除、原生全屏暂停，切换环境时取消待执行动作。
 - 最多 8 个额外鼠标触发器、受限的短按补发、音量和缩放及最多 12 个自定义滚轮调节器。

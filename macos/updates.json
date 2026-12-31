@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.5.0",
+      "build": 501,
+      "channel": "preview",
+      "arch": "arm64",
+      "commit": "520387e2ed517c062998d7c35f9737ba0d788a8e",
+      "filename": "OrbitPad-0.5.0-macos-arm64.dmg",
+      "size": 1895424,
+      "sha256": "30146e166e07b5b451374092dc66981cf71c90239040004cd6834810b3f159e5",
+      "zh": "新增新手引导、10 份本地快照、应用排除与暂停、8 个额外鼠标触发器，以及音量、缩放和自定义滚轮调节器。修复恢复撤销和切窗时的输入保护。Apple 芯片，macOS 14 起。本地自签名，未公证。请备份后手动安装。",
+      "en": "Guided setup, 10 local snapshots, app exclusions and pause, 8 extra triggers, volume, zoom and custom scroll adjusters. Fixes recovery undo and stale mouse presses. Apple silicon, macOS 14+. Self-signed and unnotarized. Back up before manual installation."
+    },
+    {
+      "platform": "macos",
       "version": "0.4.1",
       "build": 410,
       "channel": "preview",

@@ -2,6 +2,8 @@
 
 ## 0.5.0 Preview · Build 501 · 公开预览 / Public preview
 
+[下载 501 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+
 Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID 和 Apple 公证。核对 SHA-256、导出配置备份，退出并保留旧版，将 OrbitPad.app 拖到「应用程序」，推出映像后手动打开。若系统阻止启动，请保留旧版或从源码构建。不要降低系统安全设置。
 
 1. 点侧栏「新手引导」选择鼠标、键盘和各应用的首盘。跳过保留原设置。完成后点击「保存并应用」。练习期间暂停全局动作。
@@ -11,6 +13,8 @@ Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID �
 5. 「滚轮设置」可新建 12 个调节器，在动作库分配音量、缩放或自定义方向。单击、Esc、切窗或停滚 3 秒退出。连续和惯性滚动直接通过。调节器仅限本机，不能随单盘导出。
 
 **English** · This preview is self-signed without Developer ID or notarization. Verify SHA-256, back up your settings, quit and keep the old app, then drag OrbitPad.app into Applications. Eject the image and open manually. Use Getting Started to practice, then Save & Apply. General settings provide private local history (10 revisions), exclusions, native fullscreen pause and an optional global pause shortcut that also works in excluded apps. Restores are drafts and keep the input switches. Mouse supports eight extra triggers. Short clicks require the same accessible control and window. Assign volume, zoom or up to twelve custom adjusters in Action Library. Use a discrete wheel. Click, switch windows, press Esc or wait three seconds to exit. Adjusters are local only.
+
+[滚轮设置](docs/images/macos-settings.zh.png) · [动作库](docs/images/macos-library.zh.png) · [关于与更新](docs/images/macos-about.zh.png) · [Scrolling](docs/images/macos-settings.en.png) · [Action Library](docs/images/macos-library.en.png) · [About](docs/images/macos-about.en.png)
 
 ## 历史下载 · 0.4.1 Preview · Build 410
 
