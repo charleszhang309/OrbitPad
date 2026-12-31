@@ -58,10 +58,10 @@ def template(name):
 def new_name(cfg,desired):
     reserved=set(pf.names(cfg)) | {title(cfg,i) for i in range(len(cfg['layers']))}
     reserved.update(row['title'] for pack in pf.catalog() for row in pack['profiles'])
-    name=desired[:14];n=1
+    name=desired[:14].rstrip();n=1
     while name in reserved:
         n+=1
-        name=f'{desired[:10]} {n}'
+        name=f'{desired[:10].rstrip()} {n}'
     return name
 
 def migrate(cfg, fresh=False):

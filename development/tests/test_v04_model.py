@@ -140,6 +140,17 @@ class Migrate(unittest.TestCase):
             with self.assertRaises(ValueError):m.import_wheel(c,'chrome',doc)
         m.assign(c,0,'9',['Prompt','OP:P1'])
         self.assertRaises(ValueError,m.public_wheel,c,0)
+    def test_portable_name_boundary_preserves_style_and_duplicate(self):
+        c=sample()
+        doc=m.public_wheel(c,0)
+        doc['name']='跨平台长名称示例 Long Wheel Name 12'
+        doc['style']={'count':12,'accent':'#176578','colors':{'8':'#FFB355'}}
+        a=m.import_wheel(c,'chrome',doc)
+        b=m.import_wheel(c,'chrome',doc)
+        self.assertEqual(m.title(c,a),'跨平台长名称示例 Long')
+        self.assertNotEqual(m.title(c,a),m.title(c,b))
+        for idx in (a,b):
+            self.assertEqual(m.public_wheel(c,idx)['style'],doc['style'])
     def test_invalid_shapes(self):
         c=sample()
         for k,v in [('icons',[]),('icons',{'Codex':[]}),('icons',{'Codex':{'1':[]}}),
