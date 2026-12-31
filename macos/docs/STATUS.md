@@ -1,10 +1,10 @@
-# OrbitPad macOS · 0.5.0 Preview
+# OrbitPad macOS · 0.5.0 Stable
 
-## 0.5.0 Preview · 公开预览 · Build 502
+## 0.5.0 Stable · 正式版 · Build 503
 
-[下载 502 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+[下载与安装 · Download and install](https://github.com/charleszhang309/OrbitPad/tree/macos/port/macos)
 
-对照 Windows v0.5.0（6944c69）。Swift、SwiftUI、AppKit、CoreGraphics 和 Core Audio。通过 Mac 预览更新清单提供 Apple 芯片 DMG，macOS 14 起。本地自签名，未公证。
+对照 Windows v0.5.0（6944c69）。Swift、SwiftUI、AppKit、CoreGraphics 和 Core Audio。通过 Mac 更新清单提供 Apple 芯片 DMG，macOS 14 起。本地自签名，未公证。
 
 - 引导识别已保存配置、未恢复草稿和历史偏好。配置损坏时保留原文件，暂停输入。自动历史独立于手动备份，恢复时保留输入总开关。
 - 手动暂停仅限本次运行。自动暂停依据前台应用 Bundle ID 和辅助功能 AXFullScreen。无该属性的无边框窗口不能保证识别。可选全局暂停键独立于圆盘键盘开关，在排除应用中仍有效。

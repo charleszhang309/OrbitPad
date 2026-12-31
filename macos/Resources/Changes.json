@@ -1,6 +1,23 @@
 [
   {
     "version": "0.5.0",
+    "build": 503,
+    "channel": "stable",
+    "changes": [
+      [
+        "new",
+        "正式版沿用 502 的安装指引和应用功能。",
+        "Stable release with the installation guidance and features tested in build 502."
+      ],
+      [
+        "known",
+        "本地自签名，未经 Apple 公证。请核实来源并手动安装。",
+        "Self-signed and unnotarized. Check the source and install manually."
+      ]
+    ]
+  },
+  {
+    "version": "0.5.0",
     "build": 502,
     "channel": "preview",
     "changes": [

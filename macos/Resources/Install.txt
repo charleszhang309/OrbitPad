@@ -1,10 +1,10 @@
 OrbitPad for macOS  ·  安装与更新  /  Installation & Updates
-Apple silicon · macOS 14+ · Preview
+Apple silicon · macOS 14+ · Stable
 
 请先将这份说明复制到桌面，推出磁盘映像后仍可查看。
 
 安装前
-预览版为本地自签名，无 Developer ID，未经 Apple 公证。请确认下载来自下方项目。应用内「下载并校验」会核对文件大小和 SHA-256。手动下载时，在终端输入 shasum -a 256 再加一个空格，拖入 DMG，按回车，与下载页的 SHA-256 逐位比对。校验值不能独立证明发布者身份。来源不明或校验失败请停止。
+正式版为本地自签名，无 Developer ID，未经 Apple 公证。请确认下载来自下方项目。应用内「下载并校验」会核对文件大小和 SHA-256。手动下载时，在终端输入 shasum -a 256 再加一个空格，拖入 DMG，按回车，与下载页的 SHA-256 逐位比对。校验值不能独立证明发布者身份。来源不明或校验失败请停止。
 
 首次安装或升级
 1. 首次安装直接看第 2 步。升级前先保存修改。在线更新只备份已保存的配置。手动升级请先在「设置 → 全局设置」导出配置。退出 OrbitPad，把旧应用复制到单独的备份文件夹。
@@ -25,7 +25,7 @@ English
 Copy this Read Me to your Desktop so you can refer to it after ejecting the image.
 
 Before installing
-This self-signed preview has no Developer ID or Apple notarization. Check the project link below. Download & Verify checks file size and SHA-256. For manual downloads, type shasum -a 256 followed by a space in Terminal, drag in the DMG and press Return. Compare the entire hash with the download page. It cannot independently authenticate the publisher. Stop if the source is uncertain or the hash differs.
+This self-signed release has no Developer ID or Apple notarization. Check the project link below. Download & Verify checks file size and SHA-256. For manual downloads, type shasum -a 256 followed by a space in Terminal, drag in the DMG and press Return. Compare the entire hash with the download page. It cannot independently authenticate the publisher. Stop if the source is uncertain or the hash differs.
 
 Install or update
 1. New users can skip to step 2. Save edits first. The updater backs up saved settings only. For a manual upgrade, export your settings in Settings → General. Quit OrbitPad and copy the old app to a separate backup folder.
