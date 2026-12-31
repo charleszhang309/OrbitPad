@@ -4,13 +4,15 @@ macOS 开发分支 `macos/port` 基于 [v0.4.0 正式版](https://github.com/cha
 
 ## 0.4.1 Preview · Build 403
 
-本分支为本地试用候选，公开下载仍为 401。新版本可用控制中心安装 ChatGPT 四盘。请先保存并退出旧版，另外保留原应用和配置备份。升级后请检查系统授权，勿同时运行两个版本。
+[下载 403 · Apple Silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg.sha256)
+
+403 为手动下载的预览测试包，使用临时签名，未公证。全局输入和听写仍待真机验收。新版本可用控制中心安装 ChatGPT 四盘。请先保存并退出旧版，另外保留原应用和配置备份。升级后请检查系统授权，勿同时运行两个版本。
 
 [版本记录](CHANGELOG.md) · [功能与限制](docs/STATUS.md) · [共享圆盘](docs/CROSS-PLATFORM.md) · [设备内听写](docs/VOICE.md) · [更新安全](docs/UPDATES.md)
 
-**English** · Build 403 is a local test build. The public DMG below is Build 401. In 403 open Applications → ChatGPT / Codex, choose wheels and click Add or Update, then Save & Apply. Edit prompts in Action Library. AI Layer and dictation are optional in Settings → Keyboard. No firmware changes are required.
+**English** · Build 403 is an ad hoc signed, unnotarized preview for manual testing. The earlier DMG below is Build 401. In 403 open Applications → ChatGPT / Codex, choose wheels and click Add or Update, then Save & Apply. Edit prompts in Action Library. AI Layer and dictation are optional in Settings → Keyboard. No firmware changes are required.
 
-## 下载 Apple 芯片预览版
+## 历史下载 · 401
 
 [下载 OrbitPad 0.4.0 macOS DMG](https://github.com/charleszhang309/OrbitPad/raw/refs/heads/macos/port/macos/downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg) · [SHA-256 校验文件](downloads/OrbitPad-0.4.0-macOS-preview-arm64.dmg.sha256) · [验收记录](docs/ACCEPTANCE.md)
 
@@ -46,7 +48,7 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 3. 「动作库 → 提示词管理」支持搜索、分类、拖动排序、导入导出和绑定宏。提示词宏只可在插入前等待。只有系统能确认原窗口和输入框为空且可写时才填入，不能识别则停止。使用后请自行核对。
 4. 「设置 → 键盘设置」提供不发按键的 AI 层练习区。额外启用数字小键盘时，按住 2 临时进入，短按选模型，双击锁定，再按解锁。只识别数字小键盘键码，不区分物理设备。听写按键可单独指定，需主动授权。未授权不会自动请求。
 5. 插件商店可管理内置盘或主动刷新 GitHub 目录。Windows 包只展示原数据，Office 部分操作提供独立的 Mac 映射。导入共享盘前仔细检查目标应用和重复名称。在「设置 → 全局设置」导出选中的共享盘。完整备份仅用于私人恢复。
-6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或使用本地测试包。
+6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或下载 403 测试包。
 
 ## 编辑与恢复
 

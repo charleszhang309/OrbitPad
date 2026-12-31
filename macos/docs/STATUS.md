@@ -1,6 +1,6 @@
 # OrbitPad macOS · 0.4.1 Preview · Build 403
 
-**仅本地试用，暂不具备正式发布条件。** 当前公开下载是 401。本页下半部分保留原包的实测记录。新包请结合 [验收清单](ACCEPTANCE.md)、[跨平台规范](CROSS-PLATFORM.md)、[听写限制](VOICE.md) 和 [更新策略](UPDATES.md) 查看。
+**[403 测试包](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg) 已开放手动下载，暂不具备正式发布条件。** 更新清单仍保留 401。本页下半部分保留原包的实测记录。新包请结合 [验收清单](ACCEPTANCE.md)、[跨平台规范](CROSS-PLATFORM.md)、[听写限制](VOICE.md) 和 [更新策略](UPDATES.md) 查看。
 
 | 项目 | 401 | 403 候选 | 证据与边界 |
 | --- | --- | --- | --- |
