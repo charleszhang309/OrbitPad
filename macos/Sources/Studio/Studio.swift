@@ -76,11 +76,27 @@ final class Studio: ObservableObject {
     func recoverEdits(_ restore:Bool){
         guard confirm(restore ? l("用上次草稿替换当前编辑？","Replace current edits with the prior draft?"):l("丢弃上次草稿？","Discard the prior draft?"),l("继续","Continue")) else{return}
         do {
-            if restore {try draft.replace(ProfileCodec.decode(ProfileStore.read(recoveryURL)));normalize()}
+            if restore {try draft.replace(ProfileCodec.decode(ProfileStore.read(recoveryURL)),recovery:recovery);normalize()}
             else {try FileManager.default.removeItem(at:recoveryURL)}
             pendingDraft=false
             scheduleRecovery()
         }catch{report(error)}
+    }
+    @Published var welcome = false {
+        didSet {
+            runtime.isolate(welcome)
+            if !welcome { firstGuide = false }
+        }
+    }
+    var firstGuide = false
+    func history() throws -> [ProfileStore.Snapshot] { Array(try store.snapshots().prefix(10)) }
+    func restore(_ item:ProfileStore.Snapshot) {
+        do {
+            let checked = try ProfileCodec.decode(ProfileStore.read(item.id))
+            guard checked == item.profile else { throw Problem.conflict }
+            try draft.replace(checked,recovery:recovery)
+            normalize()
+        } catch { report(error) }
     }
     @Published var page = Page.design
     @Published var tab = SettingsTab.general
@@ -103,7 +119,7 @@ final class Studio: ObservableObject {
     var wheelID: String { p.titles[index] }
     var useCount: Int { p.users(index).count }
     private var lastWheel: [String:String] = [:]
-    private var restoreAllowed = false
+    var canSave: Bool { recovery ? draft.restored : dirty }
 
     init(_ runtime: Runtime, personal: Bool) {
         self.runtime = runtime
@@ -153,6 +169,7 @@ final class Studio: ObservableObject {
         if !p.keyboard_enabled { layout = false }
         if p.macros[macroID] == nil { macroID = p.macros.keys.sorted().first ?? "" }
         step = min(max(0,step),max(0,(p.macros[macroID]?.steps.count ?? 0)-1))
+        if libraryToken.hasPrefix("OD:dial_") && p.dial(libraryToken)==nil {libraryToken="OD:copy"}
         if libraryToken.hasPrefix("OX:") && p.custom_actions[String(libraryToken.dropFirst(3))] == nil { libraryToken = "OD:copy" }
         if libraryToken.hasPrefix("OP:P"), p.prompts.item(for:libraryToken)==nil { libraryToken = "OD:copy" }
     }
@@ -172,9 +189,10 @@ final class Studio: ObservableObject {
     func redo() { draft.redo(); normalize() }
     func discard(ask: Bool = true) {
         guard !ask || confirm(l("放弃未保存的修改？","Discard unsaved edits?"), l("放弃","Discard")) else { return }
-        draft = Draft(draft.base); restoreAllowed = false; normalize()
+        draft = Draft(draft.base); normalize()
     }
     func master(_ mouse: Bool, on: Bool) {
+        guard !welcome else { return }
         guard !recovery else { report(Problem.invalid); return }
         do {
             try draft.master(mouse:mouse,on:on,store:&store)
@@ -183,10 +201,10 @@ final class Studio: ObservableObject {
     }
     @discardableResult
     func save() -> Bool {
-        guard !recovery || restoreAllowed else { report(Problem.invalid); return false }
+        guard !recovery || draft.restored else { report(Problem.invalid); return false }
         do {
             try draft.apply(to:&store)
-            if recovery { recovery = false; restoreAllowed = false; runtime.pause(false) }
+            if recovery { recovery = false; runtime.pause(false); scheduleRecovery() }
             runtime.apply(draft.base)
             return true
         } catch { report(error); return false }
@@ -249,8 +267,8 @@ final class Studio: ObservableObject {
             let count = l("圆盘 \(next.layers.count) 个，停用 \(disabled) 个不兼容的绑定。","\(next.layers.count) wheels, \(disabled) incompatible bindings disabled.")
             guard confirm(l("载入为草稿？","Load as draft?"),l("载入","Load"),info:count + "\n" + details) else { return }
             if !recovery {try store.snapshot(p)}
-            try draft.replace(next)
-            restoreAllowed = true; normalize()
+            try draft.replace(next,recovery:recovery)
+            normalize()
             if next.layers.count > draft.base.layers.count, next.indices(app).contains(next.layers.count-1) {
                 select(wheel:next.layers.count-1)
             }

@@ -1,5 +1,17 @@
 # OrbitPad · macOS
 
+## 0.5.0 Preview · 501 · 公开预览 / Public preview
+
+- 新用户引导、窗口内练习、最近 10 份有效配置的本地预览及草稿恢复。
+- 菜单栏暂停、可选热键、应用排除、原生全屏暂停，切换环境时取消待执行动作。
+- 最多 8 个额外鼠标触发器、受限的短按补发、音量和缩放及最多 12 个自定义滚轮调节器。
+- Getting Started, isolated practice, ten local snapshots and undoable draft restore.
+- Menu bar pause, optional shortcut, app exclusions and native fullscreen pause.
+- Eight extra triggers, guarded short clicks, volume, app zoom and twelve custom adjusters.
+
+- 修复损坏配置恢复后撤销仍可保存、异常快照时间戳和跨应用滞留鼠标事件。监听失效时自动尝试重连。
+- Guard recovery after undo, skip invalid snapshot timestamps, drop stale presses and reconnect a disabled mouse listener.
+
 ## 0.4.1 Preview · 410 · 公开预览
 
 [下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)

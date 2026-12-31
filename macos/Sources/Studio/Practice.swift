@@ -36,6 +36,7 @@ struct Practice: View {
     @State private var selection = Selection(geometry:DiscGeometry(center:CGPoint(x:320,y:225),radius:190,origin:CGPoint(x:320,y:225)))
     @State private var current: Int?
     @State private var result = ""
+    @State private var monitor: Any?
     @State private var leftTrigger = false
     private var index: Int { current ?? start }
     private var l: Language { profile.language }
@@ -73,12 +74,31 @@ struct Practice: View {
                 PracticeInput(onEvent:input)
             }.frame(width:640,height:450)
             HStack {
-                Text(result.isEmpty ? l("左键可模拟侧键，右键取消。","Left click simulates a side button. Right click cancels.") : result)
+                Text(result.isEmpty ? l("左键模拟侧键，右键取消。也可按数字键。","Left click simulates a side button. Right click cancels. Try number keys.") : result)
                     .font(.headline).foregroundStyle(Color.orbit)
                 Spacer()
                 Text(profile.title(index)).foregroundStyle(.secondary)
             }
-        }.padding(20).onDisappear { machine.close(resetButtons:true) }
+        }.padding(20).onAppear {
+            monitor = NSEvent.addLocalMonitorForEvents(matching:.keyDown) { event in
+                guard NSApp.isActive, event.window?.isKeyWindow == true, !event.isARepeat else { return event }
+                let code = Int64(event.keyCode)
+                if code == 49 && event.cgEvent?.flags.orbitBits == 5 {
+                    if machine.isOpen { machine.close() } else { machine.show(); begin() }
+                    return nil
+                }
+                let keys: [Int64:String] = [18:"1",19:"2",20:"3",21:"4",23:"5",22:"6",26:"7",28:"8",25:"9"]
+                guard event.cgEvent?.flags.orbitBits == 0, let key = keys[code] ?? AssistantLayer.padCodes[code],
+                      profile.editableKeys(index).contains(key) else { return event }
+                result = l("选中 · ","Selected · ") + profile.label(index,key)
+                machine.close()
+                return nil
+            }
+        }.onDisappear {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+            machine.close(resetButtons:true)
+        }
     }
     private func input(_ event:NSEvent, _ pt:CGPoint) {
         let p = simulation

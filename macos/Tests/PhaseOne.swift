@@ -284,7 +284,7 @@ struct PhaseOne {
             draft.undo(); try expect(draft.value.keyboard_enabled && !draft.dirty)
             draft.redo(); try draft.apply(to:&store)
             try expect(try reader.load() == draft.base && !draft.dirty)
-            let backups = try fm.contentsOfDirectory(at:store.backups,includingPropertiesForKeys:nil)
+            let backups = try fm.contentsOfDirectory(at:store.history,includingPropertiesForKeys:nil)
             try expect(backups.count == 2)
             for backup in backups { _ = try ProfileCodec.decode(ProfileStore.read(backup)) }
             try draft.replace(standard)

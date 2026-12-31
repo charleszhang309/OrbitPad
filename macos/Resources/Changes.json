@@ -1,5 +1,47 @@
 [
   {
+    "version": "0.5.0",
+    "build": 501,
+    "channel": "preview",
+    "changes": [
+      [
+        "new",
+        "新手引导支持录入鼠标、选择应用与圆盘，并在窗口内练习。",
+        "Record a button, choose apps and wheels, and practice safely in Getting Started."
+      ],
+      [
+        "new",
+        "预览最近 10 份本机快照，恢复为可撤销的草稿。",
+        "Preview the last 10 local snapshots and restore one as an undoable draft."
+      ],
+      [
+        "new",
+        "菜单栏暂停、可选快捷键、应用排除及原生全屏暂停。",
+        "Pause from the menu bar or a shortcut, exclude apps or pause in native fullscreen."
+      ],
+      [
+        "new",
+        "最多增加 8 个鼠标触发器，支持应用优先和有条件保留原单击。",
+        "Add up to 8 mouse triggers with app priority and optional, guarded short clicks."
+      ],
+      [
+        "new",
+        "通过离散滚轮调节音量、应用缩放或 12 个自定义调节器。",
+        "Use a discrete wheel for volume, app zoom or up to 12 custom adjusters."
+      ],
+      [
+        "fixed",
+        "撤销恢复后重新保护损坏的配置，忽略异常快照时间和切窗前滞留的鼠标按下事件。",
+        "Protect damaged profiles after undo, skip malformed snapshot dates and ignore stale mouse presses after app switches."
+      ],
+      [
+        "known",
+        "未公证。部分设备无法调音，Office 需能识别原生缩放控件。",
+        "Unnotarized. Volume depends on the device. Office requires accessible zoom controls."
+      ]
+    ]
+  },
+  {
     "version": "0.4.1",
     "build": 410,
     "channel": "preview",

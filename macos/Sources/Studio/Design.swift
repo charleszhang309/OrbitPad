@@ -21,7 +21,7 @@ struct DesignPage: View {
                 Surface(16) { Inspector().frame(maxWidth:.infinity,maxHeight:.infinity) }.frame(width:308)
             }
         }
-        .sheet(isPresented:$practice) { Practice(profile:studio.p,app:studio.app,start:studio.index) }
+        .sheet(isPresented:$practice,onDismiss:{studio.runtime.isolate(false)}) { Practice(profile:studio.p,app:studio.app,start:studio.index) }
     }
     private var selector: some View {
         let l = studio.l
@@ -138,7 +138,7 @@ struct DesignPage: View {
         let l = studio.l
         let ids = studio.p.indices(studio.app)
         return HStack(spacing:7) {
-            Button { practice = true } label: { Label(l("练习","Practice"),systemImage:"play.circle") }
+            Button { studio.runtime.isolate(true); practice = true } label: { Label(l("练习","Practice"),systemImage:"play.circle") }
             Text(l("点击编辑，拖动交换","Click to edit · Drag to swap")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength:2)
             GlyphButton("chevron.left",l("上一盘","Previous")) { studio.advance(-1) }.disabled(ids.count < 2)

@@ -46,7 +46,7 @@ extension Record where Fields==PadFields {
               (150...1500).contains(a.holdMS), (150...700).contains(a.doubleMS), a.shortPress != "OP:voice" else {throw Problem.invalid}
         try a.validVoiceBinding(in:self)
         for token in [a.shortPress]+Array(a.bindings.values) {
-            if token.isEmpty || ["OP:voice","OP:launch"].contains(token) || ChatCommand.get(token) != nil {continue}
+            if dial(token) != nil || token.isEmpty || ["OP:voice","OP:launch"].contains(token) || ChatCommand.get(token) != nil {continue}
             _=try plan(for:token)
         }
     }

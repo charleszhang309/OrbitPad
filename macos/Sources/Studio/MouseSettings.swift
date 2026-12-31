@@ -36,7 +36,7 @@ struct MouseSettings: View {
                             })).toggleStyle(.button).controlSize(.regular)
                         }
                     }.controlSize(.large)
-                    Text(l("绑定会接管所有鼠标上的同一输入，包括短按。左键和滚动需搭配修饰键。","The chosen input is reserved on every mouse, including short clicks. Left click and scrolling require a modifier."))
+                    Text(l("绑定会接管所有鼠标上的同一输入。左键和滚动需搭配修饰键。","The chosen input is reserved on every mouse. Left click and scrolling require a modifier."))
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                     if capture || !hint.isEmpty {
                         Text(capture ? l("把鼠标放在此窗口内，按下目标键或滚动，Esc 取消。","Press or scroll inside this window. Esc cancels.") : hint)
@@ -59,6 +59,7 @@ struct MouseSettings: View {
                 Spacer()
                 Button(l("练习手势","Practice")) { studio.go(.design) }.help(l("在圆盘设计中点击练习","Open Practice in the designer"))
             }
+            ExtraMouseSettings()
         }.onDisappear { stopCapture() }
             .onReceive(NotificationCenter.default.publisher(for:NSApplication.didResignActiveNotification)) { _ in stopCapture() }
     }
@@ -70,6 +71,7 @@ struct MouseSettings: View {
                     studio.change { p in
                         p.mouse_gesture = n == 3 ? .double : .hold
                         p.confirm = n == 2 ? .release : n == 1 ? .click : .stay
+                        if !p.primaryMouse.canReplay { p.keepShortClick = false }
                     }
                 })) {
                     Text(l("松手留盘","Stay Open")).tag(0)
@@ -89,6 +91,9 @@ struct MouseSettings: View {
                     Text("\(Int(value.wrappedValue)) ms").monospacedDigit().frame(width:69)
                 }
                 Text(helpText).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                if p.primaryMouse.canReplay {
+                    KeepClickOption(enabled:studio.field(\.keepShortClick))
+                }
             }
         }
     }
@@ -103,22 +108,26 @@ struct MouseSettings: View {
         studio.change {
             $0.mouse_button = .forward; $0.mouse_mods = 0; $0.mouse_hold_ms = 400
             $0.mouse_gesture = .hold; $0.confirm = release ? .release : .stay
+            $0.keepShortClick = false
+            try $0.validateMouseBindings()
         }
         hint = ""
     }
     private func apply(_ button: Trigger, mods: Int) {
         if button.needsModifier && mods == 0 { hint = Problem.input.message(l); return }
-        studio.change {
+        let ok = studio.change {
             $0.mouse_button = button; $0.mouse_mods = mods
             if button == .left && $0.confirm == .click { $0.confirm = .stay }
+            if !$0.primaryMouse.canReplay { $0.keepShortClick = false }
+            try $0.validateMouseBindings()
         }
-        hint = ""
+        hint = ok ? "" : studio.error
     }
     private func beginCapture() {
         guard !capture else { stopCapture(); return }
         capture = true; hint = ""
         monitor = NSEvent.addLocalMonitorForEvents(matching:[.leftMouseDown,.rightMouseDown,.otherMouseDown,.scrollWheel,.keyDown]) { event in
-            guard capture, NSApp.isActive else { return event }
+            guard capture, NSApp.isActive, event.window?.isKeyWindow == true else { return event }
             if event.type == .keyDown {
                 if event.keyCode == 53 { stopCapture(); return nil }
                 return event

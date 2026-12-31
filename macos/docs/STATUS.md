@@ -1,6 +1,16 @@
-# OrbitPad macOS · 0.4.1 Preview
+# OrbitPad macOS · 0.5.0 Preview
 
-## 410 公开预览 · 源码、手动下载和预览更新清单
+## Build 501 · 公开预览
+
+对照 Windows v0.5.0（6944c69）。Swift、SwiftUI、AppKit、CoreGraphics 和 Core Audio。通过 Mac 预览更新清单提供 Apple 芯片 DMG，macOS 14 起。本地自签名，未公证。
+
+- 引导识别已保存配置、未恢复草稿和历史偏好。配置损坏时保留原文件，暂停输入。自动历史独立于手动备份，恢复时保留输入总开关。
+- 手动暂停仅限本次运行。自动暂停依据前台应用 Bundle ID 和辅助功能 AXFullScreen。无该属性的无边框窗口不能保证识别。可选全局暂停键独立于圆盘键盘开关，在排除应用中仍有效。
+- 短按仅支持无修饰键的中键、侧键长按绑定。指针偏移超过 3 点、无法确认同一辅助功能控件、重复点击或延迟过高时不补发。驱动可能接管侧键。
+- 仅接收离散滚轮，平滑滚轮可能无法调节。音量需设备支持可写主音量，保留静音状态。浏览器及 VS Code 使用 Command 快捷键。Word、Excel、PowerPoint 依赖可识别的中英文缩放控件。缩放只显示方向。
+- 真机验收前请参考 [覆盖范围](ACCEPTANCE.md)。
+
+## 410 历史预览 · 源码、手动下载和预览更新清单
 
 [下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)
 
@@ -18,6 +28,6 @@ Apple 芯片，macOS 14 起。本地自签名，未经 Apple 公证。仅手动�
 
 ## English summary
 
-Build 410 is a self-signed Apple silicon preview for macOS 14 or later. Installation is manual. The optional ChatGPT and Codex wheels share one app rule. Prompts and on-device dictation preserve existing text and never submit. Check the focused field before use. Some actions still need testing.
+Build 501 is a self-signed Apple silicon preview for macOS 14 or later. Installation is manual. The optional ChatGPT and Codex wheels share one app rule. Prompts and on-device dictation preserve existing text and never submit. Check the focused field before use. Some actions still need testing.
 
 [English demo](images/macos-demo.en.gif) · [中文演示](images/macos-demo.zh.gif)

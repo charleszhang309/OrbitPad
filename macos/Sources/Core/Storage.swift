@@ -21,7 +21,7 @@ enum ProfileCodec {
                 for (k,v) in defaults where root[k] == nil { root[k] = v }
                 root["schema_version"] = 4
             }
-            let extensions = ["prompts","assistant","managed"]
+            let extensions = ["prompts","assistant","managed","dials","mouseExtras","keepShortClick","excludedApps","pauseFullscreen","pauseShortcut"]
             let missing = extensions.filter {root[$0] == nil}
             if !missing.isEmpty {
                 let defaults=try object(JSONEncoder().encode(PadFields()))
@@ -72,7 +72,7 @@ enum ProfileCodec {
             guard ids.contains(global), Set(ids).count == rows.count else { throw Problem.invalid }
             p.titles = ids; p.layers = []; p.wheel_style = [:]; p.icons = [:]
             p.custom_actions = [:]; p.macros = [:]; p.global_ring = global
-            p.managed=[:]; p.assistant = .defaults; p.prompts = .defaults
+            p.dials=[:]; p.mouseExtras=[]; p.managed=[:]; p.assistant = .defaults; p.prompts = .defaults
             p.rules = [:]; p.app_labels = [:]; p.extras = [Layout.global:extras[Layout.global] ?? []]
             for (i,raw) in rows.enumerated() {
                 guard Set("8963214750/*".map(String.init)).isSubset(of:Set(raw.keys)) else { throw Problem.invalid }
@@ -121,7 +121,11 @@ struct ProfileStore {
     private(set) var stamp: Data?
     static var local: ProfileStore {
         let root = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]
-        let name = Bundle.main.bundleIdentifier?.hasSuffix(".Review") == true ? "Review" : "macOS"
+        let id = Bundle.main.bundleIdentifier ?? ""
+        if id.hasSuffix(".Review"), CommandLine.arguments.contains("--review-pages") {
+            return ProfileStore(directory:FileManager.default.temporaryDirectory.appendingPathComponent("OrbitPadReview-" + String(getpid())))
+        }
+        let name = id.hasSuffix(".Review") ? "Review" : id.hasSuffix(".Preview500") ? "Preview500" : "macOS"
         return ProfileStore(directory:root.appendingPathComponent("OrbitPad/" + name,isDirectory:true))
     }
     init(directory: URL) { self.directory = directory }
@@ -150,26 +154,74 @@ struct ProfileStore {
         return p
     }
     private func write(_ data: Data, to url: URL) throws {
-        try data.write(to:url,options:.atomic)
-        try FileManager.default.setAttributes([.posixPermissions:0o600], ofItemAtPath:url.path)
+        // Set permissions before the commit. No fallible operations after rename.
+        let staged = url.deletingLastPathComponent().appendingPathComponent("." + UUID().uuidString)
+        let fm = FileManager.default
+        guard fm.createFile(atPath:staged.path,contents:nil,attributes:[.posixPermissions:0o600]) else { throw Problem.invalid }
+        defer { try? fm.removeItem(at:staged) }
+        try data.write(to:staged)
+        guard rename(staged.path,url.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
     }
     func snapshot(_ p:Profile) throws {
         try FileManager.default.createDirectory(at:backups,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
         try write(ProfileCodec.encoded(p),to:backups.appendingPathComponent("before-import-"+UUID().uuidString+".json"))
     }
+    var history: URL { directory.appendingPathComponent("Snapshots",isDirectory:true) }
+
+    struct Snapshot: Identifiable {
+        let id: URL
+        let micros: Int64
+        var date: Date { Date(timeIntervalSince1970:Double(micros)/1e6) }
+        let profile: Profile
+    }
+    func snapshots() throws -> [Snapshot] {
+        guard FileManager.default.fileExists(atPath:history.path) else { return [] }
+        let folder = try history.resourceValues(forKeys:[.isSymbolicLinkKey,.isDirectoryKey])
+        guard folder.isDirectory == true, folder.isSymbolicLink != true else { throw Problem.invalid }
+        let files = try FileManager.default.contentsOfDirectory(at:history,includingPropertiesForKeys:nil)
+        return files.sorted { $0.lastPathComponent > $1.lastPathComponent }.compactMap { file in
+            let parts = file.deletingPathExtension().lastPathComponent.split(separator:"_",maxSplits:1)
+            guard file.pathExtension == "json", parts.count == 2,
+                  parts[0].utf8.count == 16, parts[0].utf8.allSatisfy({ (48...57).contains($0) }),
+                  let micros = Int64(parts[0]),
+                  UUID(uuidString:String(parts[1])) != nil,
+                  let profile = try? ProfileCodec.decode(Self.read(file)) else { return nil }
+            return Snapshot(id:file,micros:micros,profile:profile)
+        }
+    }
+
     mutating func save(_ profile: Profile) throws {
         let data = try ProfileCodec.encoded(profile)
         let fm = FileManager.default
         guard try disk() == stamp else { throw Problem.conflict }
         try fm.createDirectory(at:directory, withIntermediateDirectories:true, attributes:[.posixPermissions:0o700])
-        if let old = stamp, old != data {
-            try fm.createDirectory(at:backups, withIntermediateDirectories:true, attributes:[.posixPermissions:0o700])
-            let filename = "pad-\(Int(Date().timeIntervalSince1970 * 1000))-\(UUID().uuidString.prefix(6)).json"
-            try write(old,to:backups.appendingPathComponent(filename))
+        guard stamp != data else { return }
+        var created: URL?
+        var expired: [URL] = []
+        if let old = stamp {
+            if (try? ProfileCodec.decode(old)) != nil {
+                try fm.createDirectory(at:history,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+                let prior = try snapshots()
+                expired = prior.dropFirst(9).map(\.id)
+                let micros = max(Int64(Date().timeIntervalSince1970 * 1e6),(prior.first?.micros ?? 0)+1)
+                let file = history.appendingPathComponent("\(micros)_\(UUID().uuidString).json")
+                try write(old,to:file)
+                created = file
+            } else {
+                // Explicit recovery only. Preserve corrupt bytes outside normal history.
+                try fm.createDirectory(at:backups,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+                try write(old,to:backups.appendingPathComponent("damaged-"+UUID().uuidString+".bin"))
+            }
         }
-        guard try disk() == stamp else { throw Problem.conflict }
-        try write(data,to:location)
+        do {
+            guard try disk() == stamp else { throw Problem.conflict }
+            try write(data,to:location)
+        } catch {
+            if let created { try? fm.removeItem(at:created) }
+            throw error
+        }
         stamp = data
+        for old in expired { try? fm.removeItem(at:old) }
     }
     func export(_ profile: Profile, to url: URL) throws {
         guard url.resolvingSymlinksInPath().standardizedFileURL != location.resolvingSymlinksInPath().standardizedFileURL else { throw Problem.conflict }
@@ -180,28 +232,45 @@ struct ProfileStore {
 struct Draft {
     private(set) var base: Profile
     private(set) var value: Profile
-    private(set) var past: [Profile] = []
-    private(set) var future: [Profile] = []
+    // Recovery authorization follows undo/redo. Editing the temporary fallback
+    // must never authorize replacing the unreadable profile on disk.
+    struct Revision {
+        var profile: Profile
+        let restored: Bool
+    }
+    private(set) var restored = false
+    private(set) var past: [Revision] = []
+    private(set) var future: [Revision] = []
+    private var revision: Revision { Revision(profile:value,restored:restored) }
     private var editing = ""
     init(_ profile: Profile) { base = profile; value = profile }
-    var dirty: Bool { base != value }
-    mutating func change(group: String = "", _ transform: (inout Profile) throws -> Void) rethrows {
+    var dirty: Bool { restored || base != value }
+    mutating func change(group: String = "", recovery: Bool = false, _ transform: (inout Profile) throws -> Void) rethrows {
         var next = value
         try transform(&next)
-        guard next != value else { return }
+        guard next != value || (recovery && !restored) else { return }
         if group.isEmpty || group != editing {
-            past.append(value)
+            past.append(revision)
             if past.count > 40 { past.removeFirst() }
         }
+        if recovery { restored = true }
         editing = group
         future.removeAll()
         value = next
     }
     mutating func undo() {
-        if let previous = past.popLast() { editing = ""; future.append(value); value = previous }
+        guard let previous = past.popLast() else { return }
+        editing = ""
+        future.append(revision)
+        value = previous.profile
+        restored = previous.restored
     }
     mutating func redo() {
-        if let next = future.popLast() { editing = ""; past.append(value); value = next }
+        guard let next = future.popLast() else { return }
+        editing = ""
+        past.append(revision)
+        value = next.profile
+        restored = next.restored
     }
     mutating func apply(to store: inout ProfileStore) throws {
         try store.save(value)
@@ -214,13 +283,13 @@ struct Draft {
         try store.save(saved)
         base = saved
         set(&value)
-        for i in past.indices { set(&past[i]) }
-        for i in future.indices { set(&future[i]) }
+        for i in past.indices { set(&past[i].profile) }
+        for i in future.indices { set(&future[i].profile) }
     }
-    mutating func replace(_ imported: Profile) throws {
+    mutating func replace(_ imported: Profile, recovery: Bool = false) throws {
         try imported.validate()
         let mouse = base.mouse_enabled, keyboard = base.keyboard_enabled
-        change {
+        change(recovery:recovery) {
             $0 = imported
             $0.mouse_enabled = mouse
             $0.keyboard_enabled = keyboard

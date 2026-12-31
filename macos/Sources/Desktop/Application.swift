@@ -46,6 +46,13 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             Task {await self.reviewPages()}
             return
         }
+        let defaults = UserDefaults.standard
+        let previous = defaults.bool(forKey:"welcomeSeen") || defaults.string(forKey:"NSWindow Frame OrbitPadStudio") != nil ||
+            defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("macUpdates.") }
+        studio.firstGuide = SessionPolicy.needsWelcome(saved:!first || studio.recovery || CommandLine.arguments.contains("--personal"),
+                                                      draft:studio.pendingDraft,previous:previous)
+        if studio.firstGuide { studio.welcome = true }
+        defaults.set(true,forKey:"welcomeSeen")
         studio.updates.startIfNeeded()
         runtime.openStudio = { [weak self] in self?.showStudio() }
         runtime.stateChanged = { [weak self] in self?.refreshStatus() }
@@ -77,7 +84,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         return image
     }
     private func refreshStatus() {
-        let state = runtime.access.ready ? studio.draft.base.inputDescription : l("需要授权","Permission needed")
+        let state = runtime.pauseReason?.title(l) ?? (runtime.access.ready ? studio.draft.base.inputDescription : l("需要授权","Permission needed"))
+        item?.button?.image = runtime.pauseReason == nil ? mark() : NSImage(systemSymbolName:"pause.circle.fill",accessibilityDescription:state)
         item?.button?.toolTip = "OrbitPad · " + state
     }
     private func updateInterface() {
@@ -106,6 +114,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func menuNeedsUpdate(_ menu:NSMenu) {
         menu.removeAllItems()
         add(menu,"OrbitPad  ·  macOS",nil)
+        if let reason = runtime.pauseReason { add(menu,reason.title(l),nil) }
+        add(menu,runtime.manuallyPaused ? l("解除手动暂停","Resume") : l("暂停快捷操作","Pause Shortcuts"),#selector(togglePause))
         add(menu,runtime.access.ready ? studio.draft.base.inputDescription : l("权限尚未就绪","Permission needed"),nil)
         menu.addItem(.separator())
         add(menu,l("打开控制中心…","Open Control Center…"),#selector(showStudio),"o")
@@ -145,7 +155,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NSApp.mainMenu = main
     }
     @objc private func quickFind() { studio.search = true }
-    @objc private func save() { if studio.dirty { studio.save() } }
+    @objc private func save() { if studio.canSave { studio.save() } }
     @objc private func undoEdit() {
         if let editor = window?.firstResponder as? NSTextView, let undo = editor.undoManager, undo.canUndo { undo.undo() }
         else { studio.undo() }
@@ -178,6 +188,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     @objc private func openAbout() { studio.page = .about; showStudio() }
     @objc private func openMouse() { studio.tab = .mouse; studio.page = .settings; showStudio() }
     @objc private func openSettings() { studio.tab = .general; studio.page = .settings; showStudio() }
+    @objc private func togglePause() { runtime.togglePause() }
     @objc private func toggleMouse() { studio.master(true,on:!studio.p.mouse_enabled) }
     @objc private func toggleKeyboard() { studio.master(false,on:!studio.p.keyboard_enabled) }
     @objc private func stopTest() { runtime.cancel(.stopped) }
@@ -206,7 +217,9 @@ extension ApplicationDelegate {
             guard !studio.pendingDraft,!studio.recovery else {throw Problem.conflict}
             for lang in [Language.zh,.en] {
                 studio.draftForReview(lang)
-                for page in [Page.about,.plugins] {
+                for page in [Page.about,.settings,.library] {
+                    studio.tab = .scroll
+                    studio.libraryToken = UserDial.volume
                     studio.page=page
                     let rect=NSRect(x:-15000,y:-15000,width:1160,height:770)
                     let w=NSWindow(contentRect:rect,styleMask:[.borderless],backing:.buffered,defer:false)
@@ -228,6 +241,7 @@ extension ApplicationDelegate {
                     w.orderOut(nil)
                 }
             }
+            print(dir.path)
             NSApp.terminate(nil)
         } catch {exit(1)}
     }

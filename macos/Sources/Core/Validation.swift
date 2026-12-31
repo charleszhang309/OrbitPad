@@ -35,6 +35,7 @@ struct Plan: Equatable {
 
 extension Record where Fields == PadFields {
     func name(_ token: String) -> String {
+        if let d = self.dial(token) { return d.name }
         if let prompt=self.prompts.item(for:token) {return prompt.displayName(self.language)}
         if let c=ChatCommand.get(token){return c.name(self.language)}
         if token=="OP:voice" {return self.language("按住听写","Hold to Dictate")}
@@ -54,6 +55,7 @@ extension Record where Fields == PadFields {
         return s.name.isEmpty ? name(s.token) : s.name
     }
     func icon(_ token: String) -> String {
+        if self.dial(token) != nil { return "dial.medium" }
         if let prompt=self.prompts.item(for:token) {return prompt.icon}
         if let c=ChatCommand.get(token){return c.icon}
         if token=="OP:voice" {return "mic"}
@@ -66,6 +68,7 @@ extension Record where Fields == PadFields {
         return token.isEmpty ? "plus" : "nosign"
     }
     func hint(_ token: String, app: String) -> String {
+        if self.dial(token) != nil { return self.language("滚轮调节器","Scroll adjuster") }
         if self.prompts.item(for:token) != nil {return self.language("在光标处插入","Insert at cursor")}
         if let c=ChatCommand.get(token){return c.hint(self.language)}
         if let b = Catalog.byID[token] {
@@ -113,6 +116,16 @@ extension Record where Fields == PadFields {
     func validate() throws {
         try self.prompts.validate()
         try checkAssistant()
+        try validateDials()
+        try validateMouseBindings()
+        guard self.excludedApps.count <= 512, Set(self.excludedApps).count == self.excludedApps.count,
+              self.excludedApps.allSatisfy(\.isBundleID) else { throw Problem.invalid }
+        if !self.pauseShortcut.isEmpty {
+            let chord = try Chord(self.pauseShortcut)
+            guard chord.bits & 13 != 0, chord != (try? Chord(self.assistant.voiceHotkey)),
+                  !self.dials.values.contains(where:{ (try? Chord($0.up)) == chord || (try? Chord($0.down)) == chord })
+            else { throw Problem.shortcut }
+        }
         guard self.format == "orbitpad-macos-1", self.schema_version == 4, (1...256).contains(self.titles.count),
               self.titles.count == self.layers.count, Set(self.titles).count == self.titles.count,
               self.titles.contains(self.global_ring), self.titles.allSatisfy({ $0.visible(max: 64) }),
@@ -156,7 +169,7 @@ extension Record where Fields == PadFields {
             for (key, slot) in self.layers[i] {
                 guard Layout.all.contains(key), slot.name.isEmpty || slot.name.visible(max: 64) else { throw Problem.invalid }
                 let t = slot.token, payload = String(t.dropFirst(3))
-                if t.isEmpty || Catalog.byID[t] != nil { continue }
+                if t.isEmpty || self.dial(t) != nil || Catalog.byID[t] != nil { continue }
                 if ChatCommand.get(t) != nil || self.prompts.item(for:t) != nil {continue}
                 if t.hasPrefix("MK:") { _ = try Chord(payload); continue }
                 if t.hasPrefix("OM:"), self.macros[payload] != nil { continue }

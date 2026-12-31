@@ -179,6 +179,12 @@ struct PadFields: Codable, Equatable {
     var schema_version = 4
     var language = Language.system
     var palette = Palette.system
+    var dials: [String:UserDial] = [:]
+    var mouseExtras: [MouseBinding] = []
+    var keepShortClick = false
+    var excludedApps: [String] = []
+    var pauseFullscreen = false
+    var pauseShortcut = ""
     var mouse_enabled = true
     var keyboard_enabled = false
     var mouse_button = Trigger.forward

@@ -1,13 +1,13 @@
 OrbitPad for macOS  ·  Preview
 
-此预览版使用本地 ad hoc 签名，未经过 Apple 公证。请先从仓库核对来源和 SHA-256。如果系统阻止打开，请参阅 Apple 的安全说明或从源码构建。
+此预览版使用本地自签名，无 Developer ID，未经过 Apple 公证。请先从仓库核对来源和 SHA-256。如果系统阻止打开，请参阅 Apple 的安全说明或从源码构建。
 
 1. 将 OrbitPad.app 拖到 Applications（应用程序）文件夹。如果已经安装旧版，请先退出旧版并保留原件。
 2. 推出此磁盘映像，从「应用程序」启动 OrbitPad。点击菜单栏的四条竖线打开控制中心。
 3. 在「设置 → 全局设置」查看权限。全局操作需要你手动开启辅助功能和输入监控。未授权时可以编辑和练习。
 4. 在其他应用中按住鼠标前侧键 400 毫秒，松手留盘，左键选中。Esc 取消。「设置 → 鼠标设置」可改为松手执行。
 
-This preview is ad hoc signed and has not been notarized by Apple. Check the source and SHA-256 before installing. If macOS blocks the app, see Apple's guidance or build it locally from source.
+This preview is locally self-signed without Developer ID and has not been notarized by Apple. Check the source and SHA-256 before installing. If macOS blocks the app, see Apple's guidance or build it locally from source.
 
 1. Drag OrbitPad.app to Applications. If you have an older copy, quit it and keep a backup first.
 2. Eject this image. Open OrbitPad from Applications and click the four bars in the menu bar.

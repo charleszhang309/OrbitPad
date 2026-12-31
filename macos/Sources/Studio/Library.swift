@@ -127,6 +127,10 @@ struct LibraryPage: View {
                     Button { prompts=true } label: { Label(l("提示词管理","Prompt Library"),systemImage:"text.bubble").frame(maxWidth:.infinity) }
                     ScrollView {
                         LazyVStack(alignment:.leading,spacing:3) {
+                            if studio.p.dialTokens.contains(where:matches) {
+                                groupLabel(l("滚轮调节器","Scroll Adjusters"))
+                                ForEach(studio.p.dialTokens,id:\.self) { t in row(t) }
+                            }
                             if !studio.p.custom_actions.isEmpty {
                                 groupLabel(l("我的动作","My Actions"))
                                 ForEach(studio.p.custom_actions.keys.sorted(),id:\.self) { key in row("OX:"+key) }
@@ -153,7 +157,7 @@ struct LibraryPage: View {
             Surface {
                 VStack(alignment:.leading,spacing:18) {
                     HStack {
-                        RowTitle(studio.p.icon(token),studio.p.name(token),item == nil ? l("内置动作","Built-in") : l("自定义动作","Custom"))
+                        RowTitle(studio.p.icon(token),studio.p.name(token),studio.p.dial(token) != nil ? l("滚轮调节器","Scroll Adjusters") : (item == nil ? l("内置动作","Built-in") : l("自定义动作","Custom")))
                         Spacer()
                         if item != nil { GlyphButton("trash",l("删除","Delete")) { remove() } }
                     }
@@ -161,6 +165,7 @@ struct LibraryPage: View {
                     ScrollView {
                         VStack(alignment:.leading,spacing:16) {
                             if let item { customEditor(item) }
+                            else if let dial = studio.p.dial(token) { dialInfo(dial) }
                             else if let builtin = Catalog.byID[token] { builtInInfo(builtin) }
                             else if let prompt=studio.p.prompts.item(for:token) {
                                 Text("P"+prompt.id+"  ·  "+prompt.category).font(.headline)
@@ -173,7 +178,7 @@ struct LibraryPage: View {
                             }
                         }.frame(maxWidth:.infinity,alignment:.leading)
                     }
-                    if Catalog.byID[token]?.navigation != true && ChatCommand.get(token)?.disabled != true {
+                    if studio.p.dial(token) == nil && Catalog.byID[token]?.navigation != true && ChatCommand.get(token)?.disabled != true {
                         Button { studio.reviewAction(token) } label: {
                             Label(l("预览与测试","Preview & Test"),systemImage:"eye")
                         }
@@ -183,6 +188,14 @@ struct LibraryPage: View {
                 }
             }
         }.sheet(isPresented:$prompts) { PromptManager(initialID:studio.p.prompts.item(for:token)?.id) }
+    }
+    @ViewBuilder private func dialInfo(_ dial: UserDial) -> some View {
+        Text(dial.summary(l)).font(.headline)
+        Text(l("在圆盘中选择后，滚动鼠标调节。点击、按 Esc、切换窗口或停滚 3 秒退出。仅限本机，含此动作的圆盘无法共享。","Select on the wheel, then turn the mouse wheel. Click, press Esc, switch windows or pause for 3 seconds to exit. Wheels with local adjusters cannot be shared."))
+        if token == UserDial.zoom {
+            Text(l("浏览器和 VS Code 使用 ⌘ 加减键，办公软件需提供可用的缩放控件。","Browsers and VS Code use Command plus/minus. Office apps require an accessible zoom control.")).foregroundStyle(.secondary)
+        }
+        Button(l("管理调节器…","Manage Adjusters…")) { studio.tab = .scroll; studio.page = .settings }
     }
     private func groupLabel(_ value: String) -> some View {
         Text(value).font(.caption.bold()).foregroundStyle(.secondary).padding(.top,10).padding(.horizontal,8)

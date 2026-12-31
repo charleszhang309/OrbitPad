@@ -68,8 +68,8 @@ enum Portable {
         for key in Layout.all.sorted() {
             let slot = p.slot(index,key)
             guard let action = slot.token.isEmpty ? "" : token(slot.token) else {
-                throw Problem("位置 \(key) 有本地或不兼容动作。共享盘不能包含宏、提示词、路径、快捷键、子盘或插件。请在副本中更换该动作。",
-                              "Slot \(key) has a local or unsupported action. Replace macros, prompts, paths, shortcuts, child wheels and plug-ins in a copy before sharing.")
+                throw Problem("位置 \(key) 有本地或不兼容动作。共享盘不能包含调节器、宏、提示词、路径、快捷键、子盘或插件。请在副本中更换该动作。",
+                              "Slot \(key) has a local or unsupported action. Replace adjusters, macros, prompts, paths, shortcuts, child wheels and plug-ins in a copy before sharing.")
             }
             let name = slot.name.isEmpty ? label(for:action,language:p.language) : slot.name
             slots[key] = [try publicName(name,limit:12),action]

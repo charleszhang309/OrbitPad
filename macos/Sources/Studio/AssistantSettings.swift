@@ -71,6 +71,9 @@ struct AssistantSettingsView:View {
                 Button(l("不执行","None")){bind("",k)}
                 if !trigger {Button(l("按住听写","Dictate")){bind("OP:voice",k)}}
                 Button(l("启动应用","Launch App")){bind("OP:launch",k)}
+                Menu(l("滚轮调节器","Scroll Adjusters")) {
+                    ForEach(studio.p.dialTokens,id:\.self) { token in Button(studio.p.name(token)){bind(token,k)} }
+                }
                 ForEach(studio.p.prompts.items,id:\.id){item in Button(item.displayName(l)){bind(item.token,k)}}
                 Menu("ChatGPT / Codex"){ForEach(ChatCommand.list.filter{!$0.disabled}){c in Button(c.name(l)){bind(c.token,k)}}}
                 ForEach(studio.p.macros.keys.sorted(),id:\.self){id in Button(studio.p.name("OM:"+id)){bind("OM:"+id,k)}}

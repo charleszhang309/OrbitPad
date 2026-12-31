@@ -22,6 +22,7 @@ struct StudioWindow: View {
         .frame(minWidth:1010,minHeight:660)
         .tint(Color.orbit)
         .preferredColorScheme(studio.p.palette.scheme)
+        .sheet(isPresented:$studio.welcome) { Welcome(profile:studio.p).environmentObject(studio).environmentObject(runtime) }
         .sheet(isPresented:$studio.search) { QuickFind().environmentObject(studio) }
         .sheet(item:$studio.review) { review in ReviewSheet(review:review).environmentObject(studio).environmentObject(runtime) }
         .alert(studio.l("无法完成操作","Couldn’t complete action"),
@@ -40,6 +41,12 @@ struct StudioWindow: View {
                 ChoiceRow(title:item.title(studio.l),symbol:item.symbol,selected:item == studio.page) { studio.go(item) }
             }
             Spacer(minLength:10)
+            Button { studio.welcome = true } label: {
+                Label(studio.l("新手引导","Getting Started"),systemImage:"questionmark.circle")
+            }.buttonStyle(.plain).disabled(studio.dirty || studio.recovery || studio.pendingDraft)
+            if let reason = runtime.pauseReason {
+                Label(reason.title(studio.l),systemImage:"pause.circle.fill").foregroundStyle(.orange)
+            }
             if runtime.testing {
                 Button(studio.l("停止测试 · Esc","Stop Test · Esc")) { runtime.cancel(.stopped) }.foregroundStyle(.orange)
             }
@@ -63,7 +70,7 @@ struct StudioWindow: View {
             if studio.dirty { Button(l("放弃","Discard")) { studio.discard() }.buttonStyle(.borderless).foregroundStyle(.secondary) }
             Button { studio.save() } label: {
                 Label(l("保存并应用","Save & Apply"),systemImage:"checkmark")
-            }.buttonStyle(.borderedProminent).disabled(!studio.dirty).keyboardShortcut("s")
+            }.buttonStyle(.borderedProminent).disabled(!studio.canSave).keyboardShortcut("s")
         }.controlSize(.large).frame(height:36)
     }
     private var accessStrip: some View {

@@ -154,7 +154,7 @@ enum Output {
         return url
     }
 
-    static func run(_ plan: Plan, target: Target) async throws {
+    static func run(_ plan: Plan, target: Target, pauseFullscreen:Bool = false) async throws {
         try plan.validateTarget(target.bundle)
         for step in plan.steps {
             try step.validate()
@@ -175,6 +175,7 @@ enum Output {
             }
             try check(target)
             guard !held else { throw Problem.mods }
+            if pauseFullscreen && target.nativeFullscreen { throw Problem.target }
             switch step.type {
             case .delay:
                 guard let ms = UInt64(step.value) else { throw Problem.invalid }

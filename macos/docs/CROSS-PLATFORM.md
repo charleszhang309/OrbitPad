@@ -1,5 +1,9 @@
 # OrbitPad 跨平台圆盘与配置
 
+## 0.5.0 本地扩展
+
+公共格式仍为 `orbitpad-wheel-1`。鼠标绑定、暂停设置、排除列表和调节器定义仅保存在 Mac 配置。含 `OD:dial_volume`、`OD:dial_zoom` 或 `OD:dial_user_*` 的扇区（包括隐藏位置）阻止整盘导出。
+
 ## macOS 输入设计差异 · 408 起
 
 macOS 使用单一光标插入规则。空框正常插入，已有文字时在光标处插入，有选区时先折叠到选区末尾，保留原文。不读取草稿或占位内容，不根据预测文字判断空白，不覆盖、不删除、不自动发送。无法确认目标输入框、选区或原窗口时停止。空白与单个字符在本机辅助功能接口中都可能报告长度 1，因此不依赖字符数。此设计不引入跨平台策略字段，也不要求 Windows 改变行为。
@@ -103,7 +107,7 @@ Mac 识别下表中的 35 个精确别名，也直接接受对应的 `OD:` ID。
 cd macos
 mkdir -p build
 xcrun swiftc -swift-version 5 -parse-as-library -module-name OrbitPadPortable \
-  Sources/Core/{Model,Actions,Validation,Storage,Prompts,ChatPresets,Assistant,ComposerPolicy,Portable}.swift \
+  Sources/Core/*.swift \
   Tests/PortableWheel.swift -o build/OrbitPadPortable
 ./build/OrbitPadPortable --windows
 ```

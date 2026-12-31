@@ -1,6 +1,18 @@
 # OrbitPad for macOS
 
-## 0.4.1 Preview · Build 410
+## 0.5.0 Preview · Build 501 · 公开预览 / Public preview
+
+Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID 和 Apple 公证。核对 SHA-256、导出配置备份，退出并保留旧版，将 OrbitPad.app 拖到「应用程序」，推出映像后手动打开。若系统阻止启动，请保留旧版或从源码构建。不要降低系统安全设置。
+
+1. 点侧栏「新手引导」选择鼠标、键盘和各应用的首盘。跳过保留原设置。完成后点击「保存并应用」。练习期间暂停全局动作。
+2. 「设置 → 全局设置」预览最近 10 份本机快照。恢复先进入草稿，可撤销。快照可能含明文宏、提示词和路径，请勿外传。输入总开关保持不变。
+3. 从菜单栏暂停或恢复。全局设置可排除应用、开启原生全屏暂停和录入暂停快捷键（默认关闭，建议 ⌃⌥⇧Space）。全局暂停键在排除应用中仍然生效。
+4. 「鼠标设置」可添加 8 个触发器。应用绑定优先，主组合保留。无修饰键的侧键或中键长按可选择保留单击。无法确认同一窗口、控件和指针位置时放弃补发。
+5. 「滚轮设置」可新建 12 个调节器，在动作库分配音量、缩放或自定义方向。单击、Esc、切窗或停滚 3 秒退出。连续和惯性滚动直接通过。调节器仅限本机，不能随单盘导出。
+
+**English** · This preview is self-signed without Developer ID or notarization. Verify SHA-256, back up your settings, quit and keep the old app, then drag OrbitPad.app into Applications. Eject the image and open manually. Use Getting Started to practice, then Save & Apply. General settings provide private local history (10 revisions), exclusions, native fullscreen pause and an optional global pause shortcut that also works in excluded apps. Restores are drafts and keep the input switches. Mouse supports eight extra triggers. Short clicks require the same accessible control and window. Assign volume, zoom or up to twelve custom adjusters in Action Library. Use a discrete wheel. Click, switch windows, press Esc or wait three seconds to exit. Adjusters are local only.
+
+## 历史下载 · 0.4.1 Preview · Build 410
 
 [下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)
 
@@ -46,7 +58,7 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 2. 全新安装跟随系统语言，鼠标开启，键盘关闭。默认按住前侧键 400 ms，松开后保留圆盘，左键执行。右键、Esc 或再次按呼出键取消。手势也可以在「设置 → 鼠标设置」切换。
 3. 先点「圆盘设计 → 练习」。练习在窗口内模拟触发，左键可代替侧键，按住并左键确认时请用中键或侧键。练习不向系统发送动作。随后切换到其他应用试用全局手势，控制中心本身不作为执行目标。
 4. 测试松手执行时，先等待圆盘出现，再移过中心区域，向目标方向移动后松开。指针可以移到外圈以外。移回圆心、原地松开或选中空扇区均取消。按住确认模式需要在按住呼出键时点左键。双击固定为留盘模式。滚轮可在换盘、选扇区和系统滚动间切换。
-5. 前侧键按 macOS Button 4、后侧键按 Button 3、中键按 Button 2 处理。不同驱动可能交换或接管侧键。可在「设置 → 鼠标设置 → 录入按键」点击窗口内的侧键，按提示确认，再保存。左键和滚动绑定必须配合修饰键，建议备用 `⌃ + 中键`。绑定会占用所有鼠标的同一组合，包括单击。
+5. 前侧键按 macOS Button 4、后侧键按 Button 3、中键按 Button 2 处理。不同驱动可能交换或接管侧键。可在「设置 → 鼠标设置 → 录入按键」点击窗口内的侧键，按提示确认，再保存。左键和滚动绑定必须配合修饰键，建议备用 `⌃ + 中键`。绑定会占用所有鼠标的同一组合，默认包括单击。
 6. 键盘总开关独立控制 `⌃⌥Space`，启用后在设计页右侧显示布局。开盘时左右键换盘，上下键选扇区，回车执行。数字键对应可见的编号扇区。Esc 取消。若组合键被其他程序占用，设置页会提示。无需独立键盘。
 
 ## 应用绑定
@@ -60,7 +72,7 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 3. 「动作库 → 提示词管理」支持搜索、分类、拖动排序、导入导出和绑定宏。提示词宏只可在插入前等待。仅在原窗口及聚焦的可写输入框仍可确认时填入。已有草稿时保留原文。使用后请自行核对。
 4. 「设置 → 键盘设置」提供不发按键的 AI 层练习区。额外启用数字小键盘时，按住 2 临时进入，短按选模型，双击锁定，再按解锁。只识别数字小键盘键码，不区分物理设备。听写按键可单独指定，需主动授权。未授权不会自动请求。
 5. 插件商店可管理内置盘或主动刷新 GitHub 目录。Windows 包只展示原数据，Office 部分操作提供独立的 Mac 映射。导入共享盘前仔细检查目标应用和重复名称。在「设置 → 全局设置」导出选中的共享盘。完整备份仅用于私人恢复。
-6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或下载 410 预览包。
+6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或下载 501 预览包。
 
 ## 编辑与恢复
 
@@ -68,8 +80,8 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 - 应用管理按 .app 的 Bundle ID 建立规则。每个应用关联 1–6 个圆盘。首个为默认，应用内临时换盘后可记住选择，保存配置后重置。桌面、无窗口和未配置应用回到全局首盘。普通访达文件夹有单独规则。暂停自动切换会使用全局设置。共享圆盘的修改会影响所有关联应用，可先复制再改。
 - 动作库支持单行文本、Mac 快捷键、HTTP(S) 网址、本地常用文档、目录和 .app。无 shell 命令或参数。宏支持 1–50 步、10–60000 ms 等待、应用限制、步骤调整和单步／全量预览。相邻非等待步骤间隔 180 ms。点击「开始测试」后，在 4 秒内切到空白测试窗口。宏会锁定首个确认的外部窗口。Esc、窗口切换、配置更新或权限失效会中止。输入已发出不代表目标应用已完成动作。
 - `⌘K` 搜索，`⌘S` 保存，使用工具栏箭头撤销和重做。切页保留草稿，关闭或退出会询问。两项总开关即时单独保存，其他修改在「保存并应用」后才进入全局运行时。连续编辑暂停约 0.85 秒后，将有效草稿存为本地 draft.json。异常退出后在全局设置中选择恢复或丢弃。最后一次写入前的更改、无效编辑和磁盘写入失败时的更改可能丢失。
-- 本机配置为 `~/Library/Application Support/OrbitPad/macOS/pad.json`。覆盖前在同级 `backups/` 下保存原件，采用原子写入。文件被其他程序修改时停止保存。可先导出草稿，再重新载入。恢复备份也先进入草稿。备份可能含路径、宏和明文，注意保密。当前版本不自动清理备份。
-- Mac 配置有独立的 `orbitpad-macos-1` 格式标识，沿用 schema 4、双元素扇区、稳定名称、规则与附加盘索引、OD/OX/OM/OR/OW 动作标识。Mac 原生键使用 MK 前缀。保存时保留未知字段。可导入 v0.4 Windows 配置或 `orbitpad-wheel-1` 共享盘。只转换已知 Mac 动作与可映射规则。原始 Windows 文档封存于本地配置中，原始快捷键、程序路径、专用宏、图片图标、硬件映射均不执行。不能用 Mac 配置覆盖 Windows 的 pad.json。仅导入可信的 JSON，文件上限 8 MiB。
+- 本机配置为 `~/Library/Application Support/OrbitPad/macOS/pad.json`。每次保存变更前在同级 `Snapshots/` 保存原件，原子写入成功后保留最近 10 份有效快照。文件被其他程序修改时停止保存。可先导出草稿，再重新载入。恢复备份也先进入草稿。备份可能含路径、宏和明文，注意保密。`backups/` 中的导入前备份、升级备份及旧版备份不参与轮换。
+- Mac 配置有独立的 `orbitpad-macos-1` 格式标识，沿用 schema 4、双元素扇区、稳定名称、规则与附加盘索引、OD/OX/OM/OR/OW 动作标识。Mac 原生键使用 MK 前缀。保存时保留未知字段。可导入 Windows 0.4 和 0.5 的 schema 4 配置或 `orbitpad-wheel-1` 共享盘。只转换已知 Mac 动作与可映射规则。原始 Windows 文档封存于本地配置中，原始快捷键、程序路径、专用宏、图片图标、硬件映射均不执行。不能用 Mac 配置覆盖 Windows 的 pad.json。仅导入可信的 JSON，文件上限 8 MiB。
 
 ## 构建和测试
 

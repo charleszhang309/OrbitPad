@@ -8,8 +8,8 @@
     <key>CFBundleName</key><string>OrbitPad</string>
     <key>CFBundleIconFile</key><string>OrbitPad</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.4.1</string>
-    <key>CFBundleVersion</key><string>410</string>
+    <key>CFBundleShortVersionString</key><string>0.5.0</string>
+    <key>CFBundleVersion</key><string>501</string>
     <key>OrbitPadChannel</key><string>preview</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
@@ -21,6 +21,6 @@
     <key>NSInputMonitoringUsageDescription</key><string>OrbitPad uses the configured mouse trigger and Escape to show or cancel the wheel.</string>
     <key>NSAccessibilityUsageDescription</key><string>OrbitPad checks the target window and sends only the actions you select.</string>
     <key>NSMicrophoneUsageDescription</key><string>按住听写键时采集语音，在设备上转写，不保存录音。OrbitPad captures speech while you hold the dictation key. No recording is saved.</string>
-    <key>NSSpeechRecognitionUsageDescription</key><string>只使用设备内语音识别，转写后留在空白输入框，由你手动发送。OrbitPad transcribes on device into an empty composer. You decide when to send.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>只使用设备内语音识别，转写后插入光标处，由你手动发送。OrbitPad transcribes on device at the insertion point. You decide when to send.</string>
 </dict>
 </plist>

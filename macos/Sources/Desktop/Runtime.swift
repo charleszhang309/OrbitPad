@@ -13,6 +13,7 @@ final class Runtime: NSObject, ObservableObject {
     var stateChanged: (() -> Void)?
     private var profile = Profile.fresh()
     private var l: Language { profile.language }
+    private let dials = DialController()
     private let mouse = EventTap()
     private let keys = EventTap()
     private var intercepted=Set<Int64>()
@@ -20,6 +21,10 @@ final class Runtime: NSObject, ObservableObject {
     let assistant=AssistantInput()
     var dictation:LocalDictation {assistant.voice}
     private var gesture = GestureMachine()
+    private var activeMouse: MouseBinding?
+    private var replay: MouseReplay?
+    private var inputBoundary = 0.0
+    private var gestureProfile: Profile { activeMouse?.gestureProfile(profile) ?? profile }
     private var target: Target?
     private var selection: Selection?
     private var scroll = ScrollAccumulator()
@@ -43,9 +48,41 @@ final class Runtime: NSObject, ObservableObject {
     private var banner: NSPanel?
     private var bannerID = 0
     private var hasStarted = false
-    private var suspended = false
+    private var policy = SessionPolicy()
+    private let pauseKey = Launcher()
+    private var fullscreenWatch: Timer?
+    @Published private(set) var pauseReason: PauseReason?
+    @Published private(set) var pauseConflict = false
+    private var suspended: Bool { pauseReason != nil }
+    var manuallyPaused: Bool { policy.manual }
+    private var foreground: String { NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "" }
+    private func blocked(_ t: Target) -> Bool {
+        suspended || profile.excludedApps.contains(t.bundle) || (profile.pauseFullscreen && t.nativeFullscreen)
+    }
+
+    func togglePause() {
+        policy.manual.toggle()
+        reconcile()
+    }
+    func isolate(_ enabled:Bool) {
+        policy.practice = enabled
+        reconcile()
+    }
+    private func reconcile(force:Bool = false) {
+        let full = profile.pauseFullscreen && access.ax && !policy.inactive && Target.capture()?.nativeFullscreen == true
+        let next = policy.reason(profile,bundle:foreground,fullscreen:full)
+        guard force || next != pauseReason else { return }
+        inputBoundary = now
+        pauseReason = next
+        cancel()
+        triggerScroll = ScrollAccumulator()
+        intercepted.removeAll()
+        keys.stop()
+        gesture.close(resetButtons:true)
+        checkAccess(force:true)
+    }
     private var now: Double { ProcessInfo.processInfo.systemUptime }
-    private var hasActivity: Bool { gesture.active || task != nil || testing }
+    private var hasActivity: Bool { gesture.active || task != nil || testing || dials.active }
     private static let mouseEvents: [CGEventType] = [
         .leftMouseDown,.leftMouseUp,.rightMouseDown,.rightMouseUp,.otherMouseDown,.otherMouseUp,
         .leftMouseDragged,.rightMouseDragged,.otherMouseDragged,.scrollWheel
@@ -61,6 +98,7 @@ final class Runtime: NSObject, ObservableObject {
         }
         mouse.disabled = { [weak self] in self?.tapLost() }
         keys.disabled = { [weak self] in self?.tapLost() }
+        pauseKey.invoke = { [weak self] in self?.togglePause() }
         launcher.invoke = { [weak self] in self?.keyboardToggle() }
         assistant.feedback={ [weak self] text in self?.notify(text) }
         assistant.lost={ [weak self] in self?.tapLost() }
@@ -72,7 +110,7 @@ final class Runtime: NSObject, ObservableObject {
             center.addObserver(self,selector:#selector(contextChanged),name:event,object:nil)
         }
         NotificationCenter.default.addObserver(self,selector:#selector(contextChanged),name:NSApplication.didChangeScreenParametersNotification,object:nil)
-        for name in [Notification.Name.GCKeyboardDidDisconnect,Notification.Name.GCMouseDidDisconnect] {
+        for name in [Notification.Name.GCKeyboardDidDisconnect,Notification.Name.GCMouseDidDisconnect,Notification.Name.GCMouseDidConnect,Notification.Name.GCKeyboardDidConnect] {
             NotificationCenter.default.addObserver(self,selector:#selector(contextChanged),name:name,object:nil)
         }
         for name in [NSWorkspace.didWakeNotification,NSWorkspace.sessionDidBecomeActiveNotification] {
@@ -86,18 +124,33 @@ final class Runtime: NSObject, ObservableObject {
     func apply(_ profile: Profile) {
         cancel()
         self.profile = profile; remembered.removeAll()
-        checkAccess(force:true)
+        pauseKey.stop()
+        fullscreenWatch?.invalidate()
+        if profile.pauseFullscreen {
+            let timer = Timer(timeInterval:0.45,repeats:true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.reconcile() }
+            }
+            timer.tolerance = 0.08
+            RunLoop.main.add(timer,forMode:.common)
+            fullscreenWatch = timer
+        }
+        reconcile(force:true)
     }
     func pause(_ flag: Bool) {
-        suspended = flag
-        cancel()
-        checkAccess(force:true)
+        policy.recovery = flag
+        reconcile(force:true)
     }
     func checkAccess(force: Bool = false) {
         let status = Access.read()
-        guard force || status != access else { return }
-        if status != access { access = status; cancel() }
+        let lostMouse = status.ready && !suspended && profile.mouse_enabled && !mouse.active
+        guard force || status != access || lostMouse else { return }
+        if lostMouse { inputBoundary = now; cancel(); gesture.close(resetButtons:true) }
+        if status != access { inputBoundary = now; access = status; cancel() }
         let usable = status.ready && !suspended
+        if status.ready, !policy.practice, !policy.inactive, !policy.recovery,
+           let chord = try? Chord(profile.pauseShortcut) {
+            pauseConflict = !pauseKey.start(chord,id:3)
+        } else { pauseKey.stop(); pauseConflict = false }
         if usable && profile.mouse_enabled {
             listening = mouse.start(Self.mouseEvents)
         } else { mouse.stop(); listening = false; gesture.close(resetButtons:true) }
@@ -113,6 +166,7 @@ final class Runtime: NSObject, ObservableObject {
     }
     func stop() {
         refresh?.invalidate(); refresh = nil
+        fullscreenWatch?.invalidate(); pauseKey.stop()
         cancel()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
@@ -121,6 +175,7 @@ final class Runtime: NSObject, ObservableObject {
         banner?.orderOut(nil)
     }
     private func tapLost() {
+        inputBoundary = now
         intercepted.removeAll()
         gesture.close(resetButtons:true)
         cancel()
@@ -131,14 +186,20 @@ final class Runtime: NSObject, ObservableObject {
         cancel()
         gesture.close(resetButtons:true)
         mouse.stop();launcher.stop()
-        checkAccess(force:true)
+        policy.inactive = false
+        reconcile(force:true)
     }
     @objc private func contextChanged(_ notification: Notification) {
-        if hasActivity || assistant.busy { cancel(Problem.target) }
-        gesture.close(resetButtons:true)
-        triggerScroll=ScrollAccumulator()
+        if notification.name == NSWorkspace.willSleepNotification || notification.name == NSWorkspace.sessionDidResignActiveNotification {
+            policy.inactive = true
+        }
+        reconcile(force:true)
     }
     @objc private func frontChanged(_ notification: Notification) {
+        inputBoundary = now
+        replay = nil
+        reconcile()
+        triggerScroll = ScrollAccumulator()
         assistant.configure(profile,usable:access.ready && !suspended)
         guard hasActivity else { return }
         if testing && countdown != nil && target == nil { captureTestTarget(); return }
@@ -158,10 +219,10 @@ final class Runtime: NSObject, ObservableObject {
     }
     private func checkTarget() {
         if testing && countdown != nil && target == nil { captureTestTarget(); return }
-        guard let target, target.isCurrent() else { cancel(Problem.target); return }
+        guard let target, !blocked(target), target.isCurrent() else { cancel(Problem.target); return }
     }
     private func captureTestTarget() {
-        if let candidate = Target.capture(), candidate.actionable {
+        if let candidate = Target.capture(), !blocked(candidate), candidate.actionable {
             target = candidate
             watchFocus()
         }
@@ -184,6 +245,7 @@ final class Runtime: NSObject, ObservableObject {
         intercepted.remove(code)
         guard hasActivity else{return false}
         if code == 53 { intercepted.insert(code);cancel(Problem.stopped); return true }
+        if replay != nil { replay = nil }
         guard profile.keyboard_enabled, gesture.isOpen, event.flags.orbitBits == 0 else { return false }
         if code == 123 || code == 124 { intercepted.insert(code);cycle(code == 123 ? -1 : 1,at:previousPoint); return true }
         if code == 125 || code == 126 {
@@ -205,19 +267,40 @@ final class Runtime: NSObject, ObservableObject {
     private func keyboardToggle() {
         guard profile.keyboard_enabled, access.ready, !suspended else { return }
         if hasActivity || assistant.busy { cancel(); return }
-        guard let t = Target.capture() else { return }
+        guard let t = Target.capture(), !blocked(t) else { return }
         target = t; gesture.show()
         open(at:NSEvent.mouseLocation)
     }
 
     private func handleMouse(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        if event.getIntegerValueField(.eventSourceUserData) == MouseReplay.marker { return false }
+        if let replay, type == .scrollWheel || type == .otherMouseDown || type == .leftMouseDown ||
+            type == .rightMouseDown || event.flags.orbitBits != 0 || !replay.press.near(event.location) {
+            self.replay = nil
+        }
         guard access.ready, !suspended else { return false }
+        if !profile.excludedApps.isEmpty && type != .mouseMoved && profile.excludedApps.contains(foreground) {
+            cancel()
+            return false
+        }
+        if profile.pauseFullscreen, gesture.active,
+           [.otherMouseUp,.rightMouseUp,.leftMouseUp].contains(type),
+           target?.nativeFullscreen == true { cancel(); return false }
+        if dials.active {
+            if type == .scrollWheel { return dials.scroll(event) }
+            if [.leftMouseDown,.rightMouseDown,.otherMouseDown].contains(type) { cancel(); return false }
+        }
         if type == .scrollWheel { return handleScroll(event) }
         let button: Int
         switch type {
         case .leftMouseDown,.leftMouseUp,.leftMouseDragged: button = 0
         case .rightMouseDown,.rightMouseUp,.rightMouseDragged: button = 1
         default: button = Int(event.getIntegerValueField(.mouseEventButtonNumber))
+        }
+        if [.leftMouseDown,.rightMouseDown,.otherMouseDown].contains(type),
+           !ShortClick.freshDown(stamp:Double(event.timestamp)/1e9,since:inputBoundary,now:now) {
+            if gesture.active || replay != nil { cancel() }
+            return false
         }
         if button>=2 && assistant.mouse(type,button,modifiers:event.flags.orbitBits) {return true}
         switch type {
@@ -241,18 +324,30 @@ final class Runtime: NSObject, ObservableObject {
             let wasActive = gesture.active
             var allowed = true
             if !gesture.isOpen {
-                if profile.mouse_enabled, profile.mouse_button.button == button, mods == profile.mouse_mods {
+                if profile.mouse_enabled, profile.primaryMouse.matches(button,mods) ||
+                    profile.mouseExtras.contains(where:{ $0.matches(button,mods) }) {
                     // Don't steal the middle of a normal primary-button drag.
-                    if button != 0 && CGEventSource.buttonState(.combinedSessionState,button:.left) { return false }
-                    if assistant.busy {assistant.reset()}
-                    guard let t = Target.capture() else { if wasActive { cancel() }; return false }
-                    if wasActive && target?.isCurrent() != true { cancel() }
+                    guard button == 0 || !CGEventSource.buttonState(.combinedSessionState,button:.left),
+                          let t = Target.capture(), !blocked(t),
+                          let binding = profile.mouseBinding(button:button,mods:mods,bundle:t.bundle) else {
+                        // Drop any abandoned ownership before letting this new press through.
+                        _ = gesture.down(button,modifiers:mods,at:now,profile:profile,allowed:false)
+                        if wasActive { cancel() }
+                        return false
+                    }
+                    if assistant.busy { assistant.reset() }
+                    // A second tap must use the same binding in the same window.
+                    if wasActive && (activeMouse != binding || target?.isCurrent() != true) { cancel() }
+                    activeMouse = binding
                     target = t
                     pressPoint = event.appKitPoint
+                    if binding.keepShortClick && binding.canReplay {
+                        replay = MouseReplay(event,button:button,target:t)
+                    }
                 } else if !wasActive && !gesture.owned.contains(button) { return false }
                 else { allowed = false }
             }
-            let effect = gesture.down(button,modifiers:mods,at:now,profile:profile,allowed:allowed)
+            let effect = gesture.down(button,modifiers:mods,at:now,profile:gestureProfile,allowed:allowed)
             if button==0, gesture.isOpen, parent==nil, effect == .confirm || effect == .consume,
                profile.centerSlot(index), selection?.geometry.inCenter(event.appKitPoint)==true {
                 choose("5")
@@ -264,8 +359,13 @@ final class Runtime: NSObject, ObservableObject {
             guard gesture.owned.contains(button) else { return false }
             let wasActive = gesture.active
             let lag = now - Double(event.timestamp)/1_000_000_000
-            let effect = gesture.up(button,at:now,profile:profile,stale:lag > 0.55)
-            if wasActive && !gesture.active && effect == .consume { cancel() }
+            let effect = gesture.up(button,at:now,profile:gestureProfile,stale:lag > 0.55)
+            if wasActive && !gesture.active && effect == .consume {
+                let pending = replay
+                replay = nil
+                pending?.finish(event,button:button,holdMS:profile.mouse_hold_ms)
+                cancel()
+            }
             return perform(effect,at:event.appKitPoint)
         default: return false
         }
@@ -278,11 +378,12 @@ final class Runtime: NSObject, ObservableObject {
         case .wait(let id):
             guard armKeys() else { cancel(Problem.permission); return true }
             watchFocus()
-            if profile.mouse_gesture == .double && gesture.firstUp==nil {break}
-            let ms = profile.mouse_gesture == .hold ? profile.mouse_hold_ms : profile.mouse_double_ms
+            let isDouble = gestureProfile.mouse_gesture == .double
+            if isDouble && gesture.firstUp==nil {break}
+            let ms = isDouble ? profile.mouse_double_ms : profile.mouse_hold_ms
             DispatchQueue.main.asyncAfter(deadline:.now() + .milliseconds(ms)) { [weak self] in
                 guard let self, self.gesture.serial == id else { return }
-                let next = self.gesture.timer(id,at:self.now,profile:self.profile)
+                let next = self.gesture.timer(id,at:self.now,profile:self.gestureProfile)
                 if next == .open { self.open(at:NSEvent.mouseLocation) }
                 else if !self.gesture.active { self.cancel() }
             }
@@ -310,7 +411,7 @@ final class Runtime: NSObject, ObservableObject {
             return true
         }
         guard !hasActivity, !assistant.busy, !momentum, profile.mouse_button == direction, profile.mouse_mods != 0,
-              event.flags.orbitBits == profile.mouse_mods, let t = Target.capture() else { return false }
+              event.flags.orbitBits == profile.mouse_mods, let t = Target.capture(), !blocked(t) else { return false }
         if triggerScroll.feed(delta,continuous:continuous,now:now) != 0 && now-scrollOpenedAt > 0.5 {
             target = t; gesture.show(); scrollOpenedAt = now
             open(at:event.appKitPoint)
@@ -319,14 +420,19 @@ final class Runtime: NSObject, ObservableObject {
     }
 
     private func open(at point: CGPoint) {
-        guard let target, target.isCurrent(),
+        guard let target, !blocked(target), target.isCurrent(),
               let screen = NSScreen.screens.first(where:{ $0.frame.contains(point) }) ?? NSScreen.main
               else { cancel(Problem.target); return }
         guard armKeys() else { cancel(Problem.permission); return }
+        replay = nil
         app = profile.group(bundle:target.bundle,hasWindow:target.hasWindow)
         choices = profile.indices(app)
         index = choices[0]
-        if app != Layout.global, let last = remembered[app], choices.contains(last) { index = last }
+        if let wheel = activeMouse?.wheel, !wheel.isEmpty {
+            guard let fixed = profile.titles.firstIndex(of:wheel) else { cancel(Problem.missing); return }
+            index = fixed
+            if !choices.contains(fixed) { choices = [fixed] + choices.prefix(5) }
+        } else if app != Layout.global, let last = remembered[app], choices.contains(last) { index = last }
         parent = nil; previousPoint = point
         selection = Selection(geometry:DiscGeometry.placed(at:point,in:screen.visibleFrame,scale:profile.scale))
         scroll = ScrollAccumulator()
@@ -356,7 +462,7 @@ final class Runtime: NSObject, ObservableObject {
     private func switchTo(_ i: Int, at point: CGPoint, remember: Bool = true) {
         guard let geometry = selection?.geometry else { return }
         index = i; previousPoint=point
-        if remember && choices.contains(i) { remembered[app] = i }
+        if remember && activeMouse?.wheel.isEmpty != false && choices.contains(i) { remembered[app] = i }
         selection = Selection(geometry:geometry)
         selection?.point(point,count:profile.style(i).count)
         paint()
@@ -367,7 +473,7 @@ final class Runtime: NSObject, ObservableObject {
         switchTo(choices[(pos+step+choices.count)%choices.count],at:point)
     }
     private func choose(_ key: String?) {
-        guard gesture.isOpen, let target, target.isCurrent() else { cancel(Problem.target); return }
+        guard gesture.isOpen, let target, !blocked(target), target.isCurrent() else { cancel(Problem.target); return }
         guard let key else {
             if let i = parent, gesture.mode != .release {
                 parent = nil; switchTo(i,at:previousPoint)
@@ -377,7 +483,11 @@ final class Runtime: NSObject, ObservableObject {
         let token = profile.slot(index,key).token
         if token == "OD:edit" {
             cancel()
-            DispatchQueue.main.async { [weak self] in self?.openStudio?() }
+            let id = generation
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.generation == id, !self.blocked(target), target.isCurrent() else { return }
+                self.openStudio?()
+            }
             return
         }
         if token == "OD:next_ring" || token == "OD:prev_ring" {
@@ -393,6 +503,7 @@ final class Runtime: NSObject, ObservableObject {
             return
         }
         guard !token.isEmpty else { cancel(); return }
+        if profile.dial(token) != nil { beginDial(token,target:target); return }
         do {
             let plan = try profile.plan(for:token)
             try plan.validateTarget(target.bundle)
@@ -400,6 +511,13 @@ final class Runtime: NSObject, ObservableObject {
             hide()
             execute(plan,target:target)
         } catch { cancel(error as? Problem ?? .unsupported) }
+    }
+
+    private func beginDial(_ token:String,target:Target) {
+        guard let dial = profile.dial(token), target.actionable,
+              listening || mouse.start(Self.mouseEvents) else { cancel(.permission); return }
+        hide()
+        dials.start(dial, profile:profile, target:target) { [weak self] reason in self?.cancel(reason) }
     }
 
     func test(_ plan: Plan) {
@@ -423,6 +541,14 @@ final class Runtime: NSObject, ObservableObject {
     }
     private func runAssistant(_ token:String,_ target:Target) {
         guard !hasActivity,access.ready,!suspended,target.isCurrent(),target.bundle==ChatCommand.bundle else {return}
+        guard !blocked(target) else { return }
+        if profile.dial(token) != nil {
+            self.target = target
+            guard armKeys() else { cancel(.permission); return }
+            watchFocus()
+            beginDial(token,target:target)
+            return
+        }
         do {
             let plan:Plan
             if token=="OP:launch" {
@@ -445,7 +571,8 @@ final class Runtime: NSObject, ObservableObject {
             guard let self else { return }
             do {
                 try await Task.sleep(nanoseconds:35_000_000)
-                try await Output.run(plan,target:target)
+                guard self.generation == id, !self.blocked(target) else { throw Problem.target }
+                try await Output.run(plan,target:target, pauseFullscreen:self.profile.pauseFullscreen)
                 guard self.generation == id else { return }
                 let showResult = self.testing
                 self.cancel(keepLayer:true)
@@ -456,12 +583,16 @@ final class Runtime: NSObject, ObservableObject {
         }
     }
     private func hide() {
+        activeMouse = nil
+        replay = nil
         if selection != nil { panel.orderOut(nil) }
         selection = nil; parent = nil
         gesture.close()
     }
     func cancel(_ reason: Problem? = nil,keepLayer:Bool=false) {
         generation &+= 1
+        if dials.active && !profile.mouse_enabled { mouse.stop() }
+        dials.stop()
         if !keepLayer {assistant.reset()}
         let hadTask = task != nil || testing
         task?.cancel(); task = nil

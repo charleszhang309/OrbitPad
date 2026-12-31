@@ -1,5 +1,7 @@
 # macOS 更新与恢复
 
+Build 501 是 0.5.0 公开预览版，支持从 410 和本地候选版 500 检测更新。继续使用仅限 Mac 的 DMG 检查流程，Windows ZIP 不参与更新。
+
 ## 当前行为
 
 在「关于与更新」选择稳定版（界面显示「正式版」）或预览版。稳定版只接收正式包，预览版也接收正式包。渠道与启动检查开关保存在当前应用的偏好设置中，不改动个人圆盘配置。普通发布版默认打开启动检查，每个渠道在 24 小时内至多自动检查一次。失败也计入冷却，手动检查随时可用。关闭开关会取消正在进行的启动检查。检查只请求公开清单，不自动下载。开发版只供手动比较，`.Review` 副本禁用在线更新。
@@ -14,7 +16,7 @@
 - 仅从固定的 [Mac 更新清单](../updates.json) 选择 `macos` 包。Apple 芯片、Intel 和通用包分别使用 `arm64`、`x86_64`、`universal`。同版本同构建优先使用正式版与本机专用包。运行于 Rosetta 的进程也会检查实际芯片。只有版本号不降低且构建号严格递增才允许下载。
 - 新文件名使用 `OrbitPad-版本号-macos-架构.dmg`。兼容既有预览包名称。410 使用兼容的预览文件名，保留同版本号的 403 原文件。更新清单中的 `commit` 必须是先前已存放该文件的 40 位提交编号。下载地址由应用固定拼接为仓库内 `macos/downloads/` 下的文件。不得使用可变分支链接或清单指定的任意外部 URL。
 - HTTPS 请求拒绝重定向，只接受原地址的完整 HTTP 200 响应。下载时限制字节数，完成后逐段核对精确长度与 SHA-256。先验证临时文件并设置 [macOS 下载隔离属性](https://developer.apple.com/documentation/foundation/urlresourcevalues/quarantineproperties)，再移入缓存。应用不挂载、不打开、不执行下载包，也不移除隔离标记。
-- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。410 预览包采用 OrbitPad 本地自签名，403 和 401 采用 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
+- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。501 和 410 预览包采用 OrbitPad 本地自签名，403 和 401 采用 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
 - [Sparkle 2 官方文档](https://sparkle-project.org/documentation/)推荐 HTTPS、Developer ID 签名、公证和独立的 EdDSA 更新签名。后续可由发布负责人保管独立密钥，在应用内固定公钥，并在 [Apple 公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)与独立 Mac appcast 流程就绪后评估接入。当前未嵌入 Sparkle，未更改 Windows 发布机制。
 
 ## 离线验证

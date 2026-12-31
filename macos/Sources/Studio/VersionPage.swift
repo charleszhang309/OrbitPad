@@ -19,6 +19,8 @@ struct AboutPage:View {
                         (l("功能状态","Feature Status"),Project.status),
                         ("MIT",Project.license)])
                 }
+                Text(l("公开预览包使用本地自签名，无 Developer ID 和 Apple 公证。请保留旧版并手动安装。","Public previews are self-signed without Developer ID or Apple notarization. Keep the old app and install manually."))
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 history
                 HStack {
                     Label("OrbitPad · MIT",systemImage:"checkmark.seal")

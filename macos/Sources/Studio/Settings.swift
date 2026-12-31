@@ -12,11 +12,11 @@ struct SettingsPage: View {
             ScrollView {
                 VStack(spacing:14) {
                     switch studio.tab {
-                    case .general: general
+                    case .general: general; PauseSettings()
                     case .appearance: appearance
                     case .mouse: MouseSettings()
                     case .keyboard: keyboard
-                    case .scroll: scrolling
+                    case .scroll: scrolling; DialSettings()
                     case .via: disabledDevices
                     }
                 }.padding(.bottom,6).padding(.horizontal,1)
@@ -68,6 +68,7 @@ struct SettingsPage: View {
         Surface {
             VStack(alignment:.leading,spacing:12) {
                 PaneHeader(l("配置与恢复","Configuration & Recovery"))
+                HistoryBrowser()
                 Button(l("导出选中圆盘供 Windows 使用…","Export Selected Wheel for Windows…")){studio.shareWheel()}
                 if studio.pendingDraft {
                     HStack {
