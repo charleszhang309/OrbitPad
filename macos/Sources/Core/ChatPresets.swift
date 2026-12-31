@@ -19,7 +19,7 @@ struct ChatCommand: Identifiable, Equatable {
     var disabled:Bool { shortcut.isEmpty && !["skill","capture"].contains(id) }
     func hint(_ l:Language)->String {
         if disabled { return l("不可用 · 可改绑","Unavailable · rebind") }
-        if id == "skill" { return l("仅空白输入框","Empty composer only") }
+        if id == "skill" { return l("在光标处插入","Insert at cursor") }
         if id == "capture" {return l("系统截屏工具 · 手选区域","Screenshot · choose a region")}
         let keys=(try? Chord(shortcut).display) ?? "—"
         return verified ? keys : keys+l(" · 核对菜单"," · menu check")

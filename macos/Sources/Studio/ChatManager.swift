@@ -4,8 +4,8 @@ extension ChatCommand {
     func details(_ l:Language) -> String {
         if disabled {return l("未确认此 Mac 上有等效操作。位置已保留，可在圆盘设计中清空或改绑。",
                               "No reliable Mac equivalent. This slot can be cleared or reassigned in Wheel Designer.")}
-        if id=="skill" {return l("仅在已确认的空白对话输入框插入 $。菜单是否出现取决于当前视图。",
-                                 "Inserts $ only in a verified empty composer. Menu support varies by view.")}
+        if id=="skill" {return l("在当前光标处插入 $。菜单是否出现取决于当前视图。",
+                                 "Inserts $ at the cursor. Menu support varies by view.")}
         if id=="capture" {return l("打开 macOS 截屏工具后，请自行选择截取范围。","Choose the area yourself in the macOS Screenshot tool.")}
         if verified {return l("快捷键已在测试机确认。其他版本或自定义键位可能不同。",
                               "Shortcut confirmed on the test Mac. App versions and custom mappings may differ.")}
@@ -38,8 +38,8 @@ struct ChatManager:View {
     private var token:String { focus.wheel(l).slots[key]?.token ?? "" }
     private var actionInfo:String {
         if let c=ChatCommand.get(token) {return c.details(l)}
-        return l("仅填入空白的对话输入框。保留已有草稿，需手动发送。",
-                 "Inserts into an empty composer only. Keeps existing drafts. Send manually.")
+        return l("在光标处或选中文字之后插入，需手动发送。",
+                 "Inserts into an insert at cursor. Keeps existing drafts. Send manually.")
     }
 
     var body:some View {

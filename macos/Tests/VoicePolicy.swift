@@ -10,40 +10,32 @@ enum VoicePolicyTests {
             checks += 1
         }
 
-        let counts: [Int?] = [nil, -1, 0, 1]
-        let selections: [NSRange?] = [nil, NSRange(location: NSNotFound, length: 0),
-            NSRange(location: 0, length: 0), NSRange(location: 1, length: 0),
-            NSRange(location: 0, length: 1)]
-        var permitted = 0
-        for bits in 0..<64 {
-            for count in counts {
-                for caret in selections {
-                    let decision = ComposerPolicy.decide(
-                        bundleID: bits & 1 == 0 ? "com.example.notes" : "com.openai.codex",
-                        currentWindow: bits & 2 != 0, focused: bits & 4 != 0,
-                        identified: bits & 8 != 0, enabled: bits & 16 != 0,
-                        writable: bits & 32 != 0, count: count, caret: caret)
-                    if decision == .allowed { permitted += 1 }
-                    let safe = bits == 63 && count == 0 && caret == NSRange(location: 0, length: 0)
-                    expect((decision == .allowed) == safe, "editor metadata \(bits)")
+        for role in ["AXTextArea", "AXTextField", "AXComboBox", "AXButton"] {
+            for flags in 0..<16 {
+                for range: NSRange? in [nil, NSRange(location: NSNotFound, length: 0),
+                    NSRange(location: NSNotFound-1, length: 2), NSRange(location: 0, length: 0),
+                    NSRange(location: 1, length: 0), NSRange(location: 0, length: 2)] {
+                    let point = ComposerPolicy.insertionPoint(role: role, secure: flags & 1 != 0,
+                        focused: flags & 2 != 0, enabled: flags & 4 != 0, writable: flags & 8 != 0,
+                        selection: range)
+                    if flags == 14, role != "AXButton", let range, range.location <= 1 {
+                        let draft = NSMutableString(string: "xy")
+                        if let point { draft.insert("文", at: point) }
+                        expect(draft as String == ["文xy", "x文y", "xy文"][NSMaxRange(range)], "preserve draft")
+                    } else { expect(point == nil, "reject invalid field or range") }
                 }
             }
         }
-        expect(permitted == 1, "only one safe combination")
-        let existing = ComposerPolicy.decide(bundleID: "com.openai.codex", currentWindow: true,
-            focused: true, identified: true, enabled: true, writable: false, count: 1, caret: nil)
-        expect(existing == .existingDraft, "warn even when the draft is read-only")
-        expect(ComposerPolicy.identifiesEditor(identifier: "prompt-textarea", placeholder: nil), "editor ID")
-        expect(ComposerPolicy.identifiesEditor(identifier: nil, placeholder: "询问 ChatGPT"), "Chinese editor")
-        expect(ComposerPolicy.identifiesEditor(identifier: nil, placeholder: "Ask Codex"), "English editor")
-        expect(!ComposerPolicy.identifiesEditor(identifier: nil, placeholder: nil), "no identity")
-        expect(!ComposerPolicy.identifiesEditor(identifier: "search", placeholder: "Search ChatGPT"), "search")
-        expect(!ComposerPolicy.identifiesEditor(identifier: "prompt-textarea-copy", placeholder: "Ask"), "partial identity")
         expect(ComposerPolicy.validPayload("测试\r\n\tMessage\n确认"), "multiline prompt")
         expect(!ComposerPolicy.validPayload(" \t\n "), "blank prompt")
         expect(!ComposerPolicy.validPayload("abc\u{0}def"), "invalid control character")
         expect(!ComposerPolicy.validPayload(String(repeating: "文", count: 22_000)), "UTF-8 byte limit")
 
+        expect(ComposerPolicy.singleEvent("请分析当前问题，先不要修改。"),"safe single line")
+        for forbidden in ["\n","\r","\t","\u{2028}","\u{2029}","\u{0}","\u{1b}"] {
+            expect(!ComposerPolicy.singleEvent("a"+forbidden+"b"),"no control event")
+        }
+        expect(!ComposerPolicy.singleEvent(String(repeating:"🌐",count:1025)),"bound UTF16 units")
         var voice = VoiceSession()
         expect(!voice.release(), "stray release")
         let cancelled = voice.start()!

@@ -159,8 +159,8 @@ struct PromptManager: View {
                 }
                 .accessibilityLabel(l("提示词正文","Prompt text"))
             if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
-            Label(l("仅填入可确认的空白 ChatGPT 或 Codex 输入框，不会发送。",
-                    "Only inserts into a verified empty ChatGPT or Codex composer. Never sends."),
+            Label(l("在 ChatGPT 或 Codex 当前输入框的光标处插入，不会发送。",
+                    "Inserts at the cursor in the focused ChatGPT or Codex field. Never sends."),
                   systemImage:"lock.shield").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             Divider()
             assignment(item).disabled(problem != nil)

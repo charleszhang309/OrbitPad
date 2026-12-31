@@ -1,6 +1,86 @@
 [
   {
     "version": "0.4.1",
+    "build": 408,
+    "channel": "preview",
+    "changes": [
+      [
+        "improved",
+        "允许在 ChatGPT 和 Codex 当前输入框的光标处插入，保留已有文字，不自动发送。",
+        "Insert at the cursor in focused ChatGPT and Codex fields. Keep existing text and send manually."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "build": 407,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "已验证空白的 Codex 编辑器改用单次单行文本输入。核对字符数和光标，不自动重试。",
+        "One single-line input in a verified empty Codex editor. Check length and caret without retries."
+      ],
+      [
+        "known",
+        "多行内容仅尝试选区写入。未确认时请手动核对。",
+        "Multiline text uses selection insertion only. Check uncertain results manually."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "build": 406,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "不再读取输入框占位文案。复核编辑器结构和光标，保护单字符草稿。",
+        "Use editor structure and caret metadata instead of prompt text. Protect single-character drafts."
+      ],
+      [
+        "known",
+        "不能确认空白时停止，预测显示效果待验证。",
+        "Stops when uncertain. Prediction overlays still need verification."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "build": 405,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "支持「和 Codex 一起工作」提示。空白可写但没有固定标识时，提示词需本人确认本次目标。",
+        "Recognize Work with Codex. Confirm an unnamed empty writable composer for one prompt."
+      ],
+      [
+        "known",
+        "无法确认字符数、光标位置或选区可写性时停止。",
+        "Stops if length, caret or write access is uncertain."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
+    "build": 404,
+    "channel": "preview",
+    "changes": [
+      [
+        "fixed",
+        "增加网页编辑器标识识别，区分输入框、选区、可写性与草稿提示。",
+        "Recognize web composer IDs and distinguish focus, selection, write access and draft issues."
+      ],
+      [
+        "known",
+        "仅本地诊断。无法确认空白和可写性时仍会停止。",
+        "Local diagnostic build. Insertion still requires an empty, writable editor."
+      ]
+    ]
+  },
+  {
+    "version": "0.4.1",
     "build": 403,
     "channel": "preview",
     "changes": [

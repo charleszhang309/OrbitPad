@@ -53,7 +53,7 @@ struct PayloadEditor: View {
                         Text("P"+item.id+"  ·  "+item.displayName(l)).tag(item.id)
                     }
                 }.frame(maxWidth:350)
-                Text(l("仅可作为最后一步。仅写入空白对话框，永不发送。","Last step only. Inserts into an empty composer. Never sends.")).font(.caption)
+                Text(l("仅可作为最后一步。在光标处插入，永不发送。","Last step only. Inserts at the cursor. Never sends.")).font(.caption)
             case .chat:
                 Picker("ChatGPT",selection:text) {
                     ForEach(ChatCommand.list.filter{!$0.disabled}) { c in
@@ -165,7 +165,7 @@ struct LibraryPage: View {
                             else if let prompt=studio.p.prompts.item(for:token) {
                                 Text("P"+prompt.id+"  ·  "+prompt.category).font(.headline)
                                 Text(prompt.text).textSelection(.enabled)
-                                Text(l("仅插入空白的 ChatGPT 对话框。请手动发送。","Inserts only into an empty ChatGPT composer. Send manually.")).foregroundStyle(.secondary)
+                                Text(l("在当前输入框的光标处插入。请手动发送。","Inserts at the cursor in the focused field. Send manually.")).foregroundStyle(.secondary)
                                 Button(l("编辑提示词","Edit Prompt")) {prompts=true}
                             } else if let command=ChatCommand.get(token) {
                                 Text(command.hint(l)).font(.headline)

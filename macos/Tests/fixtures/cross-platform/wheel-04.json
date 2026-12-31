@@ -1,0 +1,79 @@
+{
+  "format": "orbitpad-wheel-1",
+  "name": "双语 Demo",
+  "style": {
+    "count": 4,
+    "accent": "#176578",
+    "colors": {
+      "8": "#FFB355",
+      "2": "#66DDCB"
+    }
+  },
+  "icons": {},
+  "slots": {
+    "8": [
+      "Action 1",
+      "OD:copy"
+    ],
+    "9": [
+      "Unset",
+      ""
+    ],
+    "6": [
+      "操作2",
+      "OD:paste"
+    ],
+    "3": [
+      "Unset",
+      ""
+    ],
+    "2": [
+      "Action 3",
+      "OD:cut"
+    ],
+    "1": [
+      "Unset",
+      ""
+    ],
+    "4": [
+      "操作4",
+      "OD:undo"
+    ],
+    "7": [
+      "Unset",
+      ""
+    ],
+    "5": [
+      "Unset",
+      ""
+    ],
+    "0": [
+      "Unset",
+      ""
+    ],
+    "/": [
+      "Unset",
+      ""
+    ],
+    "*": [
+      "Unset",
+      ""
+    ],
+    "a": [
+      "Unset",
+      ""
+    ],
+    "b": [
+      "Unset",
+      ""
+    ],
+    "c": [
+      "Unset",
+      ""
+    ],
+    "d": [
+      "Unset",
+      ""
+    ]
+  }
+}

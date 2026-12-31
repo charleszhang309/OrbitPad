@@ -1,5 +1,11 @@
 # OrbitPad 跨平台圆盘与配置
 
+## macOS 输入设计差异 · 408 起
+
+经产品所有者确认，macOS 使用单一光标插入规则。空框正常插入，已有文字时在光标处插入，有选区时先折叠到选区末尾，保留原文。不读取草稿或占位内容，不根据预测文字判断空白，不覆盖、不删除、不自动发送。无法确认目标输入框、选区或原窗口时停止。空白与单个字符在本机辅助功能接口中都可能报告长度 1，因此不依赖字符数。此设计不引入跨平台策略字段，也不要求 Windows 改变行为。
+
+[共享测试文件和预期结果](../Tests/fixtures/cross-platform/README.md)覆盖五种尺寸、35 个动作和两个拒绝映射案例。Windows 端请用隔离测试配置导入并回传脱敏的再导出文件及冲突、长名称、图标处理结果。
+
 本文对照 Windows 0.4.0 的 [圆盘模型](../../development/source/studio_schema.py)、[配置校验](../../development/source/pad_profiles.py)、[动作目录](../../development/source/pad_catalog.py) 和 Mac 的 [公开导出](../Sources/Core/Portable.swift)、[导入与备份](../Sources/Core/Storage.swift)、[导入预览](../Sources/Studio/Sharing.swift)。本次沿用 Windows 既有格式，未修改 Windows 源码或公共协议。
 
 **只分享单个圆盘时，使用 `orbitpad-wheel-1`。** 别把完整配置、备份、草稿或提示词库当作公开文件。即使导出成功，也请检查圆盘名称和所有扇区标签，避免暴露姓名、客户或项目名称。

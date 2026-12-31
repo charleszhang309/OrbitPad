@@ -54,7 +54,7 @@ struct AssistantSettingsView:View {
                     Button(l("请求权限","Allow Access")){voice.requestPermissions()}
                     Button(l("刷新","Refresh")){voice.refreshPermissions()}
                 }
-                Text(l("按住说话，松开转写，Esc 取消。仅设备内识别，仅写入已确认空白的对话框，不发送。鼠标与键盘开关分别生效。","Hold to speak. Release to transcribe. Esc cancels. On-device only, empty composer only, no sending. Mouse and keyboard switches apply independently.")).font(.callout).foregroundStyle(.secondary)
+                Text(l("按住说话，松开转写，Esc 取消。仅设备内识别，在当前输入框的光标处插入，不发送。鼠标与键盘开关分别生效。","Hold to speak. Release to transcribe. Esc cancels. On-device only, insert at cursor, no sending. Mouse and keyboard switches apply independently.")).font(.callout).foregroundStyle(.secondary)
             }
         }.onAppear{voice.refreshPermissions()}.onDisappear{reset()}.onChange(of:a){_,_ in reset()}
     }

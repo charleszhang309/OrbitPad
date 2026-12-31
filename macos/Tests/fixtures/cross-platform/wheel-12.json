@@ -1,0 +1,79 @@
+{
+  "format": "orbitpad-wheel-1",
+  "name": "跨平台长名称示例 Long Wheel Name 12",
+  "style": {
+    "count": 12,
+    "accent": "#176578",
+    "colors": {
+      "8": "#FFB355",
+      "2": "#66DDCB"
+    }
+  },
+  "icons": {},
+  "slots": {
+    "8": [
+      "长名称示例 Test12",
+      "OD:downloads"
+    ],
+    "9": [
+      "Action 31",
+      "OD:properties"
+    ],
+    "6": [
+      "操作32",
+      "OD:folder"
+    ],
+    "3": [
+      "操作34",
+      "OD:next_ring"
+    ],
+    "2": [
+      "Action 35",
+      "OD:edit"
+    ],
+    "1": [
+      "Action 37",
+      "OD:paste"
+    ],
+    "4": [
+      "操作38",
+      "OD:cut"
+    ],
+    "7": [
+      "操作40",
+      "OD:redo"
+    ],
+    "5": [
+      "Unset",
+      ""
+    ],
+    "0": [
+      "Unset",
+      ""
+    ],
+    "/": [
+      "Unset",
+      ""
+    ],
+    "*": [
+      "Unset",
+      ""
+    ],
+    "a": [
+      "操作30",
+      "OD:up"
+    ],
+    "b": [
+      "操作36",
+      "OD:copy"
+    ],
+    "c": [
+      "Action 33",
+      "OD:prev_ring"
+    ],
+    "d": [
+      "Action 39",
+      "OD:undo"
+    ]
+  }
+}

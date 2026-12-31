@@ -70,7 +70,7 @@ enum ChatActions {
         try Output.check(target)
         switch command.id {
         case "skill":
-            try ProtectedComposer.insert("$",into:target)
+            try await ProtectedComposer.insert("$",into:target)
         case "capture":
             // Explicitly user-driven region selection. OrbitPad never receives screenshot data.
             let utility=URL(fileURLWithPath:"/System/Applications/Utilities/Screenshot.app")

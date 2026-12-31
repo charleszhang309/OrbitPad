@@ -66,7 +66,7 @@ extension Record where Fields == PadFields {
         return token.isEmpty ? "plus" : "nosign"
     }
     func hint(_ token: String, app: String) -> String {
-        if self.prompts.item(for:token) != nil {return self.language("仅空白输入框","Empty composer only")}
+        if self.prompts.item(for:token) != nil {return self.language("在光标处插入","Insert at cursor")}
         if let c=ChatCommand.get(token){return c.hint(self.language)}
         if let b = Catalog.byID[token] {
             if b.navigation { return self.language("圆盘导航","Navigation") }

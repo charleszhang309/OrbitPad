@@ -1,0 +1,82 @@
+{
+  "format": "orbitpad-wheel-1",
+  "name": "Wheel 8",
+  "style": {
+    "count": 8,
+    "accent": "#176578",
+    "colors": {
+      "8": "#FFB355",
+      "2": "#66DDCB"
+    }
+  },
+  "icons": {},
+  "slots": {
+    "8": [
+      "Action 11",
+      "OD:line_home"
+    ],
+    "9": [
+      "操作12",
+      "OD:line_end"
+    ],
+    "6": [
+      "Action 13",
+      "OD:bold"
+    ],
+    "3": [
+      "操作14",
+      "OD:italic"
+    ],
+    "2": [
+      "Action 15",
+      "OD:underline"
+    ],
+    "1": [
+      "操作16",
+      "OD:minimize"
+    ],
+    "4": [
+      "Action 17",
+      "OD:tab"
+    ],
+    "7": [
+      "操作18",
+      "OD:tab_next"
+    ],
+    "5": [
+      "Unset",
+      ""
+    ],
+    "0": [
+      "Unset",
+      ""
+    ],
+    "/": [
+      "Unset",
+      ""
+    ],
+    "*": [
+      "Unset",
+      ""
+    ],
+    "a": [
+      "Unset",
+      ""
+    ],
+    "b": [
+      "Unset",
+      ""
+    ],
+    "c": [
+      "Unset",
+      ""
+    ],
+    "d": [
+      "Unset",
+      ""
+    ]
+  },
+  "macSymbols": {
+    "8": "star"
+  }
+}

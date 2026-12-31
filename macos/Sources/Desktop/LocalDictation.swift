@@ -232,7 +232,7 @@ final class LocalDictation: ObservableObject {
         job = engine.recognitionTask(with: request) { [weak self] result, error in
             guard error != nil || result?.isFinal == true else { return }
             let text = error == nil ? result?.bestTranscription.formattedString : nil
-            Task { @MainActor [weak self] in self?.result(text, id: id) }
+            Task { @MainActor [weak self] in await self?.result(text, id: id) }
         }
         let source = LocalMicrophone(request) { [weak self] started in
             guard let self, self.session.id == id else { return }
@@ -275,16 +275,23 @@ final class LocalDictation: ObservableObject {
         feedback?(status)
     }
 
-    private func result(_ text: String?, id: UUID) {
+    private func result(_ text: String?, id: UUID) async {
         guard id == session.id else { return }
         guard session.acceptsFinal(id), let text, !text.isEmpty, let pinned, microphone?.failed == false,
               permissions, now <= deadline, recognizer?.supportsOnDeviceRecognition == true else {
             end(noSpeech); return
         }
+        guard watchdog != nil else {return}
+        watchdog?.cancel()
+        watchdog=nil
         do {
-            try pinned.insert(text)
+            try await pinned.insert(text)
+            guard session.id==id else{return}
             end(language("转写已填入，请核对后手动发送。", "Transcript inserted. Review and send manually."))
-        } catch { end((error as? Problem)?.message(language) ?? Problem.target.message(language)) }
+        } catch {
+            guard session.id==id else{return}
+            end((error as? Problem)?.message(language) ?? Problem.target.message(language))
+        }
     }
 
     func cancel() {

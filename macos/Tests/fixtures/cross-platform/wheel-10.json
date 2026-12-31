@@ -1,0 +1,79 @@
+{
+  "format": "orbitpad-wheel-1",
+  "name": "Wheel 10",
+  "style": {
+    "count": 10,
+    "accent": "#176578",
+    "colors": {
+      "8": "#FFB355",
+      "2": "#66DDCB"
+    }
+  },
+  "icons": {},
+  "slots": {
+    "8": [
+      "Action 19",
+      "OD:tab_prev"
+    ],
+    "9": [
+      "Action 21",
+      "OD:refresh"
+    ],
+    "6": [
+      "操作22",
+      "OD:reopen"
+    ],
+    "3": [
+      "Action 23",
+      "OD:back"
+    ],
+    "2": [
+      "操作24",
+      "OD:forward"
+    ],
+    "1": [
+      "操作26",
+      "OD:zoom_in"
+    ],
+    "4": [
+      "Action 27",
+      "OD:zoom_out"
+    ],
+    "7": [
+      "操作28",
+      "OD:history"
+    ],
+    "5": [
+      "Unset",
+      ""
+    ],
+    "0": [
+      "Unset",
+      ""
+    ],
+    "/": [
+      "Unset",
+      ""
+    ],
+    "*": [
+      "Unset",
+      ""
+    ],
+    "a": [
+      "操作20",
+      "OD:address"
+    ],
+    "b": [
+      "Action 25",
+      "OD:bookmark"
+    ],
+    "c": [
+      "Unset",
+      ""
+    ],
+    "d": [
+      "Unset",
+      ""
+    ]
+  }
+}

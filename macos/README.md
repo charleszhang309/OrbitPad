@@ -1,5 +1,7 @@
 # OrbitPad for macOS
 
+408 本地版允许在 ChatGPT / Codex 当前聚焦的可编辑输入框中插入提示词、技能符号或听写结果，包括搜索框。请先确认焦点。已有草稿、占位或预测文字不影响准入。默认在光标处插入，有选区时先将光标移到选区末尾。不会自动发送。
+
 macOS 开发分支 `macos/port` 基于 [v0.4.0 正式版](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) 的提交 `ddd0bf2b5c67d003c93139e919ecb7a585867529`。Mac 源码、资源、脚本和测试均在 `macos/` 内。Windows Python 源码、测试、快捷键和发布流程保持原样。
 
 ## 0.4.1 Preview · Build 403

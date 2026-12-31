@@ -101,7 +101,7 @@ enum Output {
         guard AXIsProcessTrusted(), CGPreflightPostEventAccess() else { throw Problem.permission }
     }
 
-    private static func pair(_ code: Int, flags: CGEventFlags, text: [UInt16]? = nil, target: Target) throws {
+    static func pair(_ code: Int, flags: CGEventFlags, text: [UInt16]? = nil, target: Target) throws {
         let source = CGEventSource(stateID:.privateState)
         guard let down = CGEvent(keyboardEventSource:source,virtualKey:CGKeyCode(code),keyDown:true),
               let up = CGEvent(keyboardEventSource:source,virtualKey:CGKeyCode(code),keyDown:false)
@@ -168,7 +168,7 @@ enum Output {
         }
         guard !held else { throw Problem.mods }
         let needsEditor=plan.steps.contains{$0.type == .prompt || ($0.type == .chat && $0.value=="skill")}
-        let editor=needsEditor ? try ProtectedComposer(target:target) : nil
+        let editor = needsEditor ? try ProtectedComposer(target: target) : nil
         for (i,step) in plan.steps.enumerated() {
             if i > 0 && step.type != .delay && plan.steps[i-1].type != .delay {
                 try await Task.sleep(nanoseconds:180_000_000)
@@ -186,13 +186,13 @@ enum Output {
                 try send(action.chord(target.bundle),to:target)
             case .text: try await text(step.value,to:target)
             case .chat:
-                if step.value=="skill",let editor {try editor.insert("$");break}
+                if step.value=="skill",let editor {try await editor.insert("$");break}
                 guard let command=ChatCommand.byID[step.value] else { throw Problem.unsupported }
                 try await ChatActions.perform(command, target:target)
             case .prompt:
                 guard let item=plan.prompt, item.id==step.value else {throw Problem.missing}
                 guard let editor else {throw Problem.target}
-                try editor.insert(item.text)
+                try await editor.insert(item.text)
             case .file,.app,.url:
                 let url: URL
                 if step.type == .url {

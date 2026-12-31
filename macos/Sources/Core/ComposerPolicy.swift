@@ -3,26 +3,18 @@ import Foundation
 /// Only the focused editor can receive content. This decision never needs a string from a draft.
 enum ComposerPolicy {
     static let bundle = "com.openai.codex"
-    enum Decision: Equatable { case allowed, existingDraft, uncertain }
-    static func decide(bundleID: String, currentWindow: Bool, focused: Bool,
-                       identified: Bool, enabled: Bool, writable: Bool,
-                       count: Int?, caret: NSRange?) -> Decision {
-        guard bundleID == bundle, currentWindow, focused, identified, enabled else { return .uncertain }
-        guard let count, count >= 0 else { return .uncertain }
-        if count != 0 { return .existingDraft }
-        guard writable, caret == NSRange(location: 0, length: 0) else { return .uncertain }
-        return .allowed
+    static func insertionPoint(role: String?, secure: Bool, focused: Bool, enabled: Bool,
+                               writable: Bool, selection: NSRange?) -> Int? {
+        guard role == "AXTextArea" || role == "AXTextField" || role == "AXComboBox",
+              !secure, focused, enabled, writable, let range = selection,
+              range.location >= 0, range.length >= 0,
+              range.length < NSNotFound - range.location else { return nil }
+        return range.location + range.length
     }
 
-    // Positive, exact metadata only. Never inspect the field value, enclosing document or names
-    // of neighbouring controls. A changed or unrecognised composer safely loses this feature.
-    static func identifiesEditor(identifier: String?, placeholder: String?) -> Bool {
-        let ids = ["prompt-textarea", "chatgpt-composer", "codex-composer", "composer-text-input"]
-        if let identifier, ids.contains(identifier) { return true }
-        guard let placeholder else { return false }
-        let allowed = ["Ask anything", "Ask ChatGPT", "Message ChatGPT", "Ask Codex",
-                       "有问题，尽管问", "询问 ChatGPT", "给 ChatGPT 发送消息", "询问 Codex"]
-        return allowed.contains(placeholder)
+    static func singleEvent(_ text:String)->Bool {
+        validPayload(text) && text.utf16.count<=2048 &&
+        text.rangeOfCharacter(from:CharacterSet.controlCharacters.union(.newlines)) == nil
     }
 
     static func validPayload(_ text: String) -> Bool {
