@@ -2,7 +2,7 @@
 
 ## 0.5.0 Preview · 公开预览 · Build 502
 
-[下载与安装 · Download and install](https://github.com/charleszhang309/OrbitPad/tree/macos/port/macos)
+[下载 502 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
 
 Apple silicon · macOS 14+。此版本使用本地自签名，无 Developer ID 和 Apple 公证。核对 SHA-256、导出配置备份，退出并保留旧版，将 OrbitPad.app 拖到「应用程序」，推出映像后手动打开。应用内更新请先保存修改，再点「关于与更新 → 检查更新 → 下载并校验 → 在访达中显示」，打开 DMG 手动安装。
 

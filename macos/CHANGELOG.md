@@ -2,6 +2,8 @@
 
 ## 0.5.0 Preview · 公开预览 · Build 502
 
+[下载 502 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/ba6b89b496758d3e97676229105466204c647126/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+
 新增中英文安装与回退指引，下载校验后自动展开，说明如何识别 macOS 警告并核对权限。
 
 Bilingual installation and rollback help opens after verification and covers macOS alerts and permissions.
