@@ -4,6 +4,19 @@
     {
       "platform": "macos",
       "version": "0.5.0",
+      "build": 503,
+      "channel": "stable",
+      "arch": "arm64",
+      "commit": "2e2a5e1b6520f7579ae3f8dbe612d10779b9c091",
+      "filename": "OrbitPad-0.5.0-macos-arm64.dmg",
+      "size": 1906176,
+      "sha256": "789f956e9397e8722133979e78a47459181872070fff6f2eccc6880797cf38bc",
+      "zh": "正式版包含新手引导、10 份快照、暂停与排除、额外触发器、滚轮调节器及安装指引。Apple 芯片，macOS 14 起。本地自签名，未公证。请备份并手动安装。若 Apple 无法验证，点「完成」。仅在信任来源且校验通过时，1 小时内到「系统设置 → 隐私与安全性」为 OrbitPad 选「仍要打开」。如提示损坏或恶意软件，请停止。",
+      "en": "Stable release with guided setup, snapshots, pause, exclusions, extra triggers, scroll adjusters and install help. Apple silicon, macOS 14+. Self-signed, unnotarized. Back up and install manually. If Apple cannot verify OrbitPad, choose Done. Only for trusted, verified downloads, use System Settings → Privacy & Security → Open Anyway within an hour. Stop for damage or malware warnings."
+    },
+    {
+      "platform": "macos",
+      "version": "0.5.0",
       "build": 502,
       "channel": "preview",
       "arch": "arm64",

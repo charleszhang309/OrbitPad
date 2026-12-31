@@ -2,6 +2,8 @@
 
 ## 0.5.0 Stable · 正式版 · Build 503
 
+[下载 503 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+
 正式版沿用 502 的安装指引和应用功能。
 
 Stable release with the installation guidance and features tested in build 502.

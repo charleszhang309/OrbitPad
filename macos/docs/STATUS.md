@@ -2,7 +2,7 @@
 
 ## 0.5.0 Stable · 正式版 · Build 503
 
-[下载与安装 · Download and install](https://github.com/charleszhang309/OrbitPad/tree/macos/port/macos)
+[下载 503 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
 
 对照 Windows v0.5.0（6944c69）。Swift、SwiftUI、AppKit、CoreGraphics 和 Core Audio。通过 Mac 更新清单提供 Apple 芯片 DMG，macOS 14 起。本地自签名，未公证。
 
