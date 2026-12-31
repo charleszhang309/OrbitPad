@@ -408,12 +408,12 @@ EN = {
     '读取失败 · {error}': 'Could not load · {error}',
 
     # GitHub releases and update messages
-    '围绕圆盘重新设计控制中心，按应用查找和编辑动作。':
-        'Find and edit wheel actions by app in the redesigned control center.',
-    '支持自定义鼠标输入、盘外松手选择和独立的键盘布局。':
-        'Customize mouse triggers, release outside the wheel to select, and use a separate keyboard layout.',
-    '新增动作库、可复用宏、子圆盘和中英文界面。':
-        'Explore the action library, reusable macros, nested wheels, and English or Chinese controls.',
+    '修复导入长名称圆盘后扇区数量和颜色丢失的问题。':
+        'Keep segment counts and colors when importing wheels with long names.',
+    '修复名称截断后重复导入同一圆盘失败的问题。':
+        'Import a wheel again even when its shortened name ends at a space.',
+    '精简安装包文档，更新跨平台圆盘共享说明。':
+        'Streamlined bundled documentation and updated cross-platform sharing guidance.',
     '仅在点击更新时连接 GitHub。更新前会校验 SHA-256。':
         'The updater contacts GitHub only when you select Update. It verifies the SHA-256 checksum before installation.',
     '一键更新': 'Update now',

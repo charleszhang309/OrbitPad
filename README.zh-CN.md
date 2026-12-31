@@ -16,7 +16,7 @@
 
 | 平台 | 系统要求 | 下载与安装 |
 | --- | --- | --- |
-| Windows 0.4.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP 和校验文件](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) · [使用指南](#windows-快速上手) |
+| Windows 0.4.1 正式版 | Windows 10 / 11，x64 | [下载 ZIP 和校验文件](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.1) · [使用指南](#windows-快速上手) |
 | macOS 0.4.1 预览版 · 410 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
 两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
@@ -72,7 +72,7 @@
 
 以下截图、快捷键和设备说明适用于 Windows 版。
 
-1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
+1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.1)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
 2. 全新安装默认打开「鼠标」、关闭「键盘」。呼出键默认为鼠标**前侧键**。如果希望保留浏览器前进功能，或鼠标没有侧键，可进入「设置 → 鼠标设置 → 录入按键」，试试 **Ctrl + 鼠标中键**，再点「保存并应用」。
 3. 切到 Chrome 或 Edge。长按呼出键 **400 毫秒**，看到圆盘后松开，左键点击正上方就能新建标签页。再次呼出，滚动滚轮可以换盘。按右键或 Esc 取消，切换窗口也会自动关盘。
 4. 双击托盘图标回到控制中心。在「设置 → 全局设置」里切换简体中文或英文。首次启动跟随 Windows 显示语言，非中文系统默认英文。升级会保留已有绑定。

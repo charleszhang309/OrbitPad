@@ -4,14 +4,14 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 
-VERSION='0.4.0'
+VERSION='0.4.1'
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO
 API='https://api.github.com/repos/'+REPO+'/releases/latest'
 ASSET='OrbitPad-windows-x64.zip'
-NOTES=['围绕圆盘重新设计控制中心，按应用查找和编辑动作。',
-       '支持自定义鼠标输入、盘外松手选择和独立的键盘布局。',
-       '新增动作库、可复用宏、子圆盘和中英文界面。']
+NOTES=['修复导入长名称圆盘后扇区数量和颜色丢失的问题。',
+       '修复名称截断后重复导入同一圆盘失败的问题。',
+       '精简安装包文档，更新跨平台圆盘共享说明。']
 
 def version(v):
     if not isinstance(v,str) or not re.fullmatch(r'v?\d{1,5}\.\d{1,5}\.\d{1,5}',v):raise ValueError('版本号无效')
