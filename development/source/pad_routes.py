@@ -18,6 +18,10 @@ class Gesture:
     def __init__(self):
         self.down={}
         self.pending={}
+    def cancel(self,uid):
+        self.pending.pop(uid,None)
+        for key in list(self.down):
+            if key[0]==uid:self.down.pop(key)
     def tick(self,now):
         ready=[]
         for uid,(due,action) in list(self.pending.items()):
@@ -62,6 +66,7 @@ def dispatch(center,action):
     uid,role,code,target,epoch,started=action
     r=center.router
     if epoch!=r.generation or target!=win.foreground():return
+    if not center.visible and r.excluded(target):return
     if role in ('顺时针','逆时针') and not getattr(center,'cfg',{}).get('wheel_enabled',True):
         if code in (169,170):win.volume(-1 if code==169 else 1)
         elif code in dev.VK:win.replay(target,code,dev.VK[code])

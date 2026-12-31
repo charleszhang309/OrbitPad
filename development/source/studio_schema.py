@@ -142,6 +142,8 @@ def add_app(cfg,name,index=None):
 
 def remove_app(cfg,app):
     if app==GLOBAL:raise ValueError('不能删除全局默认')
+    if any(row['app']==app for row in cfg.get('mouse_triggers',[])):
+        raise ValueError('请先移除引用此应用的鼠标触发器')
     if app in cfg.get('implicit_apps',[]):cfg['implicit_apps'].remove(app)
     for section in ('rules','extras','keyboard_rings','app_labels'):
         cfg.get(section,{}).pop(app,None)
@@ -244,6 +246,11 @@ def validate_children(cfg):
 def validate(cfg):
     cat.validate(cfg)
     validate_children(cfg)
+    for row in cfg.get('mouse_triggers',[]):
+        if row['app'] and row['app'] not in cfg.get('rules',{}):
+            raise ValueError('触发器关联的应用不存在')
+        if row['ring'] and row['ring'] not in pf.names(cfg):
+            raise ValueError('触发器关联的圆盘不存在')
     if not cfg.get('schema_version'):return
     names=pf.names(cfg)
     if cfg['schema_version']!=4 or cfg['global_ring'] not in names or len(set(names))!=len(names):
@@ -279,6 +286,8 @@ def validate(cfg):
 def remove_wheel(cfg,index):
     """Remove a detached user wheel by identity and repair numeric references."""
     name=pf.names(cfg)[index]
+    if any(row['ring']==name for row in cfg.get('mouse_triggers',[])):
+        raise ValueError('请先移除引用此圆盘的鼠标触发器')
     if index<6 or name in [row['title'] for pack in cfg['packs'] for row in pack['profiles']]:
         raise ValueError('内置或插件圆盘只能取消关联')
     if users(cfg,index):raise ValueError('请先从各应用和键盘布局中取消关联')
@@ -297,7 +306,7 @@ def public_wheel(cfg,index):
     """Portable, inert wheel. No executable targets, personal prompts, macros or direct keys."""
     slots=copy.deepcopy(cfg['layers'][index])
     for _,token in slots.values():
-        if token.startswith(('OP:','OM:','OX:','OR:','OW:','LR:')):
+        if token.startswith(('OP:','OM:','OX:','OR:','OW:','LR:','OD:dial_')):
             raise ValueError('此圆盘含本地动作，请使用设置中的完整备份')
     return dict(format='orbitpad-wheel-1',name=title(cfg,index),slots=slots,
                 style=copy.deepcopy(style(cfg,index)),icons=cfg['icons'].get(pf.names(cfg)[index],{}))

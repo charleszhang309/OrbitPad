@@ -111,9 +111,24 @@ def _report(center, callback, ok, message):
     return ok
 
 
+def _blocked(center, target, profile):
+    # Draft tests may add restrictions, but cannot relax active safeguards.
+    if getattr(center, 'paused', False) is True:
+        return True
+    policies = (center.cfg, getattr(center, 'saved_profile', None), profile)
+    names = set()
+    fullscreen = False
+    for config in policies:
+        if isinstance(config, dict):
+            names.update(config.get('excluded_apps') or ())
+            fullscreen |= bool(config.get('pause_fullscreen'))
+    return win.excluded(target, names, fullscreen)
+
+
 class _Run:
-    def __init__(self, center, target, app, steps, callback):
+    def __init__(self, center, target, app, steps, callback, profile):
         self.center = center
+        self.profile = profile
         self.target = target
         self.app = app
         self.generation = center.router.generation
@@ -135,6 +150,8 @@ class _Run:
         self.watching_escape = True
         if win.foreground() != self.target:
             raise ValueError('目标窗口不在前台，已停止执行')
+        if _blocked(self.center, self.target, self.profile):
+            raise ValueError('已停止执行')
 
     def _text(self, value):
         for offset in range(0, len(value), 128):
@@ -222,11 +239,16 @@ def run(center, token, target, *, cfg=None, step=None, on_done=None):
     if (not isinstance(target, tuple) or len(target) != 2
             or not all(type(v) is int and v > 0 for v in target) or target[1] == os.getpid()):
         return _report(center, on_done, False, '请先选择 OrbitPad 以外的目标窗口')
+    profile = center.cfg if cfg is None else cfg
+    if isinstance(profile, dict) and _blocked(center,target,profile):
+        paused = ('Shortcuts paused or process unavailable.' if profile.get('language') == 'en'
+                  else '快捷操作已暂停或无法读取进程名，已取消执行')
+        return _report(center, on_done, False, paused)
     try:
-        app, steps = _prepare(center.cfg if cfg is None else cfg, token, step)
+        app, steps = _prepare(profile, token, step)
     except ValueError as error:
         return _report(center, on_done, False, str(error))
-    active = _Run(center, target, app, steps, on_done)
+    active = _Run(center, target, app, steps, on_done, profile)
     center._orbit_run = active
     center.busy = True
     return active.tick()

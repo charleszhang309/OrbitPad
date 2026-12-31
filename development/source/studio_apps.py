@@ -214,6 +214,55 @@ def arrange(w,app):
         else:cfg['keyboard_rings'].pop(app,None)
     w.change(apply)
 
+def exclusion_text(w,zh,en):
+    return en if w.cfg.get('language')=='en' else zh
+
+def edit_exclusions(w):
+    from PySide6.QtWidgets import QCompleter
+    def t(zh,en):return exclusion_text(w,zh,en)
+    d=Form(w,t('排除应用','App exclusions'),510)
+    names=set(w.cfg.get('excluded_apps',()))
+    val=field('','输入进程名，例如 chrome.exe')
+    paths={**w.paths,**collect_paths()}
+    candidates=(set(paths)|set(w.cfg['rules']))-{GLOBAL}
+    complete=QCompleter([x+'.exe' for x in sorted(candidates)],val)
+    complete.setCaseSensitivity(Qt.CaseInsensitive)
+    complete.setFilterMode(Qt.MatchContains)
+    val.setCompleter(complete)
+    listing=QListWidget()
+    listing.setMinimumHeight(160)
+    def refresh():
+        listing.clear()
+        listing.addItems([name+'.exe' for name in sorted(names)])
+    def browse():
+        path=QFileDialog.getOpenFileName(d,tr('选择程序'),'','EXE (*.exe)')[0]
+        if path:val.setText(Path(path).name)
+    def append():
+        if not val.text().strip():return
+        result=pf.exclusions([val.text()])[0]
+        if result not in names and len(names)>=256:
+            raise ValueError(t('最多排除 256 个应用','You can exclude up to 256 apps.'))
+        names.add(result)
+        val.clear();d.error.hide();refresh()
+    def insert():
+        try:append()
+        except ValueError as e:
+            d.error.setText(tr(str(e)));d.error.show()
+    def remove():
+        for item in listing.selectedItems():names.discard(item.text()[:-4])
+        refresh()
+    refresh()
+    delete=btn('移除',remove,'trash-2')
+    listing.itemSelectionChanged.connect(lambda:delete.setEnabled(bool(listing.selectedItems())))
+    delete.setEnabled(False)
+    add(d.body,muted(t('按前台进程名暂停圆盘和宏，保留鼠标原操作及已映射的数字输入。保存并应用后生效。',
+                       'Pause wheels and macros by foreground process. Mouse input and remapped digits stay available. Save & apply to activate.')),
+        add(row(),(val,1),btn('浏览',browse,'folder'),btn(t('添加','Add'),insert,'plus')),
+        listing,add(row(),1,delete))
+    d.validate=append
+    if d.exec() and names!=set(w.cfg.get('excluded_apps',())):
+        w.change(lambda:w.cfg.update(excluded_apps=sorted(names)))
+
 def applications(w):
     cfg=w.cfg
     body=col(gap=14)
@@ -221,7 +270,10 @@ def applications(w):
     add(body,add(card(16),setting('跟随前台应用',Switch(cfg['global_follow'],follow),
                   '桌面和未分配的应用使用全局默认圆盘。关闭后，所有应用都使用全局默认。')))
     search=find_field('搜索应用、进程或圆盘')
-    add(body,add(row(gap=10),(search,1),btn('全部圆盘',lambda:all_rings(w),'layers'),
+    paused=set(cfg.get('excluded_apps',()))
+    title=exclusion_text(w,'排除应用','Exclusions')+f' ({len(paused)})'
+    add(body,add(row(gap=10),(search,1),btn(title,lambda:edit_exclusions(w)),
+                 btn('全部圆盘',lambda:all_rings(w),'layers'),
                  btn('添加应用',lambda:add_app(w),'plus','primary')))
     records=col(gap=6)
     rows=[]
@@ -248,6 +300,9 @@ def applications(w):
             def set_mode(value,a=app):w.change(lambda:pf.set_mode(cfg,a,value))
             mode=Combo([(False,'数字'),(True,'独立宏')],cfg['rules'][app][0],set_mode,105)
             mode.setToolTip(tr('键盘模式'))
+        if app in paused:
+            main+=exclusion_text(w,' · 已暂停',' · Paused')
+            if mode:mode.setEnabled(False)
         ident=section(main,app+'.exe' if app!=GLOBAL else tr('其他应用'))
         ident.setMinimumWidth(155)
         note=lab('   /   '.join(names),13,'muted',wrap=True)

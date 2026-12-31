@@ -29,6 +29,7 @@ class Studio(QMainWindow):
         super().__init__()
         self.draft=session.Draft(session.load() if cfg is None else cfg,write=cfg is None)
         self.ipc=ipc
+        self.trial_paint=False
         self.page='design';self.tab='global'
         self.setWindowIcon(QIcon(str(ICON)))
         self.setWindowTitle('OrbitPad')
@@ -50,6 +51,7 @@ class Studio(QMainWindow):
         self.progress=''
         self.runner=None
         self.guard=False
+        self.guide=None
         self.notes=queue.Queue()
         self.last_position=None
         self._current_theme=None
@@ -182,7 +184,17 @@ class Studio(QMainWindow):
                 self.progress=''
                 self.toast(str(result),True)
                 if not self.via_busy:self.rebuild()
-        if self.ipc is None or self.guard:return
+        if self.ipc is None:return
+        if self.guide is not None:
+            path=self.ipc/'key'
+            if path.is_file():
+                try:k=path.read_text('ascii');path.unlink(missing_ok=True)
+                except (OSError,UnicodeError):return
+                if (self.guide.step==2 and self.guide.isVisible() and
+                        len(k)==1 and k in pf.DIGITS):
+                    self.guide.wheel.choose(k)
+            return
+        if self.guard:return
         if (self.ipc/'focus').exists():
             (self.ipc/'focus').unlink(missing_ok=True)
             if self.isMinimized():self.showNormal()
@@ -232,6 +244,32 @@ class Studio(QMainWindow):
                 self.filter_text=tr(cat.tokens(self.cfg)[item])
                 self.rebuild()
         self.popup=Popup(self.search,entries,chose,placeholder='搜索应用、圆盘、动作或设置',width=430)
+    def welcome(self, fresh=False):
+        if self.guard or self.via_busy or self.net_busy or self.runner or self.dirty:
+            self.toast('请先保存或放弃草稿，并等待当前操作结束。' if self.cfg['language']=='zh'
+                       else 'Save or discard your draft and finish any running operation first.')
+            return
+        from studio_welcome import Welcome
+        self.guard=True
+        try:
+            if self.ipc is not None:
+                self.signal('practice')
+                (self.ipc/'key').unlink(missing_ok=True)
+            guide=self.guide=Welcome(self,fresh)
+            if guide.exec():
+                self.rebuild()
+                try:self.signal('reload')
+                except OSError as e:self.toast(str(e),True)
+        except OSError as exc:self.toast(str(exc),True)
+        finally:
+            if self.guide is not None:self.guide.deleteLater()
+            self.guide=None
+            self.guard=False
+            if self.ipc is not None:
+                try:
+                    (self.ipc/'practice').unlink(missing_ok=True)
+                    (self.ipc/'key').unlink(missing_ok=True)
+                except OSError as exc:self.toast(str(exc),True)
     def sidebar(self):
         self.switches={}
         nav=col((14,16,14,16),5,'side')
@@ -244,7 +282,8 @@ class Studio(QMainWindow):
             item.setCheckable(True);item.setChecked(k==self.page)
             if k==self.page:item.setIcon(icon(symbol,'accent'))
             add(nav,item)
-        add(nav,1,line())
+        add(nav,1,btn('   '+('新手引导' if self.cfg['language']=='zh' else 'Quick start'),
+                      self.welcome,'disc','nav',height=36),line())
         for mode,label,symbol in [('mouse_enabled','鼠标','mouse'),('keyboard_enabled','键盘','keyboard')]:
             sw=Switch(self.cfg[mode],lambda checked,k=mode:self.master(k,checked))
             sw.setAccessibleName(tr(label));sw.setToolTip(tr('立即生效，不会保存其他草稿'))
@@ -329,6 +368,13 @@ class Studio(QMainWindow):
             anim.finished.connect(lambda:body.setGraphicsEffect(None))
             anim.start()
         self.first=False
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        if self.trial_paint and self.isVisible():
+            self.trial_paint=False
+            # A constructed window is insufficient. Let the first paint and
+            # its child widgets complete before notifying the host.
+            QTimer.singleShot(0,self,lambda:self.signal('shown'))
     def closeEvent(self,event):
         if self.via_busy or self.guard:
             self.signal('keep')
@@ -362,23 +408,46 @@ def main():
     path=Path(sys.argv[i+1]).resolve()
     if not path.is_dir() or path.parent!=(pf.ROOT/'data').resolve() or not path.name.startswith('editor-'):return 1
     if len(sys.argv)<i+3:return 1
+    testing='--trial-editor' in sys.argv
     def error(exc_type,err,tb):
         try:
             with (pf.ROOT/'data'/'editor-errors.log').open('a',encoding='utf-8') as log:
                 traceback.print_exception(exc_type,err,tb,file=log)
         except OSError:pass
-        if app.activeWindow():QMessageBox.warning(app.activeWindow(),'OrbitPad',tr(str(err)))
+        if testing:
+            app.exit(1)
+        elif app.activeWindow():QMessageBox.warning(app.activeWindow(),'OrbitPad',tr(str(err)))
     sys.excepthook=error
     editor=Studio(ipc=path,foreground=sys.argv[i+2])
+    if testing:
+        editor.setEnabled(False)
+        editor.trial_paint=True
     temp=path/'ready.tmp'
     temp.write_text(str(os.getpid()),'ascii')
     temp.replace(path/'ready')
     deadline=time.monotonic()+3
+    def activate():
+        nonlocal testing
+        if testing:
+            import pad_updates
+            try:live=(path.parent/'active-version').read_text('ascii').strip()
+            except FileNotFoundError:live=None
+            if live!=pad_updates.VERSION:
+                if not path.is_dir() or time.monotonic()>deadline+30:
+                    app.exit(1)
+                    return
+                QTimer.singleShot(60,activate)
+                return
+            testing=False
+            editor.setEnabled(True)
+        if editor.draft.stamp is None:
+            QTimer.singleShot(0,lambda:editor.welcome(fresh=True))
     def show_when_attached():
         if not (path/'attached').exists() and time.monotonic()<deadline:
             QTimer.singleShot(30,show_when_attached)
             return
         editor.show()
         editor.raise_();editor.activateWindow()
+        QTimer.singleShot(0,activate)
     show_when_attached()
     return app.exec()

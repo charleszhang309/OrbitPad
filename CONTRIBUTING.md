@@ -4,6 +4,8 @@ For bugs, include the OrbitPad version, Windows build, app, keyboard layout, con
 
 ## Windows development
 
+For each Windows or macOS release, update both READMEs and the in-app About page. Verify GitHub About, platform support, channels, versions, release notes and download links against the published artifacts. Run `python development/tests/test_release_docs.py` before packaging. Check the live repository description separately.
+
 Follow the Python setup in README. Use a Windows desktop session for Tk. Run Qt interaction tests offscreen. Keep device writes and live input out of automated tests. In PowerShell, start at the repository root.
 
 ```powershell

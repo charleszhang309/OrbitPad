@@ -16,18 +16,21 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 
 | Platform | Requirements | Download and install |
 | --- | --- | --- |
-| Windows 0.4.1 stable | Windows 10 or 11, x64 | [ZIP and checksum](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.1) · [Quick start](#windows-quick-start) |
+| Windows 0.5.0 stable | Windows 10 or 11, x64 | [Download ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.0/OrbitPad-windows-x64.zip.sha256) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.5.0) · [Quick start](#windows-quick-start) |
 | macOS 0.4.1 Preview · 410 | macOS 14 or later, Apple silicon | [Download DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
 On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
 
 ## What's new
 
-**Windows 0.4.1**
+**Windows 0.5.0**
 
-- Mouse gestures now show centered icons without key badges. Keyboard shortcuts keep the badges.
-- Keep segment counts and colors when importing wheels with long names.
-- Import a wheel again even when its shortened name ends at a space.
+- Adjust system volume and app zoom, or create up to 12 custom scroll adjusters.
+- Add up to eight mouse triggers with their own app, wheel and gesture. Optionally keep short clicks on side and middle buttons.
+- Record a trigger, choose apps and practice safely in Quick start.
+- Preview and restore the last 10 saved profiles as drafts.
+- Exclude apps, pause shortcuts manually or pause automatically in full screen.
+- Discard stale input after reconnects, fit wheels to small screens and wait for editor startup before switching versions.
 
 **macOS 0.4.1 Preview · 410**
 
@@ -85,10 +88,24 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 The screenshots, shortcuts and hardware instructions below cover Windows.
 
-1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.1). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
-2. On a new install, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
+1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.5.0). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
+2. Use **Quick start** to choose input devices, record a trigger and practice opening the wheel. By default, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
 3. Switch to Chrome or Edge. Hold the trigger for **400 ms** and release it. Click the top segment for a new tab. Open the wheel again and scroll to switch wheels. Right-click or press **Esc** to dismiss. Changing windows also closes the wheel.
 4. Double-click the tray icon to return to the editor. In **Settings → General**, choose English or Simplified Chinese. First launch uses the Windows display language, with English as the fallback. Upgrades keep existing bindings.
+
+## Tips for Windows 0.5.0
+
+**Scroll adjusters.** In **Action library → Scroll adjusters**, assign **Adjust volume**, **Adjust zoom** or a custom pair of shortcuts to a sector or direct key. Select the action, then scroll with the mouse or keyboard dial. Click, press Esc, switch windows or stop scrolling for three seconds to exit. Opening the wheel again restores its usual controls.
+
+![Assign volume, zoom and a custom scroll adjuster in the action library](docs/images/v05-adjusters.en.png)
+
+Volume uses the Windows audio endpoint when available. Zoom and shortcut feedback show the direction or command without guessing a percentage. In Word, Excel and PowerPoint, select **Adjust zoom** and scroll over the document. OrbitPad handles Ctrl for you. Supported browsers use zoom shortcuts. For other apps, set both directions under **Settings → Scrolling**. Adjusters are local to this Windows profile and cannot be exported in a portable wheel.
+
+**One button for editing, another for navigation.** In **Settings → Mouse → Additional triggers**, choose **Add trigger**. Pick a button and optional modifiers, then select an app, a starting wheel and a gesture. Save to apply. A specific app takes priority over an all-apps binding for the same input. The main trigger stays reserved. Hold and double-click timing are shared across triggers.
+
+**Keep normal clicks** lets an unmodified side or middle button do two jobs. A short press replays one click on release if the pointer stays on the same control in the active window. Holding opens the wheel. This option is off by default. It does not support dragging or double-click triggers.
+
+Open **Quick start** from the sidebar to repeat the tutorial. **Apps** manages exclusions. **Settings → General** contains snapshots and the optional full-screen and pause shortcut switches. The tray menu pauses shortcuts for this session. Enable **Ctrl + Alt + Shift + Space** to toggle pause from the keyboard. Full-screen detection can also match video players. Snapshots include private macros and prompts in plain text. Keep the data folder private.
 
 ## Design around your apps
 

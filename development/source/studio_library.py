@@ -7,7 +7,13 @@ import pad_catalog as cat
 
 def entries(cfg,direct=False,rings=False):
     for token,(label,chord,slug,category) in cat.BUILTINS.items():
+        if token in (cat.DIAL_VOLUME,cat.DIAL_ZOOM):
+            yield token,label,'滚轮调节器',slug,'上下滚动调节'
+            continue
         yield token,label,category,slug,'' if chord.startswith('@') else chord
+    for ident,item in cfg.get('adjusters',{}).items():
+        detail='↑ '+tr(item['up'])+'   ↓ '+tr(item['down'])
+        yield cat.DIAL_USER+ident,item['name'],'滚轮调节器','sliders',detail
     for ident,obj in cfg['custom_actions'].items():
         yield 'OX:'+ident,obj['name'],'我的动作',cat.TYPE_ICON[obj['type']],cat.TYPES[obj['type']]
     for ident,obj in cfg['macros'].items():
@@ -149,7 +155,7 @@ def library(w):
                             ('提示词',lambda:new_action(w,'prompt'),'sparkles'),
                             ('自定义宏',lambda:w.go('macros'),'zap'),
                             ('打开 AI 助手' if 'AI 助手' in pf.names(cfg) else '添加 Codex AI 助手',assistant,'layers')])
-    cats=['全部','我的动作','自定义宏','提示词','AI 助手',*cat.GROUPS]
+    cats=['全部','我的动作','自定义宏','滚轮调节器','提示词','AI 助手',*cat.GROUPS]
     groups=card(9,4);groups.setFixedWidth(176 if cfg['language']=='zh' else 194)
     for k in cats:
         b=btn(k,lambda k=k:choose(k),kind='nav',height=37);b.setCheckable(True);b.setChecked(k==w.category)
@@ -163,6 +169,9 @@ def library(w):
         clear(listing.layout())
         query=text.strip().casefold()
         matches=0
+        if w.category=='滚轮调节器':
+            add(listing,add(card(),setting('滚轮调节器',btn('滚轮设置',lambda:w.go('settings','wheel'),'sliders'),
+                '选择后滚动调节。点击、按 Esc 或停滚 3 秒退出。')))
         if w.category=='AI 助手':
             add(listing,add(card(),setting('Codex',btn('打开 AI 助手' if 'AI 助手' in pf.names(cfg) else '添加 Codex AI 助手',assistant,'layers'),
             '提示词保留已有草稿。需要听写时请在键盘独立宏中绑定「按住听写」。')))

@@ -168,6 +168,13 @@ def review(w,obj,caption,confirm_text=None,step=None):
 
 class Trial:
     """An explicit test. Require stable foreground, never type into the editor."""
+    @property
+    def saved_profile(self):
+        return self.w.draft.base
+
+    @property
+    def paused(self):
+        return self.w.ipc is not None and (self.w.ipc/'paused').exists()
     def __init__(self,w,step):
         self.w=w
         self.step=step
@@ -182,7 +189,7 @@ class Trial:
         QTimer.singleShot(ms,lambda:None if self.cancelled else fn())
     def countdown(self):
         if self.cancelled:return
-        if win.u.GetAsyncKeyState(27)&0x8000:self.cancel();return
+        if self.paused or win.u.GetAsyncKeyState(27)&0x8000:self.cancel();return
         now=monotonic();target=win.foreground()
         if target!=self.stable:self.stable=target;self.since=now
         if now<self.end:

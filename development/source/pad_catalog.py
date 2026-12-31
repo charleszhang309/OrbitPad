@@ -57,12 +57,17 @@ GROUPS = {
         ('format','格式化代码','Shift+Alt+F','code'), ('comment','切换注释','Ctrl+/','code'),
         ('debug','调试','F5','play'), ('tools','开发者工具','F12','terminal')],
     'OrbitPad': [
+        ('dial_volume','调节音量','@dial_volume','volume'), ('dial_zoom','调节缩放','@dial_zoom','zoom'),
         ('next_ring','下一圆盘','@next','right'), ('prev_ring','上一圆盘','@prev','left'),
         ('picker','圆盘列表','@list','list'), ('edit','控制中心','@edit','settings'),
         ('mode','切换输入模式','@mode','swap')]
 }
 BUILTINS={'OD:'+key:(title,shortcut,icon,group) for group,rows in GROUPS.items()
           for key,title,shortcut,icon in rows}
+MAX_ADJUSTERS=12
+DIAL_USER='OD:dial_user_'
+DIAL_VOLUME='OD:dial_volume'
+DIAL_ZOOM='OD:dial_zoom'
 TYPES={'text':'输入文本','url':'打开网址','file':'打开文件或文件夹','app':'启动程序'}
 TYPE_ICON={'text':'text','url':'globe','file':'folder','app':'apps','delay':'clock','key':'keyboard','builtin':'bolt'}
 EXTENDED={'Win':91,'Esc':27,'Enter':13,'Print':44,'VolumeUp':175,'VolumeDown':174,
@@ -137,8 +142,54 @@ def validate_macro(entry):
         step['value']=validate_payload(step['type'],step['value'])
     return entry
 
+def adjust_action(value):
+    import pad_profiles as pf
+    if not isinstance(value,str):
+        raise ValueError('请使用单个快捷键、音量或禁用')
+    try:
+        key=pf.wheel_key(value)
+    except ValueError:
+        raise ValueError('请使用单个快捷键、音量或禁用') from None
+    if key in ('Ctrl+Alt+Shift+Space','Ctrl+W','Ctrl+Shift+W','Ctrl+F4','Ctrl+Q','Ctrl+Shift+Q'):
+        raise ValueError('该组合为系统或菜单保留')
+    return key
+
+def adjusters(cfg):
+    items=cfg.get('adjusters',{})
+    if not isinstance(items,dict):raise ValueError('动作库格式无效')
+    if len(items)>MAX_ADJUSTERS:raise ValueError('最多可添加 12 个自定义调节器')
+    result={}
+    names={'调节音量','调节缩放','adjust volume','adjust zoom'}
+    for ident,row in items.items():
+        if (not isinstance(ident,str) or not re.fullmatch('[a-zA-Z0-9_-]{1,40}',ident)
+                or not isinstance(row,dict) or set(row)!={'name','up','down'}):
+            raise ValueError('动作标识无效')
+        name=name_of(row['name'])
+        if name.casefold() in names:raise ValueError('调节器名称已存在')
+        names.add(name.casefold())
+        up,down=adjust_action(row['up']),adjust_action(row['down'])
+        if up==down=='禁用':raise ValueError('请至少设置一个滚动方向')
+        result[ident]=dict(name=name,up=up,down=down)
+    return result
+
+def set_adjuster(cfg,ident,name,up,down):
+    import studio_schema as model
+    rows=cfg.get('adjusters',{})
+    updated=adjusters({'adjusters':{**rows,ident:dict(name=name,up=up,down=down)}})
+    if ident in rows:
+        model.update_label(cfg,DIAL_USER+ident,rows[ident]['name'],updated[ident]['name'])
+    cfg['adjusters']=updated
+
+def remove_adjuster(cfg,ident):
+    import studio_schema as model
+    if next(model.references(cfg,DIAL_USER+ident),None):
+        raise ValueError('请先移除调节器的所有绑定')
+    del cfg['adjusters'][ident]
+    if not cfg['adjusters']:cfg.pop('adjusters')
+
 def validate(cfg):
     if not isinstance(cfg,dict):raise ValueError('动作库格式无效')
+    if 'adjusters' in cfg:cfg['adjusters']=adjusters(cfg)
     for group in ('custom_actions','macros'):
         items=cfg.get(group,{})
         if not isinstance(items,dict) or len(items)>500:raise ValueError('动作库格式无效或数量超出限制')
@@ -155,6 +206,7 @@ def validate(cfg):
 def tokens(cfg):
     import pad_profiles as pf
     values={key:row[0] for key,row in BUILTINS.items()}
+    values.update({DIAL_USER+key:row['name'] for key,row in adjusters(cfg).items()})
     for prefix,section in [('OM:','macros'),('OX:','custom_actions')]:
         values.update({prefix+k:v['name'] for k,v in cfg.get(section,{}).items()})
     for title in pf.names(cfg):
@@ -164,6 +216,7 @@ def tokens(cfg):
 
 def describe(cfg,token):
     if not token:return '未分配'
+    if token.startswith(DIAL_USER):return cfg.get('adjusters',{}).get(token[len(DIAL_USER):],{}).get('name','失效引用')
     if token in BUILTINS:
         name,shortcut,_,_=BUILTINS[token]
         return name if shortcut.startswith('@') else shortcut
@@ -179,6 +232,7 @@ def describe(cfg,token):
 
 def icon_for(label,token):
     if token in BUILTINS:return BUILTINS[token][2]
+    if token.startswith(DIAL_USER):return 'sliders'
     if token.startswith(('OR:','OW:','OP:L')):return 'layers'
     if token.startswith('OM:'):return 'bolt'
     if token.startswith('OX:'):return 'launch'

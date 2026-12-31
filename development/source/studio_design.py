@@ -175,6 +175,9 @@ def details(w):
     act=Choice(label,src,lambda b:pick_action(w,b))
     add(body,add(row(),title('动作设置'),1,chip(desc)),lab('显示名称',13,'muted'),row1,
         lab('执行动作',13,'muted'),act)
+    if token.startswith('OD:dial_'):
+        add(body,setting('滚轮调节器',btn('滚轮设置',lambda:w.go('settings','wheel'),'sliders'),
+            '选择后滚动调节。点击、按 Esc 或停滚 3 秒退出。'))
     if token.startswith('OP:L'):
         tap=cfg.get('layer_taps',{}).get(pf.names(cfg)[index]+'|'+k)
         add(body,muted(tr('轻按')+' · '+tr(tap[0] if tap else '未分配')+'   '+tr('长按组合，双击锁定')))

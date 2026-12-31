@@ -3,15 +3,23 @@ import hashlib,json,os,queue,re,subprocess,sys,tempfile,threading,webbrowser,zip
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
+from uuid import uuid4
 
-VERSION='0.4.1'
+VERSION='0.5.0'
+NEXT_VERSION=''
+PENDING=[]
+NOTES=[
+    '新增滚轮调节器，支持系统音量、应用缩放及最多 12 个自定义调节器。',
+    '可添加最多 8 个鼠标触发器，分别选择应用、圆盘和打开方式。侧键和中键可保留短按原功能。',
+    '新手引导支持录入按键、选择应用和模拟练习。',
+    '自动保留最近 10 份旧配置，可预览并恢复到草稿。',
+    '可排除指定应用、手动暂停快捷操作或在全屏时自动暂停。',
+    '修复设备重连后误触发和小屏幕圆盘裁切，更新时等控制中心就绪再切换版本。',
+]
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO
 API='https://api.github.com/repos/'+REPO+'/releases/latest'
 ASSET='OrbitPad-windows-x64.zip'
-NOTES=['修复导入长名称圆盘后扇区数量和颜色丢失的问题。',
-       '修复名称截断后重复导入同一圆盘失败的问题。',
-       '鼠标呼出时隐藏扇区键位，键盘呼出时保留键位提示。']
 
 def version(v):
     if not isinstance(v,str) or not re.fullmatch(r'v?\d{1,5}\.\d{1,5}\.\d{1,5}',v):raise ValueError('版本号无效')
@@ -62,8 +70,18 @@ def exe(root,v):
     version(v)
     return root/'versions'/v/'OrbitPad'/'OrbitPad.exe'
 
+def active_stamp(root,v):
+    """Identify the original redirect without changing it during a trial launch."""
+    version(v)
+    try:raw=(root/'data/active-version').read_bytes()
+    except FileNotFoundError:return 'absent'
+    if version(raw.decode('ascii').strip())>=version(v):
+        raise ValueError('更新未完成，当前版本已保留。')
+    return hashlib.sha256(raw).hexdigest()
+
 def stage(root,info):
     v,url,digest,size=info
+    active_stamp(root,v)
     base=root/'versions'
     base.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=base) as tmp:
@@ -80,17 +98,51 @@ def stage(root,info):
                 out.write(chunk)
         if archive.stat().st_size!=size or h.hexdigest()!=digest:raise ValueError('校验失败，继续使用当前版本')
         unpack(archive,tmp/'new')
-        if (base/v).exists():
-            (base/v).rename(tmp/'previous')
-        (tmp/'new').rename(base/v)
+        active_stamp(root,v)
+        target=base/v
+        if target.exists():
+            # Never place the previous copy inside the temporary directory until
+            # the replacement succeeds. Even a failed restore leaves it recoverable.
+            previous=base/('previous-'+uuid4().hex)
+            target.rename(previous)
+            try:(tmp/'new').rename(target)
+            except OSError:
+                previous.rename(target)
+                raise
+            previous.rename(tmp/'previous')
+        else:(tmp/'new').rename(target)
     return v
 
-def launch(root,v):
+def launch(root,v,*,trial=False):
     program=exe(root,v)
     if not program.is_file() or version(v)<=version(VERSION):return False
     args=[str(program),'--edit','--updated']
     if root.name.lower()=='kinebridge03':args.append('--legacy-data')
+    if trial:args.append('--orbitpad-trial='+active_stamp(root,v))
     subprocess.Popen(args,cwd=program.parent,env=dict(os.environ,PYINSTALLER_RESET_ENVIRONMENT='1'))
+    return True
+
+def trial_flag():
+    return next((a for a in sys.argv if a.startswith('--orbitpad-trial=')),None)
+
+def abandon_trial():
+    sys.argv[:]=[a for a in sys.argv if not a.startswith('--orbitpad-trial=')]
+
+def confirm_startup(root):
+    """Commit a staged build only after its host receives the editor handshake."""
+    flag=trial_flag()
+    if flag is None:return False
+    abandon_trial()
+    if ('--updated' not in sys.argv or not getattr(sys,'frozen',False)
+            or exe(root,VERSION).resolve()!=Path(sys.executable).resolve()
+            or active_stamp(root,VERSION)!=flag.partition('=')[2]):
+        raise ValueError('更新未完成，当前版本已保留。')
+    live=root/'data/active-version'
+    tmp=live.with_name('active-'+uuid4().hex+'.tmp')
+    try:
+        tmp.write_text(VERSION,encoding='ascii')
+        tmp.replace(live)
+    finally:tmp.unlink(missing_ok=True)
     return True
 
 def redirect(root):
@@ -105,13 +157,9 @@ def activate(editor,v):
     if not mb.askokcancel('OrbitPad','新版已校验。保存草稿并重启到 '+v+'？取消后可稍后继续。',parent=editor.w):return
     editor.save()
     if editor.c.editor:return
-    tmp=root/'data/active.tmp'
-    tmp.write_text(v,encoding='ascii')
-    tmp.replace(root/'data/active-version')
     try:
-        if not launch(root,v):raise OSError('找不到已校验的新版本')
-    except OSError as err:
-        (root/'data/active-version').unlink(missing_ok=True)
+        if not launch(root,v,trial=True):raise OSError('找不到已校验的新版本')
+    except (OSError,ValueError) as err:
         editor.c.notice(str(err))
         return
     editor.c.quit()

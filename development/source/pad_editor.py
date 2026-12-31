@@ -55,7 +55,8 @@ class Editor:
                     if cache[size]:u.SendMessageW(ct.c_void_p(hwnd),0x80,big,ct.c_void_p(cache[size]))
             for attr,value in [(20,1),(35,0x1a1615)]:
                 ct.windll.dwmapi.DwmSetWindowAttribute(ct.c_void_p(hwnd),attr,ct.byref(ct.c_int(value)),4)
-        w.after(80,titlebar)
+        title_timer=w.after(80,titlebar)
+        w.bind('<Destroy>',lambda e:w.after_cancel(title_timer) if e.widget is w else None,add='+')
         w.configure(bg=BG)
         style.configure('TEntry',fieldbackground=PANEL,foreground=TEXT,insertcolor=TEXT,bordercolor='#42444a',lightcolor=PANEL,darkcolor=PANEL,padding=6)
         w.resizable(False,False)

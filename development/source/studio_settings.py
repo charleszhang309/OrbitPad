@@ -78,6 +78,54 @@ def restore(w):
         w.draft.replace(cfg)
     w.change(load)
 
+def history(w):
+    def t(zh,en):return en if w.cfg['language']=='en' else zh
+    if not w.draft.write:return
+    try:files=session.snapshots()
+    except OSError as e:w.toast(str(e),True);return
+    if not files:
+        w.toast(t('尚无自动快照。下次保存已有配置时会保留旧版本。',
+                  'No snapshots yet. Save changes to an existing profile to create one.'))
+        return
+    d=Form(w,t('自动快照','Automatic snapshots'),470)
+    d.ok.setText(tr('恢复到草稿'))
+    summary=lab('',14,'text',wrap=True)
+    candidate=None
+    def preview(index):
+        nonlocal candidate
+        candidate=None
+        d.ok.setEnabled(False)
+        try:
+            cfg=session.read_snapshot(files[index])
+        except (OSError,ValueError,TypeError,AttributeError,KeyError,IndexError,OverflowError,RecursionError):
+            summary.setText(t('此快照已损坏或不可读取，请选择其他版本。',
+                              'This snapshot is invalid or unavailable. Choose another one.'))
+            return
+        rows=[(t('圆盘','Wheels'),'layers'),(t('应用规则','App rules'),'rules'),
+              (t('宏','Macros'),'macros'),(t('自定义动作','Custom actions'),'custom_actions')]
+        differences=[t('当前草稿  →  所选快照','Current draft  →  Selected snapshot'),'']
+        for name,key in rows:
+            before,after=w.cfg[key],cfg[key]
+            label=t('  ·  已变化','  ·  Changed') if before!=after else ''
+            differences.append(f'{name}    {len(before)}  →  {len(after)}{label}')
+        skip={'keyboard_enabled','mouse_enabled',*(key for _,key in rows)}
+        changed=sum(1 for key in (w.cfg.keys()|cfg.keys())-skip if w.cfg.get(key)!=cfg.get(key))
+        differences.append(t(f'其他设置差异    {changed} 项',f'Other settings changed    {changed}'))
+        summary.setText('\n'.join(differences))
+        candidate=cfg
+        d.ok.setEnabled(True)
+    choices=[(i,f'{p.stem[5:9]}-{p.stem[9:11]}-{p.stem[11:13]}    '
+                f'{p.stem[14:16]}:{p.stem[16:18]}:{p.stem[18:20]}.{p.stem[21:24]}')
+             for i,p in enumerate(files)]
+    selector=Combo(choices,0)
+    selector.currentIndexChanged.connect(preview)
+    add(d.body,selector,add(card(),summary),muted(t(
+        '仅恢复可信的快照。此操作替换草稿，可撤销。鼠标与键盘总开关保持不变，保存并应用后才会启用快照中的动作。',
+        'Only restore trusted snapshots. This replaces your draft and can be undone. Input switches stay unchanged. Actions take effect after Save & apply.')))
+    preview(0)
+    if d.exec() and candidate is not None:
+        w.change(lambda:w.draft.replace(candidate))
+
 def general(w):
     cfg=w.cfg
     def option(key,pairs,wide=186):
@@ -94,6 +142,21 @@ def general(w):
         muted('备份包含本机动作、宏和提示词。恢复会先加载为草稿，不会写入设备。'),
         add(row(),btn('导出配置',lambda:export(w),'file-output'),btn('恢复配置',lambda:restore(w),'file-input'),
             btn('配置目录',lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(pf.CONFIG.parent))),'folder'),1))
+    en=cfg['language']=='en'
+    def pause_switch(key):
+        return Switch(cfg.get(key,False),lambda value:w.change(lambda:cfg.update({key:value}),False))
+    add(startupcard,line(),
+        setting('Pause in full screen' if en else '全屏时自动暂停',pause_switch('pause_fullscreen'),
+            'Includes full-screen video and games. Maximized windows stay active.' if en else
+            '覆盖单个显示器的全屏窗口，包括视频和游戏。普通最大化窗口不受影响。'),
+        setting('Pause shortcut' if en else '暂停快捷键',pause_switch('pause_hotkey'),
+            'Ctrl + Alt + Shift + Space toggles pause. You can always use the tray menu.' if en else
+            'Ctrl + Alt + Shift + 空格 暂停或恢复。也可随时从托盘菜单操作。'))
+    browse=btn('Browse snapshots' if en else '查看快照',lambda:history(w),'archive')
+    browse.setEnabled(w.draft.write)
+    add(storage,line(),setting('Automatic snapshots' if en else '自动快照',browse,
+        'Keeps the previous 10 saved configurations locally, including macros and prompts.' if en else
+        '保存并应用时，在本机保留最近 10 份旧配置，含宏与提示词。'))
     return add(col(gap=13),appearance,startupcard,storage,1)
 
 def appearance(w):
@@ -275,15 +338,9 @@ def install_update(w):
         w.progress=''
         if w.dirty or w.via_busy or w.page!='about':
             w.toast('已暂存更新，请返回关于与更新继续');return
-        tmp=pf.ROOT/'data'/'active.tmp'
-        live=tmp.with_name('active-version')
-        previous=live.read_bytes() if live.exists() else None
         try:
-            tmp.write_text(v,'ascii');tmp.replace(live)
-            if not updates.launch(pf.ROOT,v):raise OSError(tr('启动更新失败'))
-        except OSError as e:
-            if previous is None:live.unlink(missing_ok=True)
-            else:live.write_bytes(previous)
+            if not updates.launch(pf.ROOT,v,trial=True):raise OSError(tr('启动更新失败'))
+        except (OSError,ValueError) as e:
             w.toast(str(e),True);return
         w.signal('restart')
         w.close()
@@ -296,7 +353,9 @@ def about(w):
                'cloud-download' if w.update_info else 'refresh','primary')
     action.setEnabled(not w.net_busy)
     brand=IconBox(QIcon(str(Path(__file__).with_name('kine.ico'))),62,bg='',glyph=62)
-    name=add(col(gap=5),add(row(),lab('OrbitPad',24,'text',True),chip('v'+updates.VERSION),1),muted('Windows 10 / 11  ·  x64'))
+    dev='Development' if w.cfg['language']=='en' else '开发版'
+    version='v'+(updates.NEXT_VERSION+' · '+dev if updates.PENDING else updates.VERSION)
+    name=add(col(gap=5),add(row(),lab('OrbitPad',24,'text',True),chip(version),1),muted('Windows 10 / 11  ·  x64'))
     heading=add(col(gap=11),add(row(gap=15),brand,(name,1)),lab('让常用操作触手可及。',16,'text',True),
         add(row(),action,link('发行版',home+'/releases','external-link'),1))
     main=add(card(21),add(row(gap=12),(heading,5),(OrbitArt(),3)))
@@ -305,7 +364,13 @@ def about(w):
         line(),add(row(gap=4),link('源代码',home),link('问题反馈',home+'/issues/new'),1))
     project=add(card(),add(row(),IconBox('book-open',38),(section('项目与支持','MIT License  ·  OrbitPad'),1)),
         line(),add(row(gap=4),link('English',home+'#readme'),link('简体中文',home+'/blob/main/README.zh-CN.md'),1))
-    changes=add(card(),add(row(),title('更新内容'),chip(updates.VERSION),1))
+    changes=card()
+    if updates.PENDING:
+        add(changes,add(row(),title('Unreleased changes' if w.cfg['language']=='en' else '尚未发布的改动'),chip(dev),1))
+        for text in updates.PENDING:
+            add(changes,add(row(),IconBox('check',21,'accent','',16),(lab(text,14,'muted',wrap=True),1)))
+        add(changes,line())
+    add(changes,add(row(),title('更新内容'),chip(updates.VERSION),1))
     for text in updates.NOTES:
         add(changes,add(row(),IconBox('check',21,'accent','',16),(lab(text,14,'muted',wrap=True),1)))
     if w.cfg['language']=='zh':add(changes,muted('OrbitPad brings your favorite actions within reach.'))

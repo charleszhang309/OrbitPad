@@ -69,6 +69,99 @@ class MouseInputs(unittest.TestCase):
         self.assertEqual(mouse.BUTTONS_EN.keys(), mouse.BUTTONS.keys())
         self.assertEqual(mouse.describe_input(10, 3, 'en'), 'Ctrl + Shift + Tilt right')
 
+    def test_binding_conflicts_and_unsafe_clicks(self):
+        row = dict(button=1, mods=0, app='', ring='A', mode='release')
+        self.config(2, mouse_triggers=[row,dict(row, app='codex')])
+        for items in [[row,row], [dict(row,button=2)], [dict(row,button=5)],
+                      [dict(row,button=4)], [dict(row,button=True)], [dict(row,mods=8)],
+                      [dict(row,button=5,mods=1,mode='click')], [dict(row,mode='double',passthrough=True)],
+                      [dict(row,mods=1,passthrough=True)], [dict(row,mode='unknown')],
+                      [dict(row,app=str(i)) for i in range(9)], None, [None]]:
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                self.config(2, mouse_triggers=items)
+        for params in [dict(mouse_passthrough=1),dict(mouse_passthrough=True,mouse_gesture='double')]:
+            with self.assertRaises(ValueError):
+                self.config(2, **params)
+
+    def test_specific_app_beats_fallback_and_primary_keeps_release(self):
+        row=dict(button=1,mods=0,app='',ring='Editing',mode='hold')
+        scoped=dict(row,app='codex',ring='Codex',mode='click')
+        self.config(2,mouse_release=True,mouse_triggers=[row,scoped])
+        for name,button,expected in [('Codex',1,scoped),('Chrome',1,row),('Codex',2,None)]:
+            self.win.window_app=lambda target:name
+            self.assertEqual(self.send(mouse.DOWN,button),1)
+            self.clock+=.5
+            self.mouse.tick()
+            kind,payload=self.router.q.get_nowait()
+            if expected:
+                self.assertEqual((kind,payload[-1]),('mouse_trigger',expected))
+            else:
+                self.assertEqual(kind,'mouse_show')
+            self.assertEqual(self.mouse.release,expected is None)
+            self.assertEqual(self.mouse.hold_click,expected==scoped)
+            self.send(mouse.UP,button)
+            if expected!=row:
+                self.assertEqual(self.router.q.get_nowait()[0],'mouse_release')
+            self.assertFalse(self.events())
+
+    def test_extra_without_primary_and_pause(self):
+        row=dict(button=3,mods=1,app='code',ring='',mode='release')
+        self.config(0, mouse_triggers=[row])
+        self.assertTrue(self.mouse.bound)
+        self.keys={17}
+        self.win.window_app=lambda target:'codex'
+        self.assertEqual(self.send(0x207),0)
+        self.assertEqual(self.send(0x208),0)
+        self.win.window_app=lambda target:'Code'
+        self.assertEqual(self.send(0x207),1)
+        self.clock+=.2
+        self.config(0, mouse_triggers=[row], mouse_enabled=False)
+        self.assertFalse(self.mouse.bound)
+        self.assertEqual(self.send(0x208),1)
+        self.assertEqual(self.send(0x207),0)
+        self.assertFalse(self.events())
+
+    def test_doubles_do_not_mix_across_buttons_or_modifiers(self):
+        row=dict(button=1,mods=0,app='',ring='A',mode='double')
+        self.config(2, mouse_gesture='double',mouse_triggers=[row,dict(row,mods=1)])
+        for key,ctrl in [(2,False),(1,False),(1,True),(1,True)]:
+            self.keys={17} if ctrl else set()
+            for msg in (mouse.DOWN, mouse.UP):
+                self.assertEqual(self.send(msg,key),1)
+                self.clock+=.04
+        self.assertEqual(len(self.events()),1)
+        self.assertEqual(self.events()[0][1][-1]['mods'],1)
+
+    def test_pass_short_click_only_on_matching_window_and_no_modifier(self):
+        self.win.click_window=lambda *args:42
+        row=dict(button=1,mods=0,app='',ring='',mode='release',passthrough=True)
+        self.config(2,mouse_passthrough=True,mouse_triggers=[row])
+        for key in (1,2):
+            self.send(mouse.DOWN,key)
+            self.clock+=.06
+            self.send(mouse.UP,key)
+            self.assertEqual(self.router.q.get_nowait(),
+                             ('mouse_tap',(self.target,0,self.clock,key,42,-640,820)))
+        for why in ('modifier','window','epoch','scroll','drag','reconfigure'):
+            self.keys.clear()
+            self.send(mouse.DOWN,1)
+            self.clock+=.04
+            if why=='modifier':self.keys={16}
+            if why=='window':self.target=(456,self.target[1])
+            if why=='epoch':self.router.generation+=1
+            if why=='scroll':self.send(mouse.WHEEL,120)
+            if why=='reconfigure':self.config(2,mouse_triggers=[row])
+            if why=='drag':
+                event=(C.c_int32*6)(-641,912,1<<16,0)
+                self.mouse.receive(0,mouse.UP,C.addressof(event))
+            else:self.send(mouse.UP,1)
+            self.assertFalse(self.events(),why)
+        self.send(mouse.DOWN,1)
+        self.clock+=.5
+        self.mouse.tick()
+        self.send(mouse.UP,1)
+        self.assertEqual([x[0] for x in self.events()],['mouse_trigger','mouse_release'])
+
     def test_buttons_open_once_and_keep_release_coordinates(self):
         for button, down, up, data in ((1, mouse.DOWN, mouse.UP, 1), (2, mouse.DOWN, mouse.UP, 2),
                                       (3, 0x207, 0x208, 0), (4, 0x204, 0x205, 0), (5, 0x201, 0x202, 0)):

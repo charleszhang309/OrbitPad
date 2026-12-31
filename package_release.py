@@ -24,7 +24,7 @@ for doc in ['hardware.md','third-party.md']:
     if path.exists():
         (folder/'docs').mkdir(exist_ok=True)
         shutil.copy2(path,folder/'docs'/doc)
-for path in (root/'docs'/'images').glob('v04-*'):
+for path in (root/'docs'/'images').glob('v0[45]-*'):
     (folder/'docs'/'images').mkdir(parents=True,exist_ok=True)
     shutil.copy2(path,folder/'docs'/'images'/path.name)
 # Both of pystray's standard v3 license texts also accompany Qt and PySide.

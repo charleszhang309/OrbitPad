@@ -80,6 +80,23 @@ class Runner(unittest.TestCase):
     def start(self, cfg, token='OM:x', **kwargs):
         return runner.run(self.center, token, self.target, cfg=cfg, on_done=self.done, **kwargs)
 
+    def test_macro_draft_cannot_disable_saved_exclusions(self):
+        self.center.cfg={'excluded_apps':['chatgpt']}
+        self.assertFalse(self.start(macro(item('key','Ctrl+A'))))
+        self.assertFalse(self.events)
+
+    def test_running_macro_rechecks_saved_and_draft_policies(self):
+        for source in ('cfg','saved_profile'):
+            with self.subTest(source=source):
+                self.center.cfg={}
+                self.center.saved_profile={}
+                self.events.clear()
+                self.assertTrue(self.start(macro(item('key','Ctrl+A'),item('key','Ctrl+B'))))
+                getattr(self.center,source)['excluded_apps']=['chatgpt']
+                self.clock.drain()
+                self.assertEqual(len(self.events),1)
+                self.assertFalse(self.center.busy)
+
     def test_preview_detaches_draft_and_never_touches_the_platform(self):
         cfg = macro(item('key', 'shift+ctrl+p'), item('delay', 300), item('text', ' 你好 '))
         plan = runner.preview(cfg, 'OM:x')

@@ -87,6 +87,14 @@ class Engine:
         self.locked.clear()
         self.taps.clear()
         self.window=None
+    def cancel_device(self,uid):
+        if self.voice and self.voice[0]==uid:
+            self.cancel.set()
+            self.voice=None
+        for table in (self.holds,self.locked,self.taps):
+            table.pop(uid,None)
+        for key in list(self.pressed):
+            if key[0]==uid:self.pressed.pop(key,None)
     def flush(self,uid):
         key,_,data,layer=self.taps.pop(uid)
         backup=self.c.cfg.get('layer_taps',{}).get(pf.names(self.c.cfg)[layer]+'|'+key)

@@ -42,6 +42,10 @@ def valid_color(value):
 MODE_KEYS=('Pause','Scroll','Print','Off')
 def validate(cfg):
     if not isinstance(cfg,dict):raise ValueError('配置无效')
+    if any(type(cfg.get(k,False)) is not bool for k in ('pause_fullscreen','pause_hotkey')):
+        raise ValueError('暂停开关配置无效 / Invalid pause setting')
+    if 'excluded_apps' in cfg:
+        cfg['excluded_apps']=exclusions(cfg['excluded_apps'])
     for section in ('rules','wheel_style','wheels','icons','via','theme','app_labels','layer_taps','extras','keyboard_rings'):
         if section in cfg and not isinstance(cfg[section],dict):raise ValueError('配置无效')
     for section in ('icons','via'):
@@ -172,6 +176,19 @@ def app_id(value):
     if not name or len(name)>128 or any(ch in name for ch in r'\/:*?"<>|'):raise ValueError('请输入程序名，例如 chrome.exe')
     return name
 
+def exclusions(values):
+    if not isinstance(values,list) or len(values)>256:
+        raise ValueError('应用排除列表无效 / Invalid app exclusions (max 256)')
+    result=set()
+    for value in values:
+        if not isinstance(value,str) or not value.isprintable():
+            raise ValueError('请输入程序名，例如 chrome.exe')
+        name=app_id(value)
+        if name=='__global__' or name.endswith(('.exe','.',' ')):
+            raise ValueError('请输入程序名，例如 chrome.exe')
+        result.add(name)
+    return sorted(result)
+
 def preset():
     groups={0:'codex chatgpt',2:'chrome msedge firefox brave opera opera_gx vivaldi arc zen waterfox browser360 360chrome 360se qqbrowser',3:'code'}
     out={name:[True,i] for i,apps in groups.items() for name in apps.split()}
@@ -179,7 +196,7 @@ def preset():
     return out
 
 def is_macro(cfg,exe):
-    if not cfg.get('keyboard_enabled',True):return False
+    if not cfg.get('keyboard_enabled',True) or exe in cfg.get('excluded_apps',()):return False
     if not cfg.get('follow'):return cfg['macro']
     if exe=='__global__':return cfg.get('desktop_macro',False)
     return cfg['rules'].get(exe,[False,5])[0]

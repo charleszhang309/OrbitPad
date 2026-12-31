@@ -408,6 +408,27 @@ EN = {
     '读取失败 · {error}': 'Could not load · {error}',
 
     # GitHub releases and update messages
+    '可添加最多 8 个鼠标触发器，分别选择应用、圆盘和打开方式。侧键和中键可保留短按原功能。':
+        'Add up to eight mouse triggers with their own app, wheel and gesture. Optionally keep short clicks on side and middle buttons.',
+    '上下滚动调节': 'Scroll to adjust',
+    '新增滚轮调节器，支持系统音量、应用缩放及最多 12 个自定义调节器。':
+        'Adjust system volume and app zoom, or create up to 12 custom scroll adjusters.',
+    '选择后滚动调节。点击、按 Esc 或停滚 3 秒退出。': 'Scroll to adjust. Click, press Esc or wait 3 seconds to exit.',
+    '请先在滚轮设置中启用滚轮控制': 'Enable scrolling in Settings first.',
+    '请将指针移至目标窗口并松开修饰键': 'Move the pointer over the target window and release modifiers.',
+    '此应用请使用自定义调节器': 'Use a custom adjuster for this app.',
+    '滚动调节': 'Scroll',
+    'Esc 退出': 'Esc to exit',
+    '增大': 'Increase',
+    '减小': 'Decrease',
+    '新手引导支持录入按键、选择应用和模拟练习。':
+        'Record a trigger, choose apps and practice safely in Quick start.',
+    '自动保留最近 10 份旧配置，可预览并恢复到草稿。':
+        'Preview and restore the last 10 saved profiles as drafts.',
+    '可排除指定应用、手动暂停快捷操作或在全屏时自动暂停。':
+        'Exclude apps, pause shortcuts manually or pause automatically in full screen.',
+    '修复设备重连后误触发和小屏幕圆盘裁切，更新时等控制中心就绪再切换版本。':
+        'Discard stale input after reconnects, fit wheels to small screens and wait for editor startup before switching versions.',
     '修复导入长名称圆盘后扇区数量和颜色丢失的问题。':
         'Keep segment counts and colors when importing wheels with long names.',
     '修复名称截断后重复导入同一圆盘失败的问题。':

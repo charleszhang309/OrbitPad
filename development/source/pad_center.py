@@ -11,21 +11,24 @@ from pathlib import Path
 import ctypes as C
 import hid
 
-import pad_routes,pad_actions,pad_runner
+import pad_routes,pad_actions,pad_runner,pad_adjust
 import studio_schema as model
 import studio_session as session
 import studio_words
 from studio_words import tr
 class Center:
+    paused=False
+    auto_paused=False
+    draw_scale=None
     def __init__(self,root,studio=False):
         self.studio=studio
         self.root=root
         def report(kind,err,tb):
             win.diag(('error',kind.__name__,str(err)))
-            self.router.close_menu()
-            self.visible=False
-            self.root.withdraw()
-            self.root.after(100,self.poll)
+            if self.poll_timer is not None:self.root.after_cancel(self.poll_timer)
+            self.router.reset()
+            self.reset_runtime()
+            self.poll_timer=self.root.after(100,self.poll)
         root.report_callback_exception=report
         root.withdraw()
         root.overrideredirect(True)
@@ -41,6 +44,7 @@ class Center:
         self.dial=lr.Dial()
         self.visible=False
         self.busy=False
+        self._shortcut=None
         self.editor=None
         self.cfg=session.load() if studio else pf.load()
         studio_words.language(self.cfg.get('language','zh'))
@@ -49,6 +53,9 @@ class Center:
         from pad_mouse import Mouse
         self.mouse=Mouse(self.router)
         self.release_token=None
+        self.router.excluded_apps=frozenset(self.cfg.get('excluded_apps',()))
+        self.router.pause_fullscreen=self.cfg.get('pause_fullscreen',False)
+        self.router.pause_hotkey=self.cfg.get('pause_hotkey',False)
         self.router.keyboard_enabled=self.cfg.get('keyboard_enabled',True)
         self.actions=pad_actions.Engine(self)
         self.router.action_input=True
@@ -61,7 +68,7 @@ class Center:
         self.choices=list(range(6))
         self.width,self.height=W,H
         self.last_window=None
-        self.root.after(200,self.watch)
+        self.watch_timer=self.root.after(200,self.watch)
         self.router.single=self.cfg.get('single',True)
         self.layer=self.cfg['layer']
         self.slot='8'
@@ -85,29 +92,118 @@ class Center:
         root.bind('<FocusOut>',lambda e:root.after(80,self.checkfocus))
         root.protocol('WM_DELETE_WINDOW',self.cancel)
         self.icon=None
-        self.root.after(25,self.poll)
+        self.poll_timer=self.root.after(25,self.poll)
+        def dispose(event):
+            if event.widget is not root:return
+            for timer in (self.poll_timer,self.watch_timer,self.pending):
+                if timer is not None:root.after_cancel(timer)
+        root.bind('<Destroy>',dispose,add='+')
+    def stop_shortcuts(self):
+        self._shortcut=None
+        pad_runner.stop(self)
+        self.busy=False
+        self.actions.reset()
+        self.finish_dial()
+        self.gestures=pad_routes.Gesture()
+    def reset_runtime(self):
+        self.hide(reset=True)
+        self.stop_shortcuts()
+        state=self.mouse.state
+        if state.down and state.down[2]!=self.router.generation:state.down=None
+        if state.first and state.first[2]!=self.router.generation:state.first=None
+        if not state.down:self.mouse.armed=None
+    def pause(self):
+        self.paused=not self.paused
+        self.router.reset(device=False)
+        self.apply_inputs()
+        self.meter.hide()
+        self.sync_pause()
+        self.refresh_mode()
+        if self.cfg.get('language')=='en':
+            self.notice('Paused for this session' if self.paused else 'Manual pause off')
+        else:self.notice('本次运行已暂停' if self.paused else '已解除手动暂停')
+    def sync_pause(self):
+        if not self.editor or not getattr(self,'studio',False):return
+        try:
+            path=self.editor.dir/'paused'
+            if self.paused:path.touch()
+            else:path.unlink(missing_ok=True)
+        except OSError as e:self.notice(str(e))
     def finish_dial(self):
         self.dial.stop()
         self.router.adjusting=False
+        control=self.router.adjuster
+        if control:
+            self.router.adjuster=None
+            control.stop()
+    def start_adjuster(self,target,token):
+        if (self.paused or self.visible or self.busy or self.is_own(target) or not all(target)
+                or self.router.excluded(target) or win.foreground()!=target):return
+        if not self.cfg.get('wheel_enabled',True):
+            self.notice('请先在滚轮设置中启用滚轮控制')
+            return
+        self.finish_dial()
+        self.meter.hide()
+        # Ignore old clicks and Esc presses from before this action.
+        for key in (1,2,4,5,6,27):win.u.GetAsyncKeyState(key)
+        try:
+            self.router.adjuster=pad_adjust.Adjustment(self.root,target,self.router.generation,
+                                                      self.cfg,token,win.window_app(target).lower())
+            self.router.adjuster.draw()
+        except (OSError,ValueError) as err:
+            self.finish_dial()
+            self.notice(str(err))
+    def check_adjuster(self):
+        control=self.router.adjuster
+        if not control:return
+        if (self.paused or self.visible or self.busy
+                or not control.valid(win.foreground(),self.router.generation,time.monotonic())
+                or self.router.excluded(control.target) or win.adjustment_interrupted()
+                or any(win.u.GetAsyncKeyState(v)&1 for v in (1,2,4,5,6))):
+            self.finish_dial()
+            return
+        try:control.draw()
+        except (OSError,ValueError) as err:
+            self.finish_dial()
+            self.notice(str(err))
     def reload_routes(self):
         self.router.routes=pad_routes.routes()
         self.gestures=pad_routes.Gesture()
     def poll(self):
-        self.actions.check()
-        if self.dial.target:
+        self.poll_timer=None
+        resetting=self.router.reset_serial!=self.router.reset_handled
+        if not resetting:self.actions.check()
+        if not resetting:self.check_adjuster()
+        if not resetting and self.dial.target:
             try:self.dial.tick(win.foreground())
             except (ValueError,OSError) as err:
                 self.finish_dial()
                 self.notice(str(err))
             self.router.adjusting=bool(self.dial.target)
-        if self.visible and self.router.menu and win.u.GetForegroundWindow()!=self.router.menu:
+        if not resetting and self.visible and self.router.menu and win.u.GetForegroundWindow()!=self.router.menu:
             self.checkfocus()
-        if self.visible and self.release_token is not None and self.mouse.release and not self.picking:
+        if not resetting and self.visible and self.release_token is not None and self.mouse.release and not self.picking:
             self.track_direction(*self.root.winfo_pointerxy())
         steps=0
         for _ in range(32):
             try:event,value=self.router.q.get_nowait()
             except queue.Empty:break
+            if event=='reset_routes':
+                if value<=self.router.reset_handled:continue
+                self.router.reset_handled=value
+                self.reset_runtime()
+                steps=0
+                continue
+            if self.router.reset_serial!=self.router.reset_handled and event not in ('edit','quit','pause','error','conflict','pause_conflict'):
+                continue
+            if event=='pause':
+                self.pause()
+                steps=0
+                continue
+            if event=='pause_conflict':
+                self.notice('Pause shortcut unavailable. Use the tray menu.' if self.cfg.get('language')=='en'
+                            else '暂停快捷键已被占用，请使用托盘菜单。')
+                continue
             if not self.router.keyboard_enabled and event in ('wheel','action_press','device','show','ring','encoder','direct','mode_key','mode_hold','pad','volume_meter'):continue
             if event=='wheel':
                 if self.visible and self.drag is None and value[0]==self.router.generation and win.foreground()[0]==self.router.menu:
@@ -116,11 +212,25 @@ class Center:
             if steps and self.visible:
                 self.encoder_cycle(steps)
                 steps=0
-            if event=='mouse_show':
-                target,epoch,when,token=value
-                if epoch==self.router.generation and self.mouse.setting[0] and time.monotonic()-when<.6 and target==win.foreground():
+            if event=='adjust_step':
+                control,source,count,when=value
+                if control is self.router.adjuster and not self.paused and not self.visible and not self.busy:
+                    try:control.apply(source,count,when,self.router)
+                    except (ValueError,OSError) as err:
+                        self.finish_dial()
+                        self.notice(str(err))
+            elif event in ('mouse_show','mouse_trigger'):
+                target,epoch,when,token=value[:4]
+                binding=value[4] if event=='mouse_trigger' else None
+                if epoch==self.router.generation and self.mouse.bound and time.monotonic()-when<.6 and target==win.foreground():
                     if self.visible:self.cancel()
+                    elif binding:self.open(target,mouse=True,token=token,binding=binding)
                     else:self.open(target,mouse=True,token=token)
+            elif event=='mouse_tap':
+                target,epoch,when,key,window,x,y=value
+                if (epoch==self.router.generation and self.mouse.bound and not self.visible and not self.paused
+                        and time.monotonic()-when<.15 and not self.is_own(target) and not self.router.excluded(target)):
+                    win.replay_mouse_tap(target,key,window,x,y)
             elif event=='mouse_cancel':
                 if self.visible and value==self.router.generation and self.router.mouse_menu:self.cancel()
             elif event=='mouse_release':self.release_mouse(*value)
@@ -128,15 +238,25 @@ class Center:
             elif event=='mouse_wheel':
                 n,epoch=value
                 if epoch==self.router.generation and win.foreground()[0]==self.router.menu:self.mouse_cycle(n)
-            elif event=='action_press':self.actions.press(*value)
+            elif event=='action_press':
+                if not self.router.excluded(value[2]):self.actions.press(*value)
+            elif event=='cancel_device':
+                self.gestures.cancel(value)
+                self.actions.cancel_device(value)
             elif event=='action_notice':self.notice(value)
             elif event=='device':
                 uid,plan,name,up,target,epoch,when,active=value
+                if epoch!=self.router.generation or self.router.excluded(target):
+                    self.gestures.cancel(uid)
+                    continue
                 role=plan['bindings'].get(name,[None])[0]
+                if self.practicing(target):
+                    self.gestures.cancel(uid)
+                    if up and role in tuple(pf.DIGITS) and target==win.foreground():self.editor.physical(role)
+                    continue
                 if role and role in pf.DIGITS and not active and not up:
                     self.actions.press(uid,role,target,epoch,when)
                 for action in self.gestures.feed(*value):pad_routes.dispatch(self,action)
-            elif event=='reset_routes':self.gestures=pad_routes.Gesture();self.actions.reset()
             elif event=='show':self.open(value)
             elif event=='ring':
                 action,epoch=value
@@ -169,8 +289,9 @@ class Center:
                 if self.quit():return
             elif event in ('error','conflict'):self.notice(value or 'Ctrl + Alt + 空格被占用，请从托盘打开编辑器。')
         if steps and self.visible:self.encoder_cycle(steps)
-        for action in self.gestures.tick(time.monotonic()):pad_routes.dispatch(self,action)
-        self.root.after(16,self.poll)
+        if self.router.reset_serial==self.router.reset_handled:
+            for action in self.gestures.tick(time.monotonic()):pad_routes.dispatch(self,action)
+        self.poll_timer=self.root.after(16,self.poll)
     def notice(self,s):
         s=tr(str(s))
         self.status=s
@@ -191,9 +312,19 @@ class Center:
         y=max(t,min(y,b-H))
         self.root.geometry(f'{W}x{H}+{x}+{y}')
         self.xy=(x,y)
+    def scale(self):
+        return self.draw_scale or pf.scale(self.cfg)
+    def fit_scale(self,bounds):
+        left,top,right,bottom=bounds
+        if self.compact():w=h=404
+        else:w,h=W,H-(46 if self.cfg.get('hide_tabs') or len(self.choices)<2 else 0)
+        return min(pf.scale(self.cfg),max(1,right-left)/w,max(1,bottom-top)/h)
     def position(self,point,reset=False):
-        W,H=self.width,self.height
         l,t,r,b=area=win.work_area(*point)
+        if not self.picking and self.scale()!=self.fit_scale(area):
+            self.draw_scale=self.fit_scale(area)
+            self.draw()
+        W,H=self.width,self.height
         if not reset:
             try:
                 x,y=json.loads(self.posfile.read_text())
@@ -204,18 +335,25 @@ class Center:
         self.place((l+r-W)//2,(t+b-H)//2,area)
     def grab(self,e):
         if self.release_token is not None:return
-        if not self.compact() and e.y<52*pf.scale(self.cfg) and e.x<330*pf.scale(self.cfg):
+        if not self.compact() and e.y<52*self.scale() and e.x<330*self.scale():
             self.drag=(e.x,e.y)
             if self.pending:self.root.after_cancel(self.pending);self.pending=None
     def recenter(self,e):
         if self.release_token is not None:return
-        if not self.compact() and e.y<52*pf.scale(self.cfg) and e.x<330*pf.scale(self.cfg):
+        if not self.compact() and e.y<52*self.scale() and e.x<330*self.scale():
             self.grab(e)
             self.position((e.x_root,e.y_root),True)
     def move(self,e):
         if self.drag is None:return
         x,y=self.drag
-        self.place(e.x_root-x,e.y_root-y,win.work_area(e.x_root,e.y_root))
+        bounds=win.work_area(e.x_root,e.y_root)
+        if not self.picking and self.fit_scale(bounds)!=self.scale():
+            ratio=self.fit_scale(bounds)/self.scale()
+            self.drag=(round(x*ratio),round(y*ratio))
+            x,y=self.drag
+            self.draw_scale=self.fit_scale(bounds)
+            self.draw()
+        self.place(e.x_root-x,e.y_root-y,bounds)
     def release_drag(self):
         self.drag=None
         self.pending=self.root.after(25000,self.cancel)
@@ -225,8 +363,15 @@ class Center:
             tmp.write_text(json.dumps(self.xy))
             tmp.replace(self.posfile)
         except OSError:self.notice('窗口位置未能保存')
+    def practicing(self,target):
+        return bool(getattr(self,'studio',False) and self.editor and
+                    target[1]==getattr(self.editor,'pid',None) and (self.editor.dir/'practice').is_file())
     def basic_key(self,target,epoch,kind,code):
-        if self.router.keyboard_enabled or epoch!=self.router.generation or win.foreground()!=target:return
+        if epoch!=self.router.reset_serial or win.foreground()!=target:return
+        if self.practicing(target):
+            if kind=='digit':self.editor.physical(code)
+            return
+        if self.router.keyboard_enabled and not self.router.excluded(target):return
         if kind=='digit':win.digit(code)
         elif kind=='volume':win.volume(code)
         else:
@@ -242,24 +387,27 @@ class Center:
         self.refresh_mode()
     def apply_inputs(self):
         if self.visible:self.cancel()
-        pad_runner.stop(self)
+        self.stop_shortcuts()
         self.router.wheel_enabled=self.cfg.get('wheel_enabled',True)
         self.router.mode_key=self.cfg.get('mode_key','Pause')
         self.router.wheel_rules=self.cfg['wheels']
         self.router.single=self.cfg.get('single',True)
-        self.actions.reset()
-        self.finish_dial()
-        self.router.keyboard_enabled=self.cfg.get('keyboard_enabled',True)
+        self.router.excluded_apps=frozenset(self.cfg.get('excluded_apps',()))
+        self.router.pause_fullscreen=self.cfg.get('pause_fullscreen',False)
+        self.router.pause_hotkey=self.cfg.get('pause_hotkey',False)
+        self.router.keyboard_enabled=not self.paused and self.cfg.get('keyboard_enabled',True)
         self.router.down.clear()
         self.router.origins.clear()
         self.router.mode_down.clear()
         self.router.generation+=1
         self.reload_routes()
-        self.mouse.configure(self.cfg)
+        self.mouse.configure(dict(self.cfg,mouse_enabled=False) if self.paused else self.cfg)
+        self.auto_paused=self.router.excluded(win.foreground())
+        self.last_window=None
     def direction(self,x,y):
         # Use a ray from the visible disc centre, even when the pointer leaves Tk.
         import math
-        scale=pf.scale(self.cfg)
+        scale=self.scale()
         cx,cy=(202,202) if self.compact() else (290,260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306)
         dx,dy=(x-self.xy[0])/scale-cx,(y-self.xy[1])/scale-cy
         ox,oy=self.release_origin
@@ -299,7 +447,7 @@ class Center:
         elif not self.picking:self.cycle(1)
     def mouse_scroll(self,event):
         if not self.visible or not self.cfg.get('mouse_enabled',True) or not self.mouse.wheel:return
-        if not self.mouse.setting[0] or not self.mouse.hook:self.mouse_cycle(self.mouse.state.steps(event.delta,self.router.generation))
+        if not self.mouse.bound or not self.mouse.hook:self.mouse_cycle(self.mouse.state.steps(event.delta,self.router.generation))
     def encoder_cycle(self,n):
         if not self.cfg.get('wheel_enabled',True):
             win.volume(n)
@@ -333,10 +481,10 @@ class Center:
             self.draw()
     def is_own(self,target):
         return target[1]==os.getpid() or target[1]==getattr(getattr(self,'editor',None),'pid',None)
-    def open(self,target,owner=None,mouse=False,token=None):
+    def open(self,target,owner=None,mouse=False,token=None,binding=None):
         win.diag(('invoke',self.visible,self.busy,bool(self.editor),win.foreground()==target))
         if self.visible:self.cancel();return
-        if self.busy or not target:return
+        if self.busy or not target or self.paused:return
         # The editor owns a draft. Other applications use the saved profile.
         if self.is_own(target):
             if self.editor:self.notice('请切到目标应用再按 Fn，键盘配置可以留在后台。')
@@ -350,12 +498,13 @@ class Center:
             # A transient lack of focus must never forward input to the prior app.
             target=win.shell_target() if not target[1] else None
             if not target or win.foreground()!=origin:return
+        name=win.window_app(origin)
+        if not name or self.router.excluded(origin):return
+        if binding and (binding not in self.mouse.extra or binding['app'] not in ('',name.lower())):return
         self.meter.hide()
         self.finish_dial()
         self.target=target
         self.release_token=token
-        name=win.window_app(origin)
-        if not name:return
         self.app=name.lower()
         self.exe=tr('全局默认') if self.app==model.GLOBAL else name
         self.refresh_mode()
@@ -365,6 +514,13 @@ class Center:
         self.choices=pf.rings(self.cfg,self.app,device)
         self.layer=(self.choices[0] if group==model.GLOBAL and self.cfg.get('global_follow',True)
                     else self.selected.get(self.selection_key(),self.choices[0]))
+        if binding and binding['ring']:
+            # A fixed trigger selects a starting wheel without changing the
+            # app's normal selection, including after paging with the wheel.
+            self.bank_key=(group,'trigger',binding['button'],binding['mods'],binding['app'])
+            self.layer=pf.names(self.cfg).index(binding['ring'])
+            if self.layer not in self.choices:
+                self.choices=[self.layer,*self.choices[:5]]
         self.sub_parent=None
         self.scroll_pointer=None
         if self.layer not in self.choices:self.layer=self.choices[0]
@@ -374,6 +530,7 @@ class Center:
         self.rotated=False
         self.pointer=self.root.winfo_pointerxy()
         self.release_origin=self.pointer
+        self.draw_scale=self.fit_scale(win.work_area(*self.pointer))
         self.visible=True
         self.ready=bool(owner) or (not mouse and self.router.keyboard_enabled)
         self.draw()
@@ -381,7 +538,7 @@ class Center:
         if mouse:
             x,y=self.pointer
             offset=202 if self.compact() else 260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306
-            self.place(x-self.width//2,y-round(offset*pf.scale(self.cfg)),win.work_area(x,y))
+            self.place(x-self.width//2,y-round(offset*self.scale()),win.work_area(x,y))
         else:self.position(self.pointer)
         r.update_idletasks()
         self.present(win.u.GetAncestor(r.winfo_id(),2))
@@ -413,7 +570,8 @@ class Center:
         if self.picking:
             im=chooser(self.cfg,self.exe,self.choices,self.layer)
         else:
-            im=paint(dict(self.cfg,_hover=getattr(self,'hover',None),_rings=self.choices,
+            im=paint(dict(self.cfg,theme=dict(self.cfg['theme'],scale=self.scale()*100),
+                _hover=getattr(self,'hover',None),_rings=self.choices,
                 _return=getattr(self,'sub_parent',None) is not None,
                 _mouse=not self.ready,_release=bool(self.release_token and self.mouse.release),
                 macro=pf.is_macro(self.cfg,self.exe.lower())),self.layer,self.slot,self.exe,self.ready,self.rotated)
@@ -450,12 +608,12 @@ class Center:
     def present(self,hwnd):
         import pad_layered
         pad_layered.present(hwnd,self.frame,self.cfg['theme']['opacity'])
-    def hide(self):
+    def hide(self,*,reset=False):
         self.release_token=None
         self.drag=None
         self.visible=False
-        self.router.close_menu()
-        self.router.down.clear()
+        self.router.close_menu(invalidate=not reset)
+        if not reset:self.router.down.clear()
         if self.pending:self.root.after_cancel(self.pending);self.pending=None
         self.root.withdraw()
     def cancel(self):
@@ -469,7 +627,7 @@ class Center:
         if self.picking:
             j=(e.y-60)//56
             return ('pick',self.choices[j]) if 0<=j<len(self.choices) and (e.y-60)%56<48 else ('',None)
-        x,y=e.x/pf.scale(self.cfg),e.y/pf.scale(self.cfg)
+        x,y=e.x/self.scale(),e.y/self.scale()
         keys=pf.ring_keys(self.cfg,getattr(self,'layer',None))
         if self.compact():return hit(x+88,y+104,keys)
         if (self.cfg['hide_tabs'] or len(self.choices)<2) and y>=52:return hit(x,y+46,keys)
@@ -478,7 +636,7 @@ class Center:
         return typ,k
     def motion(self,e):
         if self.release_token is not None and self.mouse.release and not self.picking:return
-        self.view.configure(cursor='fleur' if not self.compact() and e.y<52*pf.scale(self.cfg) and e.x<330*pf.scale(self.cfg) else '')
+        self.view.configure(cursor='fleur' if not self.compact() and e.y<52*self.scale() and e.x<330*self.scale() else '')
         previous_rotation=self.rotated
         if previous_rotation:
             x,y=getattr(self,'scroll_pointer',None) or self.pointer
@@ -588,13 +746,15 @@ class Center:
         hwnd,pid=self.target
         if not win.u.IsWindow(hwnd):self.cancel();return
         self.busy=True
+        token=self._shortcut=object()
         self.hide()
         win.u.SetForegroundWindow(hwnd)
         epoch=self.router.generation
         deadline=time.monotonic()+1.1
         def commit():
+            if self._shortcut is not token:return
             target=(hwnd,pid)
-            if epoch!=self.router.generation or win.foreground()!=target:
+            if epoch!=self.router.generation or win.foreground()!=target or self.router.excluded(target):
                 self.busy=False
                 return
             if any(win.u.GetAsyncKeyState(v)&0x8000 for v in (16,17,18,91,92)):
@@ -602,6 +762,9 @@ class Center:
                     self.root.after(25,commit);return
                 self.busy=False;self.notice('请先松开修饰键');return
             self.busy=False
+            if shortcut.startswith('OD:dial_'):
+                self.start_adjuster(target,shortcut)
+                return
             if shortcut.startswith(('OD:','OM:','OX:')):
                 pad_runner.run(self,shortcut,target)
                 return
@@ -630,8 +793,15 @@ class Center:
         if self.editor:self.editor.deiconify();self.editor.lift();return
         if getattr(self,'studio',False):
             from pad_studio import Link
-            try:self.editor=self.panel=Link(self)
-            except OSError as e:self.notice(str(e))
+            try:
+                self.editor=self.panel=Link(self)
+                self.sync_pause()
+            except OSError as e:
+                import pad_updates
+                self.notice(str(e))
+                if pad_updates.trial_flag():
+                    pad_updates.abandon_trial()
+                    self.quit()
             return
         import pad_editor
         self.panel=pad_editor.Editor(self)
@@ -640,7 +810,8 @@ class Center:
             self.meter.volume()
     def encoder(self,data):
         target,step,epoch,when=data
-        if self.visible or time.monotonic()-when>.4 or epoch!=self.router.generation or win.foreground()!=target:return
+        if self.visible or time.monotonic()-when>.4 or epoch!=self.router.generation or win.foreground()!=target or self.router.excluded(target):return
+        if self.practicing(target):return
         if not self.cfg.get('wheel_enabled',True):
             win.volume(step);return
         app=win.window_app(target).lower()
@@ -651,10 +822,10 @@ class Center:
         action=self.cfg['wheels'].get(app,['音量','音量'])[int(step>0)]
         if action=='音量':
             if win.volume(step):self.volume_meter()
-        elif action!='禁用' and not self.busy and target[1]!=os.getpid():win.send(target,action)
+        elif action!='禁用' and not self.busy and not self.is_own(target):win.send(target,action)
     def direct(self,data,layer=None,backup=None):
         key,target,epoch,started=data
-        if time.monotonic()-started>10 or self.visible or epoch!=self.router.generation or win.foreground()!=target:return
+        if time.monotonic()-started>10 or self.visible or epoch!=self.router.generation or win.foreground()!=target or self.router.excluded(target):return
         if self.is_own(target):
             if self.editor:self.panel.physical(key)
             return
@@ -665,6 +836,10 @@ class Center:
         if self.busy:return
         i=pf.macro_layer(self.cfg,app) if layer is None else layer
         label,text=backup or self.cfg['direct'][i][key]
+        if text.startswith('OD:dial_'):
+            self.start_adjuster(target,text)
+            return
+        if self.router.adjuster:self.finish_dial()
         if text.startswith('OP:'):
             if text!='OP:voice' and not text.startswith('OP:L'):self.actions.execute(text,target)
             return
@@ -676,8 +851,10 @@ class Center:
             self.notice(f'{pf.names(self.cfg)[i]} · {key} 未分配')
             return
         self.busy=True
+        token=self._shortcut=object()
         def advance():
-            if epoch!=self.router.generation or self.visible or win.foreground()!=target or not pf.is_macro(self.cfg,app):
+            if self._shortcut is not token:return
+            if epoch!=self.router.generation or self.visible or win.foreground()!=target or not pf.is_macro(self.cfg,app) or self.router.excluded(target):
                 self.busy=False
                 return
             action,delay=pf.step(steps.pop(0))
@@ -690,15 +867,24 @@ class Center:
     def watch(self):
         try:
             target=win.foreground()
-            if self.is_own(target) or self.visible or target==self.last_window:return
+            if self.is_own(target) or self.visible:return
+            if target==self.last_window and not self.router.pause_fullscreen:return
             kind=win.window_class(target[0])
             if kind in ('Shell_TrayWnd','Shell_SecondaryTrayWnd','NotifyIconOverflowWindow','#32768'):return
+            blocked=self.router.excluded(target)
+            changed=blocked!=self.auto_paused
+            if changed:
+                self.auto_paused=blocked
+                if blocked:
+                    self.router.cancel_active_keys()
+                    self.stop_shortcuts()
+            if not changed and target==self.last_window:return
             name=win.window_app(target,kind).lower()
-            if name:self.last_window=target
-            if name!=self.app:
+            self.last_window=target if name else None
+            if name!=self.app or changed:
                 self.app=name
                 self.refresh_mode()
-        finally:self.root.after(300,self.watch)
+        finally:self.watch_timer=self.root.after(300,self.watch)
     def app_label(self):
         return tr('全局默认') if self.app==model.GLOBAL else self.app
     def refresh_mode(self):
@@ -706,6 +892,8 @@ class Center:
             self.icon.icon=self.mode_image()
             mode=tr('宏模式' if pf.is_macro(self.cfg,self.app) else '数字模式')
             if not self.cfg.get('keyboard_enabled',True):mode=tr('控制中心')
+            if self.paused or self.auto_paused or self.app in self.cfg.get('excluded_apps',()):
+                mode='Paused' if self.cfg.get('language')=='en' else '已暂停'
             self.icon.title='OrbitPad  ·  '+mode+('  ·  '+self.app_label()[:24] if self.cfg.get('global_follow',True) else '')
             self.icon.update_menu()
     def quick_mode(self,target,epoch,name,when):
@@ -717,7 +905,9 @@ class Center:
         self.toggle()
     def toggle(self):
         if self.visible:self.cancel()
+        if self.paused or self.auto_paused:return
         if not self.cfg.get('keyboard_enabled',True):return
+        if self.app in self.cfg.get('excluded_apps',()):return
         if self.editor:
             self.editor.lift()
             self.notice('请在键盘配置中选择模式，保存并应用后生效')
@@ -735,7 +925,9 @@ class Center:
         with Image.open(Path(__file__).with_name('kine.ico')) as icon:
             size=win.u.GetSystemMetrics(49)
             im=icon.ico.getimage((size,size)).convert("RGBA") if (size,size) in icon.ico.sizes() else icon.resize((size,size),Image.Resampling.LANCZOS)
-        if pf.is_macro(self.cfg,self.app):
+        if self.paused or self.auto_paused:
+            ImageDraw.Draw(im).ellipse((size*2//3,size*2//3,size-1,size-1),fill='#ff838e',outline='#171a21')
+        elif pf.is_macro(self.cfg,self.app):
             ImageDraw.Draw(im).ellipse((size*2//3,size*2//3,size-1,size-1),fill='#ffca83',outline='#171a21',width=1)
         return im
     def tray(self):
@@ -745,9 +937,11 @@ class Center:
         item=pystray.MenuItem
         self.icon=pystray.Icon('OrbitPad',im,'OrbitPad',pystray.Menu(
             item(lambda item:tr('控制中心'),cb('edit'),default=True),
+            item(lambda item:('Pause shortcuts' if self.cfg.get('language')=='en' else '暂停快捷操作'),
+                 cb('pause'),checked=lambda item:self.paused),
             item(lambda item:tr('宏模式')+(' · '+self.app_label()[:22] if self.cfg['follow'] else ''),
                  cb('toggle'),checked=lambda item:pf.is_macro(self.cfg,self.app),
-                 visible=lambda item:self.cfg.get('keyboard_enabled',True)),
+                 visible=lambda item:not (self.paused or self.auto_paused) and self.cfg.get('keyboard_enabled',True) and self.app not in self.cfg.get('excluded_apps',())),
             item(lambda item:tr('退出 OrbitPad'),cb('quit'))))
         self.refresh_mode()
         threading.Thread(target=self.icon.run,daemon=True).start()

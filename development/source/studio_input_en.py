@@ -35,6 +35,32 @@ EN = {
     '左键确认': 'Left-click to confirm',
     '松手后圆盘保持打开。单击左键执行，右键或 Esc 取消。':
         'The wheel stays open on release. Left-click to run. Right-click or press Esc to cancel.',
+    '短按保留原功能': 'Keep normal clicks',
+    '开启后，短按执行原操作，长按呼出圆盘。':
+        'When enabled, a quick click works as usual. Hold to open the wheel.',
+    '额外触发器': 'Additional triggers',
+    '添加触发器': 'Add trigger',
+    '删除触发器': 'Remove trigger',
+    '同一组合优先使用指定应用的设置。所有触发器共用长按时间和双击间隔。':
+        'App-specific triggers take priority for the same input. All triggers share hold and double-click timing.',
+    '应用范围': 'Applies to',
+    '目标圆盘': 'Wheel to open',
+    '跟随当前应用': 'Follow active app',
+    '按住，松手执行': 'Hold, release to run',
+    '按住，左键确认': 'Hold and left-click',
+    '最多可添加 8 个鼠标触发器': 'You can add up to 8 mouse triggers.',
+    '鼠标触发器配置无效': 'Invalid mouse trigger settings.',
+    '额外触发器使用左键或右键时请添加修饰键':
+        'Add Ctrl, Shift or Alt to use the left or right button for an additional trigger.',
+    '该组合已用于主触发器': 'This input is already assigned to the primary trigger.',
+    '该组合已用于额外触发器': 'This input is already assigned to an additional trigger.',
+    '这个应用范围内已有相同的鼠标组合': 'This input is already in use for the selected app scope.',
+    '短按保留仅支持不带修饰键的侧键和中键长按':
+        'Available only when holding a side or middle button without modifiers.',
+    '触发器关联的应用不存在': 'The app assigned to this trigger no longer exists.',
+    '触发器关联的圆盘不存在': 'The wheel assigned to this trigger no longer exists.',
+    '请先移除引用此应用的鼠标触发器': 'Remove mouse triggers assigned to this app first.',
+    '请先移除引用此圆盘的鼠标触发器': 'Remove mouse triggers assigned to this wheel first.',
 
     '启用键盘': 'Enable keyboard',
     '立即启用键盘快捷键，并在圆盘设计右侧显示键盘布局编辑器。':
@@ -74,6 +100,28 @@ EN = {
     '不使用': 'Off',
     '实时音量刻度环': 'Live volume ring',
     '键盘滚轮调节系统音量时显示。': 'Show the ring when the keyboard dial adjusts system volume.',
+    '滚轮调节器': 'Scroll adjusters',
+    '调节音量': 'Adjust volume',
+    '调节缩放': 'Adjust zoom',
+    '在「动作库 → 滚轮调节器」中分配「调节音量」「调节缩放」或自定义调节器。':
+        'Assign Adjust volume, Adjust zoom or a custom adjuster in Action library → Scroll adjusters.',
+    '选中后滚动即可调节。3 秒无滚动、按 Esc 或单击即可退出。无法读取实际数值时，只显示调节方向。':
+        'Select an adjuster and scroll to change the value. Click, press Esc or stop scrolling for 3 seconds to exit. '
+        'If the value is unavailable, only the direction is shown.',
+    '调节器名称': 'Adjuster name',
+    '调节器错误': 'Adjuster error',
+    '添加调节器': 'Add adjuster',
+    '更新调节器': 'Update adjuster',
+    '编辑调节器': 'Edit adjuster',
+    '删除调节器': 'Remove adjuster',
+    '每个方向可填写一个快捷键、音量或禁用。至少启用一个方向。':
+        'Enter a shortcut, Volume or Disabled for each direction. Keep at least one direction enabled.',
+    '调节器已更新，保存并应用后生效。': 'Adjuster updated. Save and apply to activate it.',
+    '最多可添加 12 个自定义调节器': 'You can add up to 12 custom adjusters.',
+    '调节器名称已存在': 'This adjuster name is already in use.',
+    '请至少设置一个滚动方向': 'Enable at least one scroll direction.',
+    '请先移除调节器的所有绑定': 'Remove all assignments to this adjuster first.',
+    '请使用单个快捷键、音量或禁用': 'Enter one shortcut, Volume or Disabled.',
     '应用滚轮规则': 'Per-app dial rules',
     '仅用于圆盘关闭时的键盘滚轮。未设置的应用默认调节系统音量。':
         'These apply to the keyboard dial when the wheel is closed. Other apps use system volume.',

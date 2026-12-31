@@ -107,9 +107,13 @@ class Devices(unittest.TestCase):
     def test_wrong_window(self):
         import pad_win as win
         c=Mock();c.router.generation=1;c.visible=False
+        c.router.excluded.return_value=False
         with patch.object(win,'foreground',return_value=(1,2)):
             r.dispatch(c,('a','启动',4,(2,3),1,0))
             c.open.assert_not_called()
+            r.dispatch(c,('a','启动',4,(1,2),1,0))
+            c.open.assert_called_once_with((1,2),'a')
+            c.router.excluded.return_value=True
             r.dispatch(c,('a','启动',4,(1,2),1,0))
             c.open.assert_called_once_with((1,2),'a')
     def test_compact(self):
