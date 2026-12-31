@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.4.1",
+      "build": 410,
+      "channel": "preview",
+      "arch": "arm64",
+      "commit": "80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b",
+      "filename": "OrbitPad-0.4.1-macOS-preview-arm64.dmg",
+      "size": 1681920,
+      "sha256": "d903a7cce93c014d49493a8168cc7e5a47d547ee4236d76bda61d823ef8e9be8",
+      "zh": "支持 ChatGPT / Codex 四盘、保留原文的光标插入与设备内听写。修正鼠标短按误触和取消后误操作。仅 Apple 芯片，macOS 14 起。本地自签名，未公证。请备份后手动安装。",
+      "en": "Adds four ChatGPT / Codex wheels, cursor insertion and on-device dictation. Fixes short clicks and cancelled button releases. Apple silicon, macOS 14+. Self-signed and unnotarized. Back up before manual installation."
+    },
+    {
+      "platform": "macos",
       "version": "0.4.0",
       "build": 401,
       "channel": "preview",

@@ -1,6 +1,8 @@
 # OrbitPad · macOS
 
-## 0.4.1 Preview · 410 · 本机验收
+## 0.4.1 Preview · 410 · 公开预览
+
+[下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)
 
 - 取消鼠标听写时继续拦截本次松手。沿用鼠标长按阈值，避免短按启动听写。单击、Esc、再次长按和切换应用取消均已通过真机复测。
 

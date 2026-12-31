@@ -1,10 +1,20 @@
 # OrbitPad for macOS
 
-408 本地版允许在 ChatGPT / Codex 当前聚焦的可编辑输入框中插入提示词、技能符号或听写结果，包括搜索框。请先确认焦点。已有草稿、占位或预测文字不影响准入。默认在光标处插入，有选区时先将光标移到选区末尾。不会自动发送。
+## 0.4.1 Preview · Build 410
+
+[下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)
+
+适用于 Apple 芯片 Mac，macOS 14 或以上。下载后运行 `shasum -a 256 OrbitPad-0.4.1-macOS-preview-arm64.dmg`，与校验文件比对。退出并保留旧版，导出配置备份，将磁盘映像中的 OrbitPad.app 拖到「应用程序」，推出映像后手动启动。升级时可能需要重新授权。此包使用本地自签名，无 Developer ID 和 Apple 公证。若 macOS 阻止启动，请保留旧版或从源码构建，无需安装证书或修改系统信任设置。
+
+在 ChatGPT 或 Codex 中先点入目标输入框。提示词和听写在光标处或选区末尾插入，保留已有文字，不自动发送。听写默认关闭。在「设置 → 键盘设置」绑定听写键并授权麦克风与语音识别。按住至出现听写提示再说话，松手转写，Esc 取消。仅使用本机识别。
+
+**English** · Apple silicon, macOS 14 or later. Verify the checksum, back up your configuration, quit and keep the previous app, then drag OrbitPad.app to Applications and eject the disk image. This preview is self-signed and has no Developer ID or Apple notarization. If blocked, keep the previous version or build from source. Optional on-device dictation is under Settings → Keyboard. Hold until listening starts, release to transcribe, or press Esc to cancel. Insertions preserve existing text. Send manually.
+
+[验收记录](docs/ACCEPTANCE.md) · [更新与回退](docs/UPDATES.md)
 
 macOS 开发分支 `macos/port` 基于 [v0.4.0 正式版](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.4.0) 的提交 `ddd0bf2b5c67d003c93139e919ecb7a585867529`。Mac 源码、资源、脚本和测试均在 `macos/` 内。Windows Python 源码、测试、快捷键和发布流程保持原样。
 
-## 0.4.1 Preview · Build 403
+## 历史下载 · Build 403
 
 [下载 403 · Apple Silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg.sha256)
 
@@ -43,14 +53,14 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 
 在目标应用窗口中呼出圆盘。「跟随前台应用切换」默认开启。Chrome 和 Safari 的首盘为「浏览器」，访达文件夹用「文件管理」，文本编辑用「编辑」。其他应用、访达桌面和无窗口状态使用「全局默认 → 常用操作」。网页按浏览器匹配。匹配过程不读取网页地址、窗口标题或聊天内容。
 
-### ChatGPT / Codex · Build 403
+### ChatGPT / Codex · Build 410
 
 1. 打开「应用管理 → ChatGPT / Codex」，确认已检测到应用。勾选主圆盘、编辑、项目导航、AI 助手中的任意组合，选择默认盘，点「添加或更新所选」，再「保存并应用」。现有单盘可继续使用。单个应用最多关联六盘。更新保留修改，重置会把原盘留在库中。
 2. 两个视图共享规则。滚轮换盘，中心第 5 项需主动点击，指回圆心松手仍取消。带禁用符号的动作可在设计页替换。默认隐藏已知无效的查找快捷键。模型、推理强度和命令菜单经过本机按键确认，其余命令依赖可用菜单。功能以实际窗口为准。
-3. 「动作库 → 提示词管理」支持搜索、分类、拖动排序、导入导出和绑定宏。提示词宏只可在插入前等待。只有系统能确认原窗口和输入框为空且可写时才填入，不能识别则停止。使用后请自行核对。
+3. 「动作库 → 提示词管理」支持搜索、分类、拖动排序、导入导出和绑定宏。提示词宏只可在插入前等待。仅在原窗口及聚焦的可写输入框仍可确认时填入。已有草稿时保留原文。使用后请自行核对。
 4. 「设置 → 键盘设置」提供不发按键的 AI 层练习区。额外启用数字小键盘时，按住 2 临时进入，短按选模型，双击锁定，再按解锁。只识别数字小键盘键码，不区分物理设备。听写按键可单独指定，需主动授权。未授权不会自动请求。
 5. 插件商店可管理内置盘或主动刷新 GitHub 目录。Windows 包只展示原数据，Office 部分操作提供独立的 Mac 映射。导入共享盘前仔细检查目标应用和重复名称。在「设置 → 全局设置」导出选中的共享盘。完整备份仅用于私人恢复。
-6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或下载 403 测试包。
+6. 公开的 401 版仍为旧单盘实现，缺少以上新界面。要使用新功能，请从本分支构建或下载 410 预览包。
 
 ## 编辑与恢复
 

@@ -1,6 +1,10 @@
 # OrbitPad macOS · 0.4.1 Preview
 
-## 410 源码及真机 · 403 公开手动下载 · 401 在线清单
+## 410 公开预览 · 源码、手动下载和预览更新清单
+
+[下载 410 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256)
+
+Apple 芯片，macOS 14 起。本地自签名，未经 Apple 公证。仅手动安装。
 
 409 中文、英文和混合长句正常，静音无输入。快速单击出现听写提示，Esc 取消后触发原侧键命令。410 快速单击、Esc 取消、再次长按中文听写和切换应用取消均已通过。409 到 410 在本机沿用同一独立签名，四项授权均保留。详见[分版本验收记录](ACCEPTANCE.md)。
 
@@ -8,13 +12,13 @@
 
 按住听写用物理按键状态检查是否丢失松手事件。408 的光标插入设计保持不变。未公证，不提供自动安装。
 
-## 源码及真机 408 · 手动下载 403 · 在线清单 401
+## 历史记录 · 408 验收时的状态
 
 光标插入是 [macOS 平台设计](CROSS-PLATFORM.md)。听写权限和中文设备内识别就绪，后侧键实测在按住时提前取消，阻塞发布。详见[验收记录](ACCEPTANCE.md)。
 
-408 本地版允许在 ChatGPT / Codex 当前聚焦的可编辑输入框中插入提示词、技能符号或听写结果，包括搜索框。请先确认焦点。已有草稿、占位或预测文字不影响准入。默认在光标处插入，有选区时先将光标移到选区末尾。不会自动发送。 用户已在 Codex 真机确认「分析问题」在空框、有草稿、选中部分文字三种情况下均成功插入一次，未发送。多行与听写仍待验收。当前下载包仍为 403，以下表格记录旧包。
+408 本地版允许在 ChatGPT / Codex 当前聚焦的可编辑输入框中插入提示词、技能符号或听写结果，包括搜索框。请先确认焦点。已有草稿、占位或预测文字不影响准入。默认在光标处插入，有选区时先将光标移到选区末尾。不会自动发送。 用户已在 Codex 真机确认「分析问题」在空框、有草稿、选中部分文字三种情况下均成功插入一次，未发送。多行与听写仍待验收。以下表格记录旧包。
 
-**[403 测试包](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg) 已开放手动下载，暂不具备正式发布条件。** 更新清单仍保留 401。本页下半部分保留原包的实测记录。新包请结合 [验收清单](ACCEPTANCE.md)、[跨平台规范](CROSS-PLATFORM.md)、[听写限制](VOICE.md) 和 [更新策略](UPDATES.md) 查看。
+**[403 测试包](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2fee80bccd1d61a591bb2ae94907c0512b7ed818/macos/downloads/OrbitPad-0.4.1-macos-arm64.dmg) 保留用于回退。** 当时的更新清单为 401。本页下半部分保留原包的实测记录。新包请结合 [验收清单](ACCEPTANCE.md)、[跨平台规范](CROSS-PLATFORM.md)、[听写限制](VOICE.md) 和 [更新策略](UPDATES.md) 查看。
 
 | 项目 | 401 | 403 候选 | 证据与边界 |
 | --- | --- | --- | --- |

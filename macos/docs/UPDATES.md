@@ -12,9 +12,9 @@
 ## 来源与限制
 
 - 仅从固定的 [Mac 更新清单](../updates.json) 选择 `macos` 包。Apple 芯片、Intel 和通用包分别使用 `arm64`、`x86_64`、`universal`。同版本同构建优先使用正式版与本机专用包。运行于 Rosetta 的进程也会检查实际芯片。只有版本号不降低且构建号严格递增才允许下载。
-- 新文件名使用 `OrbitPad-版本号-macos-架构.dmg`。兼容既有预览包名称。更新清单中的 `commit` 必须是先前已存放该文件的 40 位提交编号。下载地址由应用固定拼接为仓库内 `macos/downloads/` 下的文件。不得使用可变分支链接或清单指定的任意外部 URL。
+- 新文件名使用 `OrbitPad-版本号-macos-架构.dmg`。兼容既有预览包名称。410 使用兼容的预览文件名，保留同版本号的 403 原文件。更新清单中的 `commit` 必须是先前已存放该文件的 40 位提交编号。下载地址由应用固定拼接为仓库内 `macos/downloads/` 下的文件。不得使用可变分支链接或清单指定的任意外部 URL。
 - HTTPS 请求拒绝重定向，只接受原地址的完整 HTTP 200 响应。下载时限制字节数，完成后逐段核对精确长度与 SHA-256。先验证临时文件并设置 [macOS 下载隔离属性](https://developer.apple.com/documentation/foundation/urlresourcevalues/quarantineproperties)，再移入缓存。应用不挂载、不打开、不执行下载包，也不移除隔离标记。
-- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。当前预览版采用本地 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
+- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。410 预览包采用 OrbitPad 本地自签名，403 和 401 采用 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
 - [Sparkle 2 官方文档](https://sparkle-project.org/documentation/)推荐 HTTPS、Developer ID 签名、公证和独立的 EdDSA 更新签名。后续可由发布负责人保管独立密钥，在应用内固定公钥，并在 [Apple 公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)与独立 Mac appcast 流程就绪后评估接入。当前未嵌入 Sparkle，未更改 Windows 发布机制。
 
 ## 离线验证

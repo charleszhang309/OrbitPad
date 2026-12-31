@@ -10,3 +10,4 @@ development/data/
 *.log
 *.tmp
 *.zip
+/macos/docs/WINDOWS-HANDOFF.md
