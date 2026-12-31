@@ -19,7 +19,7 @@ struct AboutPage:View {
                         (l("功能状态","Feature Status"),Project.status),
                         ("MIT",Project.license)])
                 }
-                Text(l("公开预览包使用本地自签名，无 Developer ID 和 Apple 公证。请保留旧版并手动安装。","Public previews are self-signed without Developer ID or Apple notarization. Keep the old app and install manually."))
+                Text(l("本安装包使用本地自签名，无 Developer ID 和 Apple 公证。请保留旧版并手动安装。","This package is self-signed without Developer ID or Apple notarization. Keep the old app and install manually."))
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 history
                 HStack {
@@ -110,6 +110,7 @@ struct UpdateCard:View {
     @ObservedObject var center:UpdateCenter
     let l:Language
     let unsaved:Bool
+    @State private var showGuide=false
     private var info:BuildInfo {center.current}
     var body:some View {
         VStack(alignment:.leading,spacing:15) {
@@ -162,10 +163,41 @@ struct UpdateCard:View {
                     Text(l("此渠道暂无适用的 Mac 安装包。","No Mac package matches this channel and chip."))
                 }
             }
+            Divider()
+            DisclosureGroup(isExpanded:$showGuide) {
+                installationGuide
+            } label:{
+                Label(l("安装与更新 · 提示“无法验证”怎么办？","Installation help · Can’t verify OrbitPad?"),systemImage:"questionmark.circle")
+                    .font(.headline)
+            }
+        }.onChange(of:center.ready,initial:true) { _,ready in
+            if ready {showGuide=true}
         }.padding(22)
         .background(LinearGradient(colors:[Color.orbit.opacity(0.13),Color(nsColor:.controlBackgroundColor).opacity(0.82)],
                                    startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:18))
         .overlay(RoundedRectangle(cornerRadius:18).strokeBorder(Color.orbit.opacity(0.2)))
+    }
+
+    private var installationGuide:some View {
+        VStack(alignment:.leading,spacing:10) {
+            Text(l("1. 保存修改，保留旧版","1. Save edits and keep the old app")).bold()
+            Text(l("下载并校验后，点「在访达中显示」，打开 DMG。退出 OrbitPad 前先将映像里的《安装说明》复制到桌面。退出后将旧应用复制到备份文件夹。",
+                   "After Download & Verify, choose Show in Finder and open the DMG. Copy its Read Me to your Desktop before quitting OrbitPad. Quit, then copy the old app to a backup folder."))
+            Text(l("2. 从「应用程序」启动","2. Launch from Applications")).bold()
+            Text(l("将 OrbitPad.app 拖到「应用程序」，已备份旧版后再选「替换」。推出映像，从「应用程序」打开 OrbitPad。",
+                   "Drag OrbitPad.app into Applications. Choose Replace only after backing up the old app. Eject the disk image and open OrbitPad from Applications."))
+            Text(l("3. 如果 Apple 无法验证 OrbitPad","3. If Apple can’t verify OrbitPad")).bold()
+            Text(l("点「完成」(Done)。仅在信任项目来源且校验通过时，尝试启动后 1 小时内前往「系统设置 → 隐私与安全性」，在「安全性」下找到 OrbitPad，点「仍要打开」并按提示确认。",
+                   "Choose Done. Only if you trust the source and verification passed, go to System Settings → Privacy & Security within an hour of the launch attempt. Under Security, find OrbitPad, click Open Anyway and follow the prompts."))
+            Text(l("若提示已损坏、含恶意软件或会损害电脑，或校验失败，请停止安装，继续使用旧版。",
+                   "Stop and keep the old version if verification fails or macOS reports damage, malware or harm to your Mac."))
+                .foregroundStyle(.orange)
+            Link(l("查看 Apple 官方说明","Read Apple’s guidance"),destination:URL(string:"https://support.apple.com/guide/mac-help/mh40616/mac")!)
+            Text(l("4. 核对配置和权限","4. Review settings and permissions")).bold()
+            Text(l("在「设置 → 全局设置」重新检查辅助功能和输入监控。配置正常时无需导入。回退时先退出新版，换回旧版。如需恢复配置，点「恢复备份…」选择对应的 before-update 文件，核对后保存并应用。",
+                   "Recheck Accessibility and Input Monitoring in Settings → General. No import is needed if settings are intact. To roll back, quit and replace the new app with the old copy. If needed, use Restore Backup… to select the matching before-update file, review it and choose Save & Apply."))
+        }.font(.callout).fixedSize(horizontal:false,vertical:true)
+            .frame(maxWidth:.infinity,alignment:.leading).padding(.top,8).textSelection(.enabled)
     }
 
     private var checkTitle:String {
@@ -202,8 +234,8 @@ struct UpdateCard:View {
                         .foregroundStyle(.orange).fixedSize(horizontal:false,vertical:true)
                 }
                 downloadControls
-                Text(l("仅核对 GitHub 文件和摘要，尚无独立更新签名。请保留旧版，退出后手动安装。若系统阻止打开，请停止安装。",
-                       "The GitHub file and checksum are checked. There is no independent update signature. Keep the old app and quit before installing manually. Stop if macOS blocks it."))
+                Text(l("只核对 GitHub 文件大小和 SHA-256，没有独立更新签名。安装包未经 Apple 公证，首次打开可能被拦截。请先阅读下方安装说明。",
+                       "Only the GitHub file size and SHA-256 are checked. There is no independent update signature. macOS may block this unnotarized app. See installation help below."))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             }
         }.padding(.top,3)
@@ -224,8 +256,8 @@ struct UpdateCard:View {
                 Spacer()
                 Button(l("在访达中显示","Show in Finder")) {center.download()}.buttonStyle(.borderedProminent)
             }
-            Text(l("需要恢复时，换回保留的旧版，再从全局设置恢复 before-update 备份。",
-                   "To roll back, return to the previous app and restore the before-update backup in General settings."))
+            Text(l("请在访达中打开 DMG，先将《安装说明》复制到桌面，再退出 OrbitPad。下载完成后仍需手动安装。",
+                   "Open the DMG in Finder and copy its Read Me to your Desktop before quitting OrbitPad. Installation is manual."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
         } else {
             Button {center.download()} label:{

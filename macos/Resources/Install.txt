@@ -1,18 +1,45 @@
-OrbitPad for macOS  ·  Preview
+OrbitPad for macOS  ·  安装与更新  /  Installation & Updates
+Apple silicon · macOS 14+ · Preview
 
-此预览版使用本地自签名，无 Developer ID，未经过 Apple 公证。请先从仓库核对来源和 SHA-256。如果系统阻止打开，请参阅 Apple 的安全说明或从源码构建。
+请先将这份说明复制到桌面，推出磁盘映像后仍可查看。
 
-1. 将 OrbitPad.app 拖到 Applications（应用程序）文件夹。如果已经安装旧版，请先退出旧版并保留原件。
-2. 推出此磁盘映像，从「应用程序」启动 OrbitPad。点击菜单栏的四条竖线打开控制中心。
-3. 在「设置 → 全局设置」查看权限。全局操作需要你手动开启辅助功能和输入监控。未授权时可以编辑和练习。
-4. 在其他应用中按住鼠标前侧键 400 毫秒，松手留盘，左键选中。Esc 取消。「设置 → 鼠标设置」可改为松手执行。
+安装前
+预览版为本地自签名，无 Developer ID，未经 Apple 公证。请确认下载来自下方项目。应用内「下载并校验」会核对文件大小和 SHA-256。手动下载时，在终端输入 shasum -a 256 再加一个空格，拖入 DMG，按回车，与下载页的 SHA-256 逐位比对。校验值不能独立证明发布者身份。来源不明或校验失败请停止。
 
-This preview is locally self-signed without Developer ID and has not been notarized by Apple. Check the source and SHA-256 before installing. If macOS blocks the app, see Apple's guidance or build it locally from source.
+首次安装或升级
+1. 首次安装直接看第 2 步。升级前先保存修改。在线更新只备份已保存的配置。手动升级请先在「设置 → 全局设置」导出配置。退出 OrbitPad，把旧应用复制到单独的备份文件夹。
+2. 将映像内的 OrbitPad.app 拖到「应用程序」。已备份旧版再选「替换」。推出映像，从「应用程序」打开 OrbitPad。请勿同时启动两个版本。
 
-1. Drag OrbitPad.app to Applications. If you have an older copy, quit it and keep a backup first.
-2. Eject this image. Open OrbitPad from Applications and click the four bars in the menu bar.
-3. Review Accessibility and Input Monitoring in Settings. Editing and practice work without these permissions.
-4. In another app, hold the forward mouse button for 400 ms, release, then left-click a sector. Esc cancels. Release to Run is optional in Mouse settings.
+出现 “OrbitPad” Not Opened，Apple 无法验证应用？
+• 点「完成」(Done)，不要选「移到废纸篓」(Move to Trash)。
+• 仅在确认来源可信、校验一致并愿意承担风险时，尝试启动后 1 小时内打开「系统设置 → 隐私与安全性」，向下滚到「安全性」，确认提示指向 OrbitPad，点「仍要打开」(Open Anyway)，按提示验证身份并确认打开。
+• 没有按钮？从「应用程序」再尝试打开一次，重新查看设置。仍不可用时保留旧版。受管理的 Mac 请联系管理员。
+• 若提示应用已损坏、含恶意软件或会损害电脑，请停止安装。无需关闭 Gatekeeper 或安装证书。
+
+启动与回退
+点击菜单栏的四条竖线。在「关于与更新」确认构建号，在「设置 → 全局设置」重新检查辅助功能和输入监控。仅在缺少授权且需要相应功能时按提示开启。配置正常无需导入。
+如需回退，退出新版，将旧版放回原位置后启动。如配置异常，在全局设置用「恢复备份…」选择本次 before-update-构建号-摘要.json，或导入手动导出的配置。核对后点「保存并应用」。
+
+English
+
+Copy this Read Me to your Desktop so you can refer to it after ejecting the image.
+
+Before installing
+This self-signed preview has no Developer ID or Apple notarization. Check the project link below. Download & Verify checks file size and SHA-256. For manual downloads, type shasum -a 256 followed by a space in Terminal, drag in the DMG and press Return. Compare the entire hash with the download page. It cannot independently authenticate the publisher. Stop if the source is uncertain or the hash differs.
+
+Install or update
+1. New users can skip to step 2. Save edits first. The updater backs up saved settings only. For a manual upgrade, export your settings in Settings → General. Quit OrbitPad and copy the old app to a separate backup folder.
+2. Drag OrbitPad.app into Applications. Choose Replace only after backing up the old app. Eject the image and launch OrbitPad from Applications. Run only one copy.
+
+“OrbitPad” Not Opened because Apple could not verify it?
+• Click Done instead of Move to Trash.
+• Only if you trust the source, verified the checksum and accept the risk, open System Settings → Privacy & Security within an hour of the launch attempt. Scroll to Security, check that the message names OrbitPad, click Open Anyway and follow the confirmation prompts.
+• No button? Try launching from Applications again and revisit the settings. If unavailable, keep the old version. Contact your administrator on a managed Mac.
+• Stop if macOS reports damage, malware or harm to your Mac. Leave Gatekeeper enabled. No certificate installation is needed.
+
+After launch and rollback
+Click the four bars in the menu bar. Check the build in About & Updates. Recheck Accessibility and Input Monitoring in Settings → General. Grant only missing permissions for features you use. No import is needed if settings are intact.
+To roll back, quit the new app, put the old copy back in its original location and launch it. If needed, use Restore Backup… in General to select the matching before-update file or import your manual export. Review and choose Save & Apply.
 
 https://github.com/charleszhang309/OrbitPad/tree/macos/port/macos
-https://support.apple.com/102445
+https://support.apple.com/guide/mac-help/mh40616/mac

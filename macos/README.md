@@ -1,10 +1,18 @@
 # OrbitPad for macOS
 
-## 0.5.0 Preview · Build 501 · 公开预览 / Public preview
+## 0.5.0 Preview · 公开预览 · Build 502
 
-[下载 501 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
+[下载与安装 · Download and install](https://github.com/charleszhang309/OrbitPad/tree/macos/port/macos)
 
-Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID 和 Apple 公证。核对 SHA-256、导出配置备份，退出并保留旧版，将 OrbitPad.app 拖到「应用程序」，推出映像后手动打开。若系统阻止启动，请保留旧版或从源码构建。不要降低系统安全设置。
+Apple silicon · macOS 14+。此版本使用本地自签名，无 Developer ID 和 Apple 公证。核对 SHA-256、导出配置备份，退出并保留旧版，将 OrbitPad.app 拖到「应用程序」，推出映像后手动打开。应用内更新请先保存修改，再点「关于与更新 → 检查更新 → 下载并校验 → 在访达中显示」，打开 DMG 手动安装。
+
+**看到 “OrbitPad” Not Opened？** 如果 Apple 无法验证应用，点「完成」(Done)。仅在信任来源且校验一致时，尝试启动后 1 小时内进入「系统设置 → 隐私与安全性 → 安全性」，找到 OrbitPad，点「仍要打开」(Open Anyway) 并按提示确认。若提示已损坏、含恶意软件或会损害电脑，请停止安装。
+
+**If Apple can’t verify OrbitPad**, choose Done. Only if you trust the source and verified the checksum, go to System Settings → Privacy & Security within an hour, find OrbitPad under Security and choose Open Anyway. Stop for damage or malware warnings.
+
+[安装、权限与回退 · Installation & rollback](Resources/Install.txt) · [Apple 官方说明 · Apple Support](https://support.apple.com/guide/mac-help/mh40616/mac)
+
+### 快速上手 · Getting started
 
 1. 点侧栏「新手引导」选择鼠标、键盘和各应用的首盘。跳过保留原设置。完成后点击「保存并应用」。练习期间暂停全局动作。
 2. 「设置 → 全局设置」预览最近 10 份本机快照。恢复先进入草稿，可撤销。快照可能含明文宏、提示词和路径，请勿外传。输入总开关保持不变。
@@ -12,7 +20,7 @@ Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID �
 4. 「鼠标设置」可添加 8 个触发器。应用绑定优先，主组合保留。无修饰键的侧键或中键长按可选择保留单击。无法确认同一窗口、控件和指针位置时放弃补发。
 5. 「滚轮设置」可新建 12 个调节器，在动作库分配音量、缩放或自定义方向。单击、Esc、切窗或停滚 3 秒退出。连续和惯性滚动直接通过。调节器仅限本机，不能随单盘导出。
 
-**English** · This preview is self-signed without Developer ID or notarization. Verify SHA-256, back up your settings, quit and keep the old app, then drag OrbitPad.app into Applications. Eject the image and open manually. Use Getting Started to practice, then Save & Apply. General settings provide private local history (10 revisions), exclusions, native fullscreen pause and an optional global pause shortcut that also works in excluded apps. Restores are drafts and keep the input switches. Mouse supports eight extra triggers. Short clicks require the same accessible control and window. Assign volume, zoom or up to twelve custom adjusters in Action Library. Use a discrete wheel. Click, switch windows, press Esc or wait three seconds to exit. Adjusters are local only.
+**English** · This build is self-signed without Developer ID or notarization. Verify SHA-256, back up your settings, quit and keep the old app, then drag OrbitPad.app into Applications. Eject the image and open manually. Use Getting Started to practice, then Save & Apply. General settings provide private local history (10 revisions), exclusions, native fullscreen pause and an optional global pause shortcut that also works in excluded apps. Restores are drafts and keep the input switches. Mouse supports eight extra triggers. Short clicks require the same accessible control and window. Assign volume, zoom or up to twelve custom adjusters in Action Library. Use a discrete wheel. Click, switch windows, press Esc or wait three seconds to exit. Adjusters are local only.
 
 [滚轮设置](docs/images/macos-settings.zh.png) · [动作库](docs/images/macos-library.zh.png) · [关于与更新](docs/images/macos-about.zh.png) · [Scrolling](docs/images/macos-settings.en.png) · [Action Library](docs/images/macos-library.en.png) · [About](docs/images/macos-about.en.png)
 
@@ -24,7 +32,7 @@ Apple silicon · macOS 14+。公开包使用本地自签名，无 Developer ID �
 
 在 ChatGPT 或 Codex 中先点入目标输入框。提示词和听写在光标处或选区末尾插入，保留已有文字，不自动发送。听写默认关闭。在「设置 → 键盘设置」绑定听写键并授权麦克风与语音识别。按住至出现听写提示再说话，松手转写，Esc 取消。仅使用本机识别。
 
-**English** · Apple silicon, macOS 14 or later. Verify the checksum, back up your configuration, quit and keep the previous app, then drag OrbitPad.app to Applications and eject the disk image. This preview is self-signed and has no Developer ID or Apple notarization. If blocked, keep the previous version or build from source. Optional on-device dictation is under Settings → Keyboard. Hold until listening starts, release to transcribe, or press Esc to cancel. Insertions preserve existing text. Send manually.
+**English** · Apple silicon, macOS 14 or later. Verify the checksum, back up your configuration, quit and keep the previous app, then drag OrbitPad.app to Applications and eject the disk image. This build is self-signed and has no Developer ID or Apple notarization. If blocked, keep the previous version or build from source. Optional on-device dictation is under Settings → Keyboard. Hold until listening starts, release to transcribe, or press Esc to cancel. Insertions preserve existing text. Send manually.
 
 [验收记录](docs/ACCEPTANCE.md) · [更新与回退](docs/UPDATES.md)
 
