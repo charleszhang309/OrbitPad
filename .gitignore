@@ -10,4 +10,8 @@ development/data/
 *.log
 *.tmp
 *.zip
-/macos/docs/WINDOWS-HANDOFF.md
+
+# Local coordination notes
+*-HANDOFF.md
+*-AGENT.md
+HANDOFF.md

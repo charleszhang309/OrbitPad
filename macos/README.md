@@ -43,7 +43,7 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 打开构建好的 `OrbitPad.app`。如需移入「应用程序」，请先退出应用，移动后从目标位置重新启动。菜单栏的四条竖线可以打开控制中心、切换鼠标和键盘、检查权限或退出。关闭控制中心后，程序仍在菜单栏运行。退出会移除监听和已注册的快捷键。
 
 1. 在「设置 → 全局设置」查看当前应用的授权状态。需要时点击「前往授权」，只为正在使用的 OrbitPad 副本开启系统提示的辅助功能或输入监控。按 macOS 提示重新打开应用。未授权时可编辑、备份和练习，全局动作不会运行。
-2. 全新安装跟随系统语言，鼠标开启，键盘关闭。默认按住前侧键 400 ms，松开后保留圆盘，左键执行。右键、Esc 或再次按呼出键取消。第一次启动加 `--personal` 会在没有现有配置时写入中文、前侧键、400 ms、松手执行。两种预设也可以在「设置 → 鼠标设置」切换。
+2. 全新安装跟随系统语言，鼠标开启，键盘关闭。默认按住前侧键 400 ms，松开后保留圆盘，左键执行。右键、Esc 或再次按呼出键取消。手势也可以在「设置 → 鼠标设置」切换。
 3. 先点「圆盘设计 → 练习」。练习在窗口内模拟触发，左键可代替侧键，按住并左键确认时请用中键或侧键。练习不向系统发送动作。随后切换到其他应用试用全局手势，控制中心本身不作为执行目标。
 4. 测试松手执行时，先等待圆盘出现，再移过中心区域，向目标方向移动后松开。指针可以移到外圈以外。移回圆心、原地松开或选中空扇区均取消。按住确认模式需要在按住呼出键时点左键。双击固定为留盘模式。滚轮可在换盘、选扇区和系统滚动间切换。
 5. 前侧键按 macOS Button 4、后侧键按 Button 3、中键按 Button 2 处理。不同驱动可能交换或接管侧键。可在「设置 → 鼠标设置 → 录入按键」点击窗口内的侧键，按提示确认，再保存。左键和滚动绑定必须配合修饰键，建议备用 `⌃ + 中键`。绑定会占用所有鼠标的同一组合，包括单击。
@@ -85,7 +85,7 @@ open macos/build/OrbitPad.app --args --studio
 
 ```bash
 ./macos/build.sh --install
-open "$HOME/Applications/OrbitPad.app" --args --personal --studio
+open "$HOME/Applications/OrbitPad.app" --args --studio
 ```
 
 如已在登录钥匙串创建仅用于本机的代码签名身份 `OrbitPad Local Signing`，使用 `ORBITPAD_LOCAL_SIGNING=1 ./macos/build.sh`。同名身份缺失或不唯一时停止。首次变更签名可能需要重新授权。证书和私钥不得提交到仓库。自签名不能替代 Developer ID 或公证，跨版本权限延续需真机验证。
@@ -99,4 +99,4 @@ open "$HOME/Applications/OrbitPad.app" --args --personal --studio
 - `Sources/Core` 包含配置、兼容导入、草稿、动作解析、手势状态及几何。扇区顺序沿用 `studio_schema.py`，输入编号沿用 `pad_mouse.py`，应用分组和保存语义参考 `studio_session.py`。
 - `Sources/Desktop` 管理应用生命周期、会话事件过滤、可选热键、目标窗口校验、浮层和分步执行。仅在已授权时通过 [CGEvent tap](https://developer.apple.com/documentation/coregraphics/cgevent/tapcreate(tap:place:options:eventsofinterest:callback:userinfo:)) 处理指定输入，并用 [NSWorkspace 激活通知](https://developer.apple.com/documentation/appkit/nsworkspace/didactivateapplicationnotification) 及 AX 窗口对象复核目标。[postToPid](https://developer.apple.com/documentation/coregraphics/cgevent/posttopid(_:)) 限定进程。无法确认可执行窗口时不发送。未请求屏幕录制权限。
 - `Sources/Studio` 包含控制中心、练习、动作库和设置。绘制与运行时共用同一套几何与 SwiftUI 矢量视图。应用图标复用项目原有的四条竖线标记。
-- 快捷键依据、模拟与实机记录、限制和下一阶段计划见 [验收说明](docs/ACCEPTANCE.md)。
+- 快捷键依据、测试覆盖和已知限制见 [验收说明](docs/ACCEPTANCE.md)。
