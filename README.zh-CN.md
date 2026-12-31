@@ -2,7 +2,7 @@
 
 # OrbitPad
 
-**切换应用，圆盘就换成你需要的操作。**
+**随应用切换的快捷圆盘，支持 Windows 和 macOS（预览版）。**
 
 [英文版](README.md) · **简体中文**
 
@@ -20,6 +20,19 @@
 | macOS 0.4.1 预览版 · 410 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
 两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
+
+## 近期更新
+
+**Windows 0.4.1**
+
+- 鼠标呼出时隐藏扇区键位，键盘呼出时保留键位提示。
+- 修复导入长名称圆盘后扇区数量和颜色丢失的问题。
+- 修复名称截断后重复导入同一圆盘失败的问题。
+
+**macOS 0.4.1 预览版 · 410**
+
+- 可为 ChatGPT 和 Codex 选择四套圆盘，支持在光标处插入文本和设备端听写，保留草稿且不自动发送。
+- 修复鼠标短按或取消手势后误执行动作的问题。[查看测试范围与已知限制](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md)。
 
 ## 平台对比
 
@@ -67,8 +80,6 @@
 [Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md)
 
 ## Windows 快速上手
-
-鼠标呼出圆盘时，扇区图标居中，隐藏键位角标。键盘呼出时保留数字提示。
 
 ![在 Codex、浏览器与 VS Code 之间切换快捷操作](docs/images/v04-demo.zh.gif)
 

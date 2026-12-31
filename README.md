@@ -2,7 +2,7 @@
 
 # OrbitPad
 
-**A shortcut wheel for the app in front of you.**
+**App-aware radial menus for Windows and macOS (preview).**
 
 **English** · [Chinese edition](README.zh-CN.md)
 
@@ -20,6 +20,19 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 | macOS 0.4.1 Preview · 410 | macOS 14 or later, Apple silicon | [Download DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
 On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
+
+## What's new
+
+**Windows 0.4.1**
+
+- Mouse gestures now show centered icons without key badges. Keyboard shortcuts keep the badges.
+- Keep segment counts and colors when importing wheels with long names.
+- Import a wheel again even when its shortened name ends at a space.
+
+**macOS 0.4.1 Preview · 410**
+
+- Choose from four ChatGPT and Codex wheels. Insert text at the cursor or dictate on device without sending the draft.
+- Short clicks and cancelled gestures no longer trigger unintended actions. [See what has been tested](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md).
 
 ## Compare platforms
 
@@ -67,8 +80,6 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 [Mac source](https://github.com/charleszhang309/OrbitPad/tree/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md) · [Test results and limitations (English summary)](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md)
 
 ## Windows quick start
-
-Mouse gestures show centered icons without key badges. Keyboard triggers keep the numeric hints.
 
 ![OrbitPad switching between Codex, browser and VS Code shortcuts](docs/images/v04-demo.en.gif)
 
