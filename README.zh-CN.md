@@ -17,7 +17,7 @@
 | 平台 | 系统要求 | 下载与安装 |
 | --- | --- | --- |
 | Windows 0.5.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.0/OrbitPad-windows-x64.zip.sha256) · [发布说明](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.5.0) · [使用指南](#windows-快速上手) |
-| macOS 0.4.1 预览版 · 410 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/80d99a5d8e46aa847b1ecf4ca9f3b84306ae005b/macos/downloads/OrbitPad-0.4.1-macOS-preview-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
+| macOS 0.5.0 预览版 · 501 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/520387e2ed517c062998d7c35f9737ba0d788a8e/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
 两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
 
@@ -32,55 +32,65 @@
 - 可排除指定应用、手动暂停快捷操作或在全屏时自动暂停。
 - 修复设备重连后误触发和小屏幕圆盘裁切，更新时等控制中心就绪再切换版本。
 
-**macOS 0.4.1 预览版 · 410**
+**macOS 0.5.0 预览版 · 501**
 
-- 可为 ChatGPT 和 Codex 选择四套圆盘，支持在光标处插入文本和设备端听写，保留草稿且不自动发送。
-- 修复鼠标短按或取消手势后误执行动作的问题。[查看测试范围与已知限制](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md)。
+- 用新手引导练习开盘。可以预览最近 10 份本地快照，先恢复为草稿，保存后生效。
+- 新增最多 8 个鼠标触发器，可分别指定适用的应用。可以排除指定应用、从菜单栏暂停，或在原生全屏时自动暂停。
+- 用鼠标滚轮调节音量或缩放页面，还可以创建最多 12 个调节器，分别指定上滚和下滚的动作。
 
 ## 平台对比
 
 | 功能 | Windows 正式版 | macOS 预览版 |
 | --- | --- | --- |
 | 圆盘与宏 | 按应用换盘、编辑扇区、自定义宏 | 按应用换盘、编辑扇区、自定义宏 |
+| 滚轮调节 | 鼠标滚轮或兼容的小键盘旋钮 | 有刻度的鼠标滚轮，触控板和惯性滚动保持原行为 |
 | ChatGPT 与 Codex | 专属圆盘、AI 组合键层、空草稿保护 | 四套可选圆盘、光标插入、设备内听写 |
 | 键盘 | Ctrl + Alt + Space，可选独立小键盘及 VIA 配置 | ⌃⌥Space，暂未接入独立小键盘和 VIA |
-| 更新 | 在「关于与更新」中检查更新 | 检查更新并校验下载，手动安装 |
+| 更新 | 在「关于与更新」中检查更新 | 选择预览版渠道，校验 DMG 后手动安装 |
 
 ## macOS 快速上手
 
-![在 Safari 滚动换盘，松手新建标签页，再到 ChatGPT 选择命令菜单](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-demo.zh.gif)
+![在 Safari 滚动换盘，松手新建标签页，再到 ChatGPT 选择命令菜单](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-demo.zh.gif)
 
-早期预览版演示中，在 Safari 里滚动换盘，向上松手新建标签页。切到 ChatGPT 再呼出圆盘，向右松手打开命令菜单。[14 秒视频](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-demo.zh.mp4) · [添加 ChatGPT 预设](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md#chatgpt--codex--build-410)
+早期预览版演示中，在 Safari 里滚动换盘，向上松手新建标签页。切到 ChatGPT 再呼出圆盘，向右松手打开命令菜单。[14 秒视频](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-demo.zh.mp4)
 
-1. 在下载目录运行 `shasum -a 256 OrbitPad-0.4.1-macOS-preview-arm64.dmg`，与上表的校验文件比对。410 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md#构建和测试)。
-2. 升级前请备份配置，退出并保留旧版应用。打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。先试试 **圆盘设计 → 练习**，练习不会向其他应用发送操作。
+**从旧版升级**　在「关于与更新」中选择「预览版」，点击「检查更新」和「下载并校验」。正式版渠道不会显示 Build 501。已校验的 DMG 仍需手动安装。[更新与恢复说明](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/UPDATES.md)
+
+1. 在下载目录运行 `shasum -a 256 OrbitPad-0.5.0-macos-arm64.dmg`，与上表的校验文件比对。Build 501 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/README.md#构建和测试)。
+2. 升级前请备份配置，退出并保留旧版应用。打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。打开侧栏的「新手引导」选择输入方式和应用，练习后点「保存并应用」。练习不会向其他应用发送操作。
 3. 在 **设置 → 全局设置** 查看权限。使用全局手势时按系统提示授予辅助功能或输入监控权限。切到 Safari，按住鼠标前侧键 **400 毫秒**，松开后左键选择操作。按 **Esc** 取消。
 4. 再试试访达文件夹和文本编辑，观察圆盘如何随应用切换。可在 **设置 → 鼠标设置** 录入其他按键。用 **⌘K** 搜索，**⌘S** 保存。
+
+**试试滚轮调节**　在「动作库」把「调节音量」或「调节缩放」分配到扇区。选中后滚动鼠标滚轮。点击、按 Esc、切换窗口或停滚 3 秒即可退出。音量调节需要输出设备支持主音量控制，Office 缩放需要能识别窗口里的缩放控件。
+
+**找回旧配置**　在「设置 → 全局设置」中预览快照并恢复为草稿。恢复时鼠标、键盘总开关保持原状。快照可能含明文宏、提示词和本地路径，请勿公开分享。
 
 **配置 ChatGPT 和 Codex**　进入「应用管理 → ChatGPT / Codex」，选择主盘、编辑、项目导航或 AI 助手，添加后保存。两个视图共用应用规则。网页版沿用浏览器规则。
 
 **插入与听写**　先确认光标在目标输入框中，搜索框也可能接收文字。Mac 版保留原文，在光标处或选区末尾插入，不自动发送。听写默认关闭。在「设置 → 键盘设置」绑定按键并授权麦克风和语音识别。按住等到听写提示后说话，松开转写，Esc 取消。
 
-**共享圆盘**　可导入 Windows 0.4 的部分配置。单盘交换支持 35 个通用动作。Windows 程序路径、私人宏和硬件映射不会随单盘迁移。请保留各平台的独立备份。
+**共享圆盘**　两端通过 `orbitpad-wheel-1` 交换 35 个通用动作。含调节器的圆盘不能单独导出。程序路径、私人宏和硬件映射留在本地。[跨平台说明](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/CROSS-PLATFORM.md)
 
-**预览版限制**　仅支持 Apple 芯片。部分扇区、同窗切换对话、跨屏和长期负载仍待验证。 [查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/ACCEPTANCE.md) · [回退到 403](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md#历史下载--build-403)
+**验证范围**　Build 501 针对配置恢复、过期鼠标事件和更新选择做了回归测试。主要真机验收来自候选版 500。混合缩放双屏、不同音频设备和 Office 版本仍需补测。[查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/ACCEPTANCE.md)
 
-![在 Mac 控制中心编辑 Safari 圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-design.zh.png)
+![在 Mac 控制中心编辑 Safari 圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-design.zh.png)
 
 <details>
-<summary>展开查看鼠标设置、应用管理、宏、ChatGPT 和深浅主题</summary>
+<summary>展开查看滚轮设置、动作库、鼠标、应用、宏、ChatGPT 和主题</summary>
 
-| 鼠标设置 | 应用管理 |
+| 滚轮设置 | 动作库 |
 | --- | --- |
-| ![前侧键与松手执行](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-mouse.zh.png) | ![Safari 关联的三个圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-apps.zh.png) |
+| ![滚轮设置](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-settings.zh.png) | ![动作库](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-library.zh.png) |
+| **鼠标设置** | **应用管理** |
+| ![前侧键与松手执行](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-mouse.zh.png) | ![Safari 关联的三个圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-apps.zh.png) |
 | **自定义宏** | **ChatGPT** |
-| ![复制并查找](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-macros.zh.png) | ![命令菜单扇区](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-chatgpt.zh.png) |
+| ![复制并查找](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-macros.zh.png) | ![命令菜单扇区](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-chatgpt.zh.png) |
 | **浅色主题** | **深色主题** |
-| ![浅色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-light.zh.png) | ![深色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/images/macos-dark.zh.png) |
+| ![浅色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-light.zh.png) | ![深色界面](https://raw.githubusercontent.com/charleszhang309/OrbitPad/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/images/macos-dark.zh.png) |
 
 </details>
 
-[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/0391cf5a01c97b969b6b5b97ad2a4a0222fb6315/macos/docs/STATUS.md)
+[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/83f22d3a960e8e6fd7d15241abb771af430717f6/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/83f22d3a960e8e6fd7d15241abb771af430717f6/macos/docs/STATUS.md)
 
 ## Windows 快速上手
 
