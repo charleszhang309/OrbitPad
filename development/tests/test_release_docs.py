@@ -7,7 +7,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'development'/'source'))
 import pad_updates
-from studio_words import EN
 
 
 class ReleaseDocs(unittest.TestCase):
@@ -25,15 +24,14 @@ class ReleaseDocs(unittest.TestCase):
                 self.assertIn(f']({asset}.sha256)', row)
                 for image in re.findall(r'!\[[^\]]*\]\((docs/images/[^)]+)\)', text):
                     self.assertTrue((ROOT/image).is_file(), image)
-                section = text.split('**Windows '+version+'**', 1)[1].split('**macOS ', 1)[0]
+                self.assertIn('](CHANGELOG.md)', text)
+                self.assertIn(f']({pad_updates.HOME}/releases)', text)
+                changelog = (ROOT/'CHANGELOG.md').read_text('utf8')
+                self.assertIn(f'[Windows {version}]({pad_updates.HOME}/releases/tag/v{version})', changelog)
                 self.assertTrue(pad_updates.NOTES)
-                for note in pad_updates.NOTES:
-                    self.assertIn('- '+(EN[note] if lang=='en' else note), section)
-                for note in pad_updates.PENDING:
-                    self.assertIn('- '+(EN[note] if lang=='en' else note), text)
                 row = next(line for line in text.splitlines() if line.startswith('| macOS '))
                 label, build = re.search(r'macOS ([\d.]+) .*? · (\d+)', row).groups()
-                self.assertRegex(text, rf'\*\*macOS {re.escape(label)} [^\n]+ · {build}\*\*')
+                self.assertIn(f'[macOS {label} · Build {build}]', changelog)
                 urls = re.findall(r'\((https://[^)]+\.dmg(?:\.sha256)?)\)',row)
                 self.assertEqual(len(urls),2)
                 self.assertIn('OrbitPad-'+label+'-',urls[0])

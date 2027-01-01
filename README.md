@@ -21,14 +21,22 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 
 On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
 
-## What's new
+[Changelog](CHANGELOG.md) · [All releases](https://github.com/charleszhang309/OrbitPad/releases)
 
-**Windows 0.6.0** · [Changelog](CHANGELOG.md)
+## What can you do with OrbitPad?
 
-- Choose from nine built-in templates or fetch Office and Adobe wheels from GitHub.
-- Manage templates per app. Updating or removing one keeps the original wheel and your edits.
-- Drop a JSON file to preview actions and colors, preserve Mac symbols and export a sanitized copy.
-- Fixed black menu corners, search resets during refresh and HTTPS startup failures in some Windows builds.
+Put everyday commands around your pointer and choose one by direction. Start with a global wheel, then give the apps you use most their own actions.
+
+| When you’re… | Try putting these on a wheel |
+| --- | --- |
+| Browsing the web | Switch tabs, reopen a closed tab or zoom the page |
+| Editing a document | Copy, paste plain text, find or undo |
+| Working in Excel | Switch sheets, run AutoSum or filter rows |
+| Repeating a task | Combine shortcuts into a macro and assign it to one segment |
+
+Keep related actions in the same place across apps. For example, point right to go forward and left to go back. If an app has several wheels, scroll while the menu is open to switch between them. Pause shortcuts from the Windows tray or the macOS menu bar.
+
+## Windows wheel guide
 
 ### Start with a template
 
@@ -42,11 +50,11 @@ Drop one wheel JSON file onto the editor to inspect its actions, including hidde
 
 ![Previewing a browser wheel with shared actions](docs/images/v06-preview.en.png)
 
-**Windows 0.5.1**
+### Adjust the appearance
 
-- Add wheel presets for ChatGPT Web, GitHub and Bilibili.
-- Choose a wheel by window title or class. Preview a window and turn it into a rule.
-- Optional site rules switch wheels by domain or subdomain in Chrome and Edge.
+In **Settings → Appearance**, choose a size, accent color and overall opacity. Try 85% to see the content underneath. Text and icons fade along with the wheel. Check the preview before saving.
+
+### Switch wheels by window or website
 
 On Windows, go to **Apps → Windows & sites**. Click **Identify window**, switch to your target within three seconds and return to preview the default wheel. Select a short, stable part of the title for your rule. Choose **Save & apply** to activate changes.
 
@@ -55,25 +63,6 @@ Fixed mouse bindings take priority. Otherwise, with app switching on, OrbitPad c
 **Site matching** is off by default. When enabled, a matching browser rule or a manual preview can read the visible address bar locally and extract the domain. If the address bar has focus or the lookup fails, OrbitPad falls back to window and app rules. It keeps no browsing history. Conditions you save are part of your private profile and backups.
 
 Under **Apps → Windows & sites → Site wheels**, select your presets, enable site matching and save. Edit them under Chrome or Edge in Wheel design. ChatGPT Web offers chat search and reasoning effort. On GitHub, use the file finder in a repository or the permalink shortcut on a file. On Bilibili, click the player before using playback controls. GitHub and Bilibili shortcuts need page focus outside text fields. Browser shortcuts may take precedence if the site has disabled or changed its bindings.
-
-**Windows 0.5.0**
-
-- Adjust system volume and app zoom, or create up to 12 custom scroll adjusters.
-- Add up to eight mouse triggers with their own app, wheel and gesture. Optionally keep short clicks on side and middle buttons.
-- Record a trigger, choose apps and practice safely in Quick start.
-- Preview and restore the last 10 saved profiles as drafts.
-- Exclude apps, pause shortcuts manually or pause automatically in full screen.
-- Discard stale input after reconnects, fit wheels to small screens and wait for editor startup before switching versions.
-
-**macOS 0.5.1 stable · 505**
-
-- Match windows and sites, preview a rule once and add wheels for ChatGPT Web, GitHub and Bilibili. Site matching is off by default.
-
-**macOS 0.5.0**
-
-- Practice in Getting Started. Preview the last 10 local snapshots and restore one as a draft before saving.
-- Add up to eight extra mouse triggers. Exclude apps, pause from the menu bar or pause automatically in native full screen.
-- Adjust volume and zoom or define up to 12 pairs of scroll actions.
 
 ## Compare platforms
 
