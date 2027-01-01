@@ -7,6 +7,7 @@ k=C.WinDLL('kernel32',use_last_error=True)
 u.GetForegroundWindow.restype=W.HWND
 u.GetShellWindow.restype=W.HWND
 u.GetClassNameW.argtypes=[W.HWND,W.LPWSTR,C.c_int]
+u.GetWindowTextW.argtypes=[W.HWND,W.LPWSTR,C.c_int]
 u.GetAncestor.argtypes=[W.HWND,W.UINT]
 u.GetAncestor.restype=W.HWND
 u.WindowFromPoint.argtypes=[W.POINT]
@@ -90,6 +91,12 @@ def window_class(hwnd):
     name=C.create_unicode_buffer(256)
     u.GetClassNameW(hwnd,name,len(name))
     return name.value
+
+def window_title(hwnd):
+    if not hwnd:return ''
+    text=C.create_unicode_buffer(4097)
+    size=u.GetWindowTextW(hwnd,text,len(text))
+    return text.value if 0<size<len(text)-1 else ''
 
 def window_app(target,kind=None):
     hwnd,pid=target

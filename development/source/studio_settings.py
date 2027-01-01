@@ -72,8 +72,10 @@ def restore(w):
     def load():
         cfg=model.read_doc(path,20*1024*1024)
         pf.validate(model.migrate(pf.validate(cfg)))
+        warning=tr('恢复后网站识别保持关闭，可在应用管理中开启。') if cfg.get('site_matching') and not w.cfg.get('site_matching') else ''
         if not confirm(w,'恢复配置',tr('请仅导入可信的个人备份。宏和动作可能打开程序或文件。恢复会替换当前草稿，设备总开关和实机键位保持不变。')+
-           '\n\n'+str(len(cfg['layers']))+' '+tr('个圆盘')+'  ·  '+str(len(cfg['macros']))+' '+tr('个宏'),'恢复到草稿'):return
+           '\n\n'+str(len(cfg['layers']))+' '+tr('个圆盘')+'  ·  '+str(len(cfg['macros']))+' '+tr('个宏')+
+           ('\n'+warning if warning else ''),'恢复到草稿'):return
         if w.draft.write:session.backup()
         w.draft.replace(cfg)
     w.change(load)
@@ -102,15 +104,18 @@ def history(w):
                               'This snapshot is invalid or unavailable. Choose another one.'))
             return
         rows=[(t('圆盘','Wheels'),'layers'),(t('应用规则','App rules'),'rules'),
+              (t('窗口与网站','Windows & sites'),'context_rules'),
               (t('宏','Macros'),'macros'),(t('自定义动作','Custom actions'),'custom_actions')]
         differences=[t('当前草稿  →  所选快照','Current draft  →  Selected snapshot'),'']
         for name,key in rows:
-            before,after=w.cfg[key],cfg[key]
+            before,after=w.cfg.get(key,[]),cfg.get(key,[])
             label=t('  ·  已变化','  ·  Changed') if before!=after else ''
             differences.append(f'{name}    {len(before)}  →  {len(after)}{label}')
         skip={'keyboard_enabled','mouse_enabled',*(key for _,key in rows)}
         changed=sum(1 for key in (w.cfg.keys()|cfg.keys())-skip if w.cfg.get(key)!=cfg.get(key))
         differences.append(t(f'其他设置差异    {changed} 项',f'Other settings changed    {changed}'))
+        if cfg.get('site_matching') and not w.cfg.get('site_matching'):
+            differences.append(tr('恢复后网站识别保持关闭，可在应用管理中开启。'))
         summary.setText('\n'.join(differences))
         candidate=cfg
         d.ok.setEnabled(True)

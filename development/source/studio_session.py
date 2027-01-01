@@ -133,6 +133,9 @@ class Draft:
         cfg=pf.validate(model.migrate(pf.validate(copy.deepcopy(obj))))
         # Immediate device switches are independent of the undo stack.
         for k in ('keyboard_enabled','mouse_enabled'):cfg[k]=self.base[k]
+        # A restored or imported file cannot grant address-bar access.
+        if cfg.get('site_matching') and not self.cfg.get('site_matching'):
+            cfg['site_matching']=False
         self.cfg=cfg
     def apply(self):
         self.cfg=self.save(self.cfg)

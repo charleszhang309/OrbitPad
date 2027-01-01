@@ -176,7 +176,7 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     tint=colors.get(center,ink)
     txt(CX,CY-11,layer[center][0],18,tint if contrast(tint)>110 else '#edf2ff',True,width=139)
     code=layer[center][1]
-    detail=catalog_actions.describe(cfg,code) if code.startswith(('OD:','OX:','OM:','OR:','OW:')) else hint(code)
+    detail=catalog_actions.describe(cfg,code) if code.startswith(('OS:','OD:','OX:','OM:','OR:','OW:')) else hint(code)
     if cfg.get('_return') and center=='5':detail='返回'
     txt(CX,CY+14,detail or '点击编辑分配',12,'#dce6ef',width=126)
     box((CX-48,CY+32,CX+48,CY+53),10,'#222f3a')

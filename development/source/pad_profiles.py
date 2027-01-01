@@ -81,6 +81,8 @@ def validate(cfg):
     import pad_actions,pad_catalog,studio_schema
     additional=pad_catalog.tokens(cfg)
     wheel_actions=pad_actions.catalog(cfg,False)|additional
+    import pad_web
+    wheel_actions.update(pad_web.ACTIONS)
     direct_actions=pad_actions.catalog(cfg,True)|additional
     taps=cfg.get('layer_taps',{})
     for ident,(name,action) in list(taps.items()):
@@ -244,6 +246,9 @@ def add_project_ring(cfg):
 
 def original(cfg,i,direct=False):
     import studio_schema as model
+    import pad_web
+    site=model.style(cfg,i).get('web_preset')
+    if site in pad_web.PRESETS and not direct:return pad_web.layout(site)
     template=model.style(cfg,i).get('template')
     if template in model.TEMPLATES:return model.template(None if direct else template)
     if names(cfg)[i]==PROJECT_TITLE:return project_keys()
@@ -277,6 +282,9 @@ def install(cfg,pack,verified=False):
 
 def remove_pack(cfg,pack):
     pack=next(item for item in cfg["packs"] if item["id"]==pack["id"])
+    removed={r['title'] for r in pack['profiles']}
+    if any(row['ring'] in removed for row in cfg.get('context_rules',())):
+        raise ValueError('请先移除引用此圆盘的窗口或网站规则')
     prev=names(cfg)
     import studio_schema as model
     linked={a:ids[:] for a,ids in cfg['extras'].items()}

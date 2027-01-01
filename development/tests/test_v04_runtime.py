@@ -146,6 +146,51 @@ class Runtime(unittest.TestCase):
             self.assertEqual(out.size,(404,404))
             self.assertEqual(out.getpixel((0,0))[3],0)
 
+    def test_context_selection_does_not_change_app_paging_or_keyboard_mode(self):
+        import pad_context as ctx
+        c=self.c
+        c.visible=False;c.meter=Mock();c.refresh_mode=Mock();c.present=Mock();c.position=Mock()
+        c.router.reserve_special=Mock();c.router.open_menu=Mock();c.place=Mock();c.width=404
+        c.cfg.update(global_follow=True,site_matching=True,
+                     context_rules=[ctx.rule('','domain','example.org','VS Code'),
+                                    ctx.rule('chrome','title','Doc','工作区')])
+        c.cfg['rules']['chrome']=[False,2]
+        c.cfg['extras']['chrome']=[1]
+        c.selected[('chrome','shared')]=1
+        target=(44,77)
+        self.fg.return_value=target
+        binding=dict(ring='Codex',button=1,mods=0,app='chrome')
+        c.mouse.extra=[binding]
+        with (patch.object(win,'window_app',return_value='Chrome'),
+              patch.object(win,'window_title',return_value='Doc') as title,
+              patch('pad_sites.current_host',return_value='a.example.org') as host):
+            c.open(target,mouse=True,binding=binding)
+            self.assertEqual(c.layer,0)
+            host.assert_not_called();title.assert_not_called()
+            for mouse in [True,False]:
+                c.visible=False
+                c.open(target,mouse=mouse)
+                self.assertEqual((c.app,c.layer,c.choices),('chrome',3,[3,2,1]))
+                c.switch_layer(2)
+                self.assertEqual(c.selected[('chrome','shared')],1)
+                self.assertFalse(pf.is_macro(c.cfg,c.app))
+            c.visible=False;host.return_value=''
+            c.open(target)
+            self.assertEqual(c.layer,4)
+            c.visible=False;title.return_value='Other'
+            c.open(target)
+            self.assertEqual(c.layer,1)
+            self.assertNotIn('example.org',str(c.selected))
+            c.visible=False
+            with patch.object(ctx,'observe',return_value=None):
+                c.open(target)
+            self.assertFalse(c.visible)
+            c.router.excluded_apps={'chrome'}
+            with patch.object(win,'exe',return_value='chrome'),patch.object(ctx,'observe') as lookup:
+                c.open(target)
+                self.assertFalse(c.visible)
+                lookup.assert_not_called()
+
     def test_desktop_and_explorer_are_distinct(self):
         c=self.c
         m.add_app(c.cfg,'explorer',4)

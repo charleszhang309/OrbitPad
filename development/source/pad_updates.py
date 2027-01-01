@@ -5,16 +5,13 @@ from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-VERSION='0.5.0'
+VERSION='0.5.1'
 NEXT_VERSION=''
 PENDING=[]
 NOTES=[
-    '新增滚轮调节器，支持系统音量、应用缩放及最多 12 个自定义调节器。',
-    '可添加最多 8 个鼠标触发器，分别选择应用、圆盘和打开方式。侧键和中键可保留短按原功能。',
-    '新手引导支持录入按键、选择应用和模拟练习。',
-    '自动保留最近 10 份旧配置，可预览并恢复到草稿。',
-    '可排除指定应用、手动暂停快捷操作或在全屏时自动暂停。',
-    '修复设备重连后误触发和小屏幕圆盘裁切，更新时等控制中心就绪再切换版本。',
+    '新增 ChatGPT 网页版、GitHub 和哔哩哔哩圆盘预设。',
+    '按窗口标题或窗口类名选择圆盘，支持从当前窗口预览并创建规则。',
+    '可选用 Chrome 和 Edge 网站规则，按域名或子域名切换圆盘。',
 ]
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO

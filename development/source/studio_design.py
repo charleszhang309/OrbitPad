@@ -86,7 +86,7 @@ def pick_action(w,button):
 
 def shortcut(w):
     old,token=pair(w)
-    if token.startswith(('OP:','OX:','OD:','OM:','OW:','OR:','LR:')):token=''
+    if token.startswith(('OS:','OP:','OX:','OD:','OM:','OW:','OR:','LR:')):token=''
     d=Form(w,'设置快捷键')
     name=field(tr(old) if old!='未分配' else '','动作名称');name.setMaxLength(12)
     record=KeyField(token)
@@ -137,7 +137,7 @@ def details(w):
     k=w.key
     index=w.idx
     direct=w.direct
-    hot=(token and not token.startswith(('OP:','OX:','OD:','OM:','OW:','OR:','LR:')))
+    hot=(token and not token.startswith(('OS:','OP:','OX:','OD:','OM:','OW:','OR:','LR:')))
     src=cat.icon_for(name,token) if direct else symbol(cfg,index,k)
     def rename(text):
         if not text.strip() or not text.isprintable():return
@@ -215,7 +215,7 @@ def rebuild_inspector(w):
         w.rebuild()
     clear(w.inspector.layout())
     detail=col((0,0,4,0),15)
-    if w.cfg['keyboard_enabled']:
+    if w.cfg['keyboard_enabled'] and (w.layout_open or w.idx in model.app_wheels(w.cfg,w.app)):
         add(w.inspector,Segment([(False,'功能编辑','sliders'),(True,'键盘布局','keyboard')],w.layout_open,layout))
     if w.layout_open:add(detail,keyboard(w),line())
     add(detail,details(w))
@@ -245,11 +245,11 @@ def design(w):
     w.canvas.picked.connect(pick_canvas)
     def assign_slot(k,token):
         w.direct=False
-        w.layout_open=w.idx not in model.app_wheels(w.cfg,w.app)
+        w.layout_open=w.layout_open and w.idx not in model.app_wheels(w.cfg,w.app)
         assign(w,k,token,as_direct=False)
     def swap(a,b):
         w.direct=False
-        w.layout_open=w.idx not in model.app_wheels(w.cfg,w.app)
+        w.layout_open=w.layout_open and w.idx not in model.app_wheels(w.cfg,w.app)
         w.key=b
         w.change(lambda:model.swap(cfg,w.idx,a,b))
     w.canvas.swapped.connect(swap)

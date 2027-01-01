@@ -31,6 +31,7 @@ class Studio(QMainWindow):
         self.ipc=ipc
         self.trial_paint=False
         self.page='design';self.tab='global'
+        self.app_tab='list'
         self.setWindowIcon(QIcon(str(ICON)))
         self.setWindowTitle('OrbitPad')
         self.recent=[];self.saved_state={}
@@ -92,7 +93,13 @@ class Studio(QMainWindow):
             self._current_theme=None
             QTimer.singleShot(0,self,self.rebuild)
     def shown_ids(self):
-        return model.app_wheels(self.cfg,self.app,'keyboard' if self.layout_open else 'mouse')
+        ids=model.app_wheels(self.cfg,self.app,'keyboard' if self.layout_open else 'mouse')
+        if not self.layout_open and self.app in ('chrome','msedge'):
+            for rule in self.cfg.get('context_rules',()):
+                if rule['mode'] in ('host','domain') and rule['app'] in ('',self.app):
+                    i=pf.names(self.cfg).index(rule['ring'])
+                    if i not in ids:ids.append(i)
+        return ids
     def normalize(self):
         if self.app not in self.cfg['rules']:self.app=model.GLOBAL
         if not self.cfg['keyboard_enabled']:self.layout_open=self.direct=False
@@ -107,6 +114,7 @@ class Studio(QMainWindow):
         if page!=self.page:
             self.filter_text=''
             self.category='全部'
+            if page=='apps':self.app_tab='list'
         self.page=page
         if tab:self.tab=tab
         self.rebuild(navigation=True)

@@ -215,6 +215,9 @@ def tokens(cfg):
     return values
 
 def describe(cfg,token):
+    if token.startswith('OS:'):
+        from pad_web import ACTIONS
+        return ACTIONS[token][2]
     if not token:return '未分配'
     if token.startswith(DIAL_USER):return cfg.get('adjusters',{}).get(token[len(DIAL_USER):],{}).get('name','失效引用')
     if token in BUILTINS:
@@ -231,6 +234,9 @@ def describe(cfg,token):
     return token
 
 def icon_for(label,token):
+    if token.startswith('OS:'):
+        from pad_web import ACTIONS
+        return ACTIONS[token][3]
     if token in BUILTINS:return BUILTINS[token][2]
     if token.startswith(DIAL_USER):return 'sliders'
     if token.startswith(('OR:','OW:','OP:L')):return 'layers'

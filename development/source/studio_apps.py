@@ -264,11 +264,19 @@ def edit_exclusions(w):
         w.change(lambda:w.cfg.update(excluded_apps=sorted(names)))
 
 def applications(w):
+    def select(tab):
+        w.app_tab=tab
+        w.rebuild(navigation=True)
+    tabs=Segment([('list','应用列表','panels-top-left'),('context','窗口与网站','globe')],w.app_tab,select)
+    tabs.setFixedWidth(365)
+    if w.app_tab=='context':
+        from studio_context import panel
+        return panel(w,tabs)
     cfg=w.cfg
     body=col(gap=14)
     def follow(v):w.change(lambda:cfg.update(global_follow=v))
-    add(body,add(card(16),setting('跟随前台应用',Switch(cfg['global_follow'],follow),
-                  '桌面和未分配的应用使用全局默认圆盘。关闭后，所有应用都使用全局默认。')))
+    add(body,add(row(),tabs,1,lab('跟随前台应用',14,'text',True),Switch(cfg['global_follow'],follow)),
+        muted('桌面和未分配的应用使用全局默认圆盘。关闭后，所有应用都使用全局默认。'))
     search=find_field('搜索应用、进程或圆盘')
     paused=set(cfg.get('excluded_apps',()))
     title=exclusion_text(w,'排除应用','Exclusions')+f' ({len(paused)})'

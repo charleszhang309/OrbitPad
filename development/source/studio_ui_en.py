@@ -415,3 +415,59 @@ EN.update({
     '提示词保留已有草稿。需要听写时请在键盘独立宏中绑定「按住听写」。':'Prompts protect existing drafts. Assign Hold to talk to a direct macro key for dictation.',
     '导入本地包':'Import pack','导出预设':'Export preset','已导出预设':'Preset exported',
 })
+
+EN.update({
+    '按窗口标题或窗口类名选择圆盘，支持从当前窗口预览并创建规则。':
+        'Choose a wheel by window title or class. Preview a window and turn it into a rule.',
+    '可选用 Chrome 和 Edge 网站规则，按域名或子域名切换圆盘。':
+        'Optional site rules switch wheels by domain or subdomain in Chrome and Edge.',
+    '应用列表':'Apps','窗口与网站':'Windows & sites','窗口规则':'Window rules','网站规则':'Site rules',
+    '标题包含':'Title contains','标题完全匹配':'Exact title','窗口类名':'Window class',
+    '仅此域名':'Exact domain','域名及子域名':'Include subdomains',
+    '请只填写域名，例如 github.com':'Enter a domain only, such as github.com.',
+    '窗口或网站规则无效':'Invalid window or site rule.',
+    '请检查匹配程序，网站仅支持 Chrome 和 Edge':'Check the process name. Site rules support Chrome and Edge only.',
+    '请填写 1–256 个字符的单行条件':'Enter 1–256 characters on a single line.',
+    '窗口和网站规则合计最多 128 条':'You can have up to 128 window and site rules in total.',
+    '请先移除引用此圆盘的窗口或网站规则':'Remove window or site rules that use this wheel first.',
+    '请先移除引用此应用的窗口或网站规则':'Remove window or site rules that use this app first.',
+    '已有相同的匹配条件，请编辑原规则':'This condition already exists. Edit the existing rule.',
+    '网站识别已关闭。可先创建规则，再打开网站识别。':'Site matching is off. You can create a rule now and enable it later.',
+    '填写标题中的关键词':'Enter part of a window title',
+    '应用进程':'App process','匹配条件':'Match','使用选中的标题片段':'Use selected title text',
+    '打开圆盘':'Wheel to open',
+    '只填写域名，不含路径。优先匹配列表上方的规则。':'Enter a domain without a path. The first matching site rule wins.',
+    '不区分大小写。标题可能含私人信息，建议只保留稳定的关键词。':
+        'Matching ignores case. Titles may contain private details. Use a short, consistent keyword.',
+    '添加网站':'Add site','添加窗口':'Add window','编辑规则':'Edit rule','启用规则':'Enable rule',
+    '移除规则':'Remove rule','圆盘和动作会保留。':'Your wheels and actions will stay intact.',
+    '例如，访问 github.com 时打开「编程开发」圆盘。':'For example, open a coding wheel on github.com.',
+    '例如，标题包含「预算」的 Excel 窗口打开「办公编辑」圆盘。':
+        'For example, use an editing wheel for Excel windows with “Budget” in the title.',
+    '已暂停':'Paused','请在倒计时结束前切到目标窗口':'Switch to another window before the countdown ends.',
+    '桌面使用全局默认圆盘':'The desktop uses the global wheel.',
+    '此窗口已暂停，未读取标题或网站':'Paused for this window. Its title and site were not read.',
+    '窗口已切换，请重试':'Focus changed. Try again.',
+    '应用规则':'App rule','未获得域名':'Domain unavailable',
+    '识别窗口':'Identify window','切到目标窗口':'Switch windows','匹配预览':'Match preview','清除预览':'Clear preview',
+    '点击后在 3 秒内切到目标窗口，返回这里查看草稿匹配的默认圆盘。':
+        'Switch windows within 3 seconds, then return to see the default wheel for your draft.',
+    '网站识别':'Site matching',
+    '网站圆盘':'Site wheels','ChatGPT 网页版':'ChatGPT Web','哔哩哔哩':'Bilibili','已有规则':'Rule exists',
+    '上传文件':'Attach file','搜索对话':'Search chats','快捷键列表':'Shortcuts',
+    '搜索 GitHub':'Search GitHub','查找文件':'Find file','永久链接':'Permalink',
+    '行级追溯':'Blame','网页编辑器':'Web editor','提高音量':'Volume up',
+    '降低音量':'Volume down','快进':'Seek forward','快退':'Seek back','全屏':'Full screen',
+    '弹幕开关':'Danmaku','请选择网站':'Select a site.',
+    '请确认网站识别已开启，并点击对应网页的非输入区域':'Enable site matching and click outside text fields on the matching site.',
+    '已有覆盖此网站的规则，请先检查现有规则':'An existing rule covers this site. Review it first.',
+    '添加独立圆盘和精确域名规则。已有规则和浏览器默认盘保持不变。':'Add separate wheels and exact domain rules. Existing rules and browser defaults stay intact.',
+    '请开启网站识别并保存。单字母操作前请先点网页空白处或播放器。':'Enable site matching and save. Click the page or player before using letter shortcuts.',
+    '新增 ChatGPT 网页版、GitHub 和哔哩哔哩圆盘预设。':'Add wheel presets for ChatGPT Web, GitHub and Bilibili.',
+    '恢复后网站识别保持关闭，可在应用管理中开启。':'Site matching will stay off. Enable it in Apps if needed.',
+    '仅在开盘或主动预览时读取 Chrome、Edge 地址栏以提取域名。窗口标题和网址不记入历史。':
+        'Reads the Chrome or Edge address bar for the domain only when opening a wheel or previewing a rule. No title or URL history.',
+    '网站 → 窗口 → 应用 → 全局默认。同组从上到下匹配。固定触发器优先，键盘模式不变。':
+        'Site → window → app → global. First match in each group wins. Fixed triggers take priority. Keyboard mode stays the same.',
+    '跟随前台应用已关闭，当前使用全局默认。':'App switching is off. The global wheel is active.',
+})

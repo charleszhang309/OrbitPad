@@ -12,6 +12,7 @@ import ctypes as C
 import hid
 
 import pad_routes,pad_actions,pad_runner,pad_adjust
+import pad_context
 import studio_schema as model
 import studio_session as session
 import studio_words
@@ -501,6 +502,12 @@ class Center:
         name=win.window_app(origin)
         if not name or self.router.excluded(origin):return
         if binding and (binding not in self.mouse.extra or binding['app'] not in ('',name.lower())):return
+        fixed=binding['ring'] if binding else ''
+        row=None
+        if not fixed and self.cfg.get('context_rules'):
+            window=pad_context.observe(self.cfg,origin,name.lower())
+            if window is None or win.foreground()!=origin or self.router.excluded(origin):return
+            row=pad_context.match(self.cfg,window)
         self.meter.hide()
         self.finish_dial()
         self.target=target
@@ -511,16 +518,19 @@ class Center:
         device='mouse' if mouse else 'keyboard'
         group=self.app if self.cfg.get('global_follow',True) and self.app in self.cfg.get('rules',{}) else model.GLOBAL
         self.bank_key=(group,device if group in self.cfg.get('keyboard_rings',{}) else 'shared')
-        self.choices=pf.rings(self.cfg,self.app,device)
+        self.choices,start=pad_context.start_wheel(self.cfg,self.app,device,row,fixed)
         self.layer=(self.choices[0] if group==model.GLOBAL and self.cfg.get('global_follow',True)
                     else self.selected.get(self.selection_key(),self.choices[0]))
-        if binding and binding['ring']:
+        if fixed:
             # A fixed trigger selects a starting wheel without changing the
             # app's normal selection, including after paging with the wheel.
             self.bank_key=(group,'trigger',binding['button'],binding['mods'],binding['app'])
-            self.layer=pf.names(self.cfg).index(binding['ring'])
-            if self.layer not in self.choices:
-                self.choices=[self.layer,*self.choices[:5]]
+        elif row:
+            # No app, domain or title retained when paging a contextual wheel.
+            self.bank_key=('context',)
+        if start is not None:
+            self.layer=start
+            self.selected[self.bank_key]=start
         self.sub_parent=None
         self.scroll_pointer=None
         if self.layer not in self.choices:self.layer=self.choices[0]
@@ -762,6 +772,11 @@ class Center:
                     self.root.after(25,commit);return
                 self.busy=False;self.notice('请先松开修饰键');return
             self.busy=False
+            if shortcut.startswith('OS:'):
+                import pad_web
+                if not pad_web.execute(self.cfg,target,shortcut):
+                    self.notice(tr('请确认网站识别已开启，并点击对应网页的非输入区域'))
+                return
             if shortcut.startswith('OD:dial_'):
                 self.start_adjuster(target,shortcut)
                 return

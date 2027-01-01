@@ -142,6 +142,8 @@ def add_app(cfg,name,index=None):
 
 def remove_app(cfg,app):
     if app==GLOBAL:raise ValueError('不能删除全局默认')
+    if any(row['app']==app for row in cfg.get('context_rules',())):
+        raise ValueError('请先移除引用此应用的窗口或网站规则')
     if any(row['app']==app for row in cfg.get('mouse_triggers',[])):
         raise ValueError('请先移除引用此应用的鼠标触发器')
     if app in cfg.get('implicit_apps',[]):cfg['implicit_apps'].remove(app)
@@ -244,6 +246,8 @@ def validate_children(cfg):
             if dest==parent or edges[dest]:raise ValueError('子圆盘只支持两级，不能循环或继续嵌套')
 
 def validate(cfg):
+    import pad_context
+    pad_context.validate(cfg)
     cat.validate(cfg)
     validate_children(cfg)
     for row in cfg.get('mouse_triggers',[]):
@@ -265,6 +269,10 @@ def validate(cfg):
     if any(cfg.get(k) not in (-1,1) for k in ('wheel_direction','encoder_direction')):
         raise ValueError('滚轮方向无效')
     for k,v in cfg['wheel_style'].items():
+        if isinstance(v,dict) and 'web_preset' in v:
+            import pad_web
+            if not isinstance(v['web_preset'],str) or v['web_preset'] not in pad_web.PRESETS:
+                raise ValueError('外观无效')
         if not isinstance(v,dict) or v.get('count',8) not in COUNTS:raise ValueError('扇区数量无效')
         if 'label' in v:cat.name_of(v['label'],14)
         if 'template' in v and v['template'] not in TEMPLATES:raise ValueError('外观无效')
@@ -286,6 +294,8 @@ def validate(cfg):
 def remove_wheel(cfg,index):
     """Remove a detached user wheel by identity and repair numeric references."""
     name=pf.names(cfg)[index]
+    if any(row['ring']==name for row in cfg.get('context_rules',())):
+        raise ValueError('请先移除引用此圆盘的窗口或网站规则')
     if any(row['ring']==name for row in cfg.get('mouse_triggers',[])):
         raise ValueError('请先移除引用此圆盘的鼠标触发器')
     if index<6 or name in [row['title'] for pack in cfg['packs'] for row in pack['profiles']]:
@@ -306,10 +316,12 @@ def public_wheel(cfg,index):
     """Portable, inert wheel. No executable targets, personal prompts, macros or direct keys."""
     slots=copy.deepcopy(cfg['layers'][index])
     for _,token in slots.values():
-        if token.startswith(('OP:','OM:','OX:','OR:','OW:','LR:','OD:dial_')):
+        if token.startswith(('OS:','OP:','OM:','OX:','OR:','OW:','LR:','OD:dial_')):
             raise ValueError('此圆盘含本地动作，请使用设置中的完整备份')
+    public_style=copy.deepcopy(style(cfg,index))
+    public_style.pop('web_preset',None)
     return dict(format='orbitpad-wheel-1',name=title(cfg,index),slots=slots,
-                style=copy.deepcopy(style(cfg,index)),icons=cfg['icons'].get(pf.names(cfg)[index],{}))
+                style=public_style,icons=cfg['icons'].get(pf.names(cfg)[index],{}))
 
 def import_wheel(cfg,app,doc):
     if not isinstance(doc,dict) or doc.get('format')!='orbitpad-wheel-1':raise ValueError('文件不是可用的圆盘')
