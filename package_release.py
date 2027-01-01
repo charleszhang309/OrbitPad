@@ -1,6 +1,6 @@
 from pathlib import Path
 from importlib import metadata
-import sys,shutil
+import sys,shutil,re
 root=Path(__file__).resolve().parent
 folder=root/'dist/OrbitPad'
 licenses=folder/'notices'
@@ -24,9 +24,12 @@ for doc in ['hardware.md','third-party.md']:
     if path.exists():
         (folder/'docs').mkdir(exist_ok=True)
         shutil.copy2(path,folder/'docs'/doc)
-for path in (root/'docs'/'images').glob('v0[456]-*'):
-    (folder/'docs'/'images').mkdir(parents=True,exist_ok=True)
-    shutil.copy2(path,folder/'docs'/'images'/path.name)
+for readme in ('README.md','README.zh-CN.md'):
+    for image in re.findall(r'\]\((docs/images/[^)]+)\)',(root/readme).read_text('utf8')):
+        if not re.fullmatch(r'docs/images/[\w.-]+\.(?:png|gif|jpg|webp|mp4)',image):
+            raise ValueError(f'Unsupported local image in {readme}: {image}')
+        (folder/'docs'/'images').mkdir(parents=True,exist_ok=True)
+        shutil.copy2(root/image,folder/image)
 # Both of pystray's standard v3 license texts also accompany Qt and PySide.
 for origin,name in [('pystray-COPYING.LGPL','LGPL-3.0.txt'),('pystray-COPYING','GPL-3.0.txt')]:
     shutil.copyfile(licenses/origin,licenses/name)
