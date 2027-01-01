@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.5.1",
+      "build": 505,
+      "channel": "stable",
+      "arch": "arm64",
+      "commit": "1e29c0de4e9ad5a7b51affbf1806f304b8dd79a3",
+      "filename": "OrbitPad-0.5.1-macos-arm64.dmg",
+      "size": 2056704,
+      "sha256": "1c8d2ce541ca9356a15f0835207763a7bb617c9f97ec7afedcc08e231798d9da",
+      "zh": "新增窗口与网站规则、识别预览及 ChatGPT 网页版、GitHub、哔哩哔哩圆盘。网站识别默认关闭。Apple 芯片，macOS 14 起。本地自签名，未公证。请备份后手动安装。",
+      "en": "Window and site rules, one-shot previews and optional ChatGPT Web, GitHub and Bilibili wheels. Site matching defaults to off. Apple silicon, macOS 14+. Self-signed, unnotarized. Back up and install manually."
+    },
+    {
+      "platform": "macos",
       "version": "0.5.0",
       "build": 503,
       "channel": "stable",
