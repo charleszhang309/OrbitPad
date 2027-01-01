@@ -1,5 +1,19 @@
 # OrbitPad for macOS
 
+## 0.5.1 Development · 开发版 · Build 504
+
+「应用管理 → 窗口与网站」可按标题包含、完整标题、窗口类型、精确域名或域名及子域名选择首盘。开启跟随前台应用后，固定触发器优先，其次按网站、窗口、应用、全局匹配。每组从上到下取第一条启用的规则，共 128 条。只改变当次首盘。
+
+1. 点「识别窗口」，在 3 秒内切到目标窗口。返回后选中标题片段，或用窗口类型、域名建规则。标题条件默认留空。可随时取消或清除，预览 60 秒后清除。
+2. 点「网站圆盘」选择 ChatGPT 网页版、GitHub 或哔哩哔哩。已有覆盖规则会阻止重复安装。点规则中的圆盘名称可编辑。手动开启「网站识别」，再保存并应用。
+3. Safari、Chrome、Edge 需提供可验证的辅助功能焦点。请先点网页空白处。无需浏览器扩展或自动化权限。识别失败时回退，网站动作取消。
+
+In **Applications → Windows & sites**, enable Follow frontmost app. A fixed trigger wins, followed by site, window, app and global rules. Within a group the first enabled match wins. Up to 128 rules can change the initial wheel without reordering app wheels.
+
+Choose Identify window and switch within three seconds. Select a title fragment, use the window type or create a domain rule. The title field starts blank. Cancel or clear at any time. The preview expires after 60 seconds. Install ChatGPT Web, GitHub or Bilibili from Site wheels, enable site matching separately and Save & Apply. Click a wheel name to edit. Safari, Chrome and Edge must expose page focus through Accessibility. Click a neutral area first. No extension or Automation permission is required.
+
+[中文界面](docs/images/macos-context.zh.png) · [English UI](docs/images/macos-context.en.png) · [兼容性 / Compatibility](docs/CROSS-PLATFORM.md) · [安装与恢复 / Installation and recovery](docs/UPDATES.md)
+
 ## 0.5.0 Stable · 正式版 · Build 503
 
 [下载 503 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)
@@ -75,7 +89,7 @@ shasum -a 256 OrbitPad-0.4.0-macOS-preview-arm64.dmg
 
 ## 应用绑定
 
-在目标应用窗口中呼出圆盘。「跟随前台应用切换」默认开启。Chrome 和 Safari 的首盘为「浏览器」，访达文件夹用「文件管理」，文本编辑用「编辑」。其他应用、访达桌面和无窗口状态使用「全局默认 → 常用操作」。网页按浏览器匹配。匹配过程不读取网页地址、窗口标题或聊天内容。
+在目标应用窗口中呼出圆盘。「跟随前台应用切换」默认开启。Chrome 和 Safari 的首盘为「浏览器」，访达文件夹用「文件管理」，文本编辑用「编辑」。其他应用、访达桌面和无窗口状态使用「全局默认 → 常用操作」。未设置窗口和网站规则时，网页按浏览器匹配。窗口规则按需读取标题或类型。网站识别默认关闭，不读取聊天正文。
 
 ### ChatGPT / Codex · Build 410
 

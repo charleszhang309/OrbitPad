@@ -1,5 +1,11 @@
 # OrbitPad 跨平台圆盘与配置
 
+## 0.5.1 · 窗口与网站 / Windows and sites
+
+Mac 配置沿用 schema 4，缺失的 `context_rules` 和 `site_matching` 分别视为空数组和关闭。应用用 Bundle ID，窗口类型用 AXSubrole 或 AXRole，圆盘引用本机 ID。网站预设的 `web_preset` 仅在本机生效。显式域名规则优先于哔哩哔哩预设的裸域名回退。含 `OS:` 动作的圆盘不能共享。
+
+Mac schema 4 defaults to no context rules and site recognition off. App identifiers, window types and wheel IDs are platform specific. Import and restore cannot enable site recognition from an off state. Explicit domains take precedence over the Bilibili preset alias. Neither site actions nor preset metadata extend `orbitpad-wheel-1`.
+
 ## 0.5.0 本地扩展
 
 公共格式仍为 `orbitpad-wheel-1`。鼠标绑定、暂停设置、排除列表和调节器定义仅保存在 Mac 配置。含 `OD:dial_volume`、`OD:dial_zoom` 或 `OD:dial_user_*` 的扇区（包括隐藏位置）阻止整盘导出。

@@ -1,5 +1,11 @@
 # macOS 更新与恢复
 
+## 0.5.1 Development · Build 504
+
+本地开发版未加入更新清单。运行前退出旧版，保留 503 应用和整份配置目录副本。开发版与正式版使用相同应用标识和配置路径。单独运行构建目录中的应用，核对辅助功能和输入监控。回退时先退出开发版，另存新配置，再恢复 503 应用和升级前配置。旧版无法识别网站动作。
+
+Build 504 is local and absent from the update feed. Quit 503 and retain the app and a copy of the entire configuration directory before opening the build separately. Both use the same app ID and settings path. Check Accessibility and Input Monitoring. To roll back, quit the development build, keep a copy of its settings, then restore 503 and the matching pre-upgrade profile. Older builds cannot process site actions.
+
 Build 503 是 0.5.0 正式版，正式与预览渠道均可从 410、500、501 和 502 检测更新。继续使用仅限 Mac 的 DMG 检查流程，Windows ZIP 不参与更新。
 
 ## 当前行为

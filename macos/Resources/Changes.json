@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.1",
+    "build": 504,
+    "channel": "development",
+    "changes": [
+      ["new", "按窗口标题、类型或域名选择首盘，支持倒计时识别和规则预览。", "Choose the initial wheel by window title, type or domain. Identify a window and preview matching rules."],
+      ["new", "可安装 ChatGPT 网页版、GitHub 和哔哩哔哩圆盘。网站识别默认关闭。", "Install ChatGPT Web, GitHub and Bilibili wheels. Site matching is off by default."],
+      ["known", "须由浏览器提供可验证的网页焦点。推理强度快捷键仍待实测。", "Requires verifiable browser page focus. The thinking effort shortcut still needs live verification."]
+    ]
+  },
+  {
     "version": "0.5.0",
     "build": 503,
     "channel": "stable",

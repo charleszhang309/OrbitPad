@@ -5,7 +5,17 @@ struct AppsPage: View {
     @State private var query = ""
     private var l: Language { studio.l }
     private var ids: [Int] { studio.p.indices(studio.app) }
+    @State var context = false
     var body: some View {
+        VStack(alignment:.leading,spacing:14) {
+            Picker("",selection:$context) {
+                Text(l("应用列表","Apps")).tag(false)
+                Text(l("窗口与网站","Windows & sites")).tag(true)
+            }.labelsHidden().pickerStyle(.segmented).frame(width:330)
+            if context { ContextPage() } else { applications }
+        }
+    }
+    private var applications: some View {
         HStack(alignment:.top,spacing:15) {
             Surface(14) {
                 VStack(spacing:12) {
@@ -46,7 +56,12 @@ struct AppsPage: View {
                             GlyphButton("trash",l("移除规则","Remove Rule")) {
                                 let id = studio.app
                                 if studio.confirm(l("移除这条应用规则？","Remove this rule?"),l("移除","Remove"),info:l("圆盘和动作会保留。","All wheels and actions are kept.")) {
-                                    studio.change { $0.removeApp(id) }
+                                    studio.change { p in
+                                        guard !p.context_rules.contains(where:{ $0.app == id }) else {
+                                            throw Problem("请先移除引用此应用的窗口或网站规则。","Remove window or site rules for this app first.")
+                                        }
+                                        p.removeApp(id)
+                                    }
                                 }
                             }
                         }

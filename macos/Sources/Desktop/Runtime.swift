@@ -32,6 +32,8 @@ final class Runtime: NSObject, ObservableObject {
     private var scrollOpenedAt = -Double.infinity
     private var pressPoint = CGPoint.zero
     private var app = Layout.global
+    private var pendingWeb = false
+    private var contextual = false
     private var choices = [0]
     private var index = 0
     private var parent: Int?
@@ -245,8 +247,9 @@ final class Runtime: NSObject, ObservableObject {
         intercepted.remove(code)
         guard hasActivity else{return false}
         if code == 53 { intercepted.insert(code);cancel(Problem.stopped); return true }
+        if pendingWeb { cancel(); return false }
         if replay != nil { replay = nil }
-        guard profile.keyboard_enabled, gesture.isOpen, event.flags.orbitBits == 0 else { return false }
+        guard profile.keyboard_enabled, gesture.isOpen, selection != nil, event.flags.orbitBits == 0 else { return false }
         if code == 123 || code == 124 { intercepted.insert(code);cycle(code == 123 ? -1 : 1,at:previousPoint); return true }
         if code == 125 || code == 126 {
             intercepted.insert(code)
@@ -274,6 +277,10 @@ final class Runtime: NSObject, ObservableObject {
 
     private func handleMouse(_ type: CGEventType, _ event: CGEvent) -> Bool {
         if event.getIntegerValueField(.eventSourceUserData) == MouseReplay.marker { return false }
+        if pendingWeb && [.leftMouseDown,.rightMouseDown,.otherMouseDown,.scrollWheel].contains(type) {
+            cancel()
+            return false
+        }
         if let replay, type == .scrollWheel || type == .otherMouseDown || type == .leftMouseDown ||
             type == .rightMouseDown || event.flags.orbitBits != 0 || !replay.press.near(event.location) {
             self.replay = nil
@@ -349,7 +356,7 @@ final class Runtime: NSObject, ObservableObject {
             }
             let effect = gesture.down(button,modifiers:mods,at:now,profile:gestureProfile,allowed:allowed)
             if button==0, gesture.isOpen, parent==nil, effect == .confirm || effect == .consume,
-               profile.centerSlot(index), selection?.geometry.inCenter(event.appKitPoint)==true {
+               selection?.geometry.inCenter(event.appKitPoint)==true, profile.centerSlot(index) {
                 choose("5")
                 return true
             }
@@ -400,6 +407,7 @@ final class Runtime: NSObject, ObservableObject {
         guard profile.mouse_enabled, profile.wheel_enabled, let (direction,delta,continuous) = event.orbitScroll else { return false }
         let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase) != 0
         if gesture.isOpen {
+            guard selection != nil else { return true }
             guard profile.mouse_wheel != .off, direction == .down || direction == .up else { return false }
             if momentum || now-scrollOpenedAt < 0.28 { return true }
             let step = scroll.feed(delta,continuous:continuous,now:now) * profile.wheel_direction
@@ -420,22 +428,40 @@ final class Runtime: NSObject, ObservableObject {
     }
 
     private func open(at point: CGPoint) {
-        guard let target, !blocked(target), target.isCurrent(),
-              let screen = NSScreen.screens.first(where:{ $0.frame.contains(point) }) ?? NSScreen.main
-              else { cancel(Problem.target); return }
-        guard armKeys() else { cancel(Problem.permission); return }
+        guard let target, !blocked(target), target.isCurrent() else { cancel(.target); return }
+        guard armKeys() else { cancel(.permission); return }
         replay = nil
+        previousPoint = point
+        let fixed = activeMouse?.wheel ?? ""
+        let rows = fixed.isEmpty && target.hasWindow ? profile.candidates(target.bundle) : []
+        guard !rows.isEmpty else { present(at:point,target:target,fixed:fixed,match:nil); return }
+        watchFocus()
+        let id = generation
+        let title = rows.contains { $0.mode == .contains || $0.mode == .title }
+        let site = rows.contains { $0.mode.site }
+        DispatchQueue.global(qos:.userInitiated).async { [self] in
+            let sample = ContextProbe.read(pid:target.pid,title:title,site:site,pageOnly:false,
+                                           timeout:0.12,expected:target.window)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.generation == id, self.gesture.isOpen else { return }
+                guard target.isCurrent(), !self.blocked(target) else { self.cancel(.target); return }
+                let row = sample.flatMap {
+                    self.profile.matching(target.bundle,title:$0.title,kind:$0.kind,host:$0.host)
+                }
+                self.present(at:point,target:target,fixed:fixed,match:row)
+            }
+        }
+    }
+    private func present(at point: CGPoint, target: Target, fixed: String, match: ContextRule?) {
+        guard let screen = NSScreen.screens.first(where:{ $0.frame.contains(point) }) ?? NSScreen.main
+            else { cancel(.target); return }
         app = profile.group(bundle:target.bundle,hasWindow:target.hasWindow)
-        choices = profile.indices(app)
-        index = choices[0]
-        if let wheel = activeMouse?.wheel, !wheel.isEmpty {
-            guard let fixed = profile.titles.firstIndex(of:wheel) else { cancel(Problem.missing); return }
-            index = fixed
-            if !choices.contains(fixed) { choices = [fixed] + choices.prefix(5) }
-        } else if app != Layout.global, let last = remembered[app], choices.contains(last) { index = last }
-        parent = nil; previousPoint = point
+        contextual = match != nil
+        (choices,index) = profile.startWheel(group:app,fixed:fixed,match:match,last:remembered[app])
+        parent = nil
         selection = Selection(geometry:DiscGeometry.placed(at:point,in:screen.visibleFrame,scale:profile.scale))
         scroll = ScrollAccumulator()
+        selection?.point(previousPoint,count:profile.style(index).count)
         watchFocus()
         paint()
     }
@@ -462,7 +488,7 @@ final class Runtime: NSObject, ObservableObject {
     private func switchTo(_ i: Int, at point: CGPoint, remember: Bool = true) {
         guard let geometry = selection?.geometry else { return }
         index = i; previousPoint=point
-        if remember && activeMouse?.wheel.isEmpty != false && choices.contains(i) { remembered[app] = i }
+        if remember && !contextual && activeMouse?.wheel.isEmpty != false && choices.contains(i) { remembered[app] = i }
         selection = Selection(geometry:geometry)
         selection?.point(point,count:profile.style(i).count)
         paint()
@@ -503,6 +529,25 @@ final class Runtime: NSObject, ObservableObject {
             return
         }
         guard !token.isEmpty else { cancel(); return }
+        if let web = WebWheel.catalog[token] {
+            guard profile.site_matching, SiteHost.browsers.contains(target.bundle), target.hasWindow else {
+                cancel(.website); return
+            }
+            hide()
+            pendingWeb = true
+            dispatchAction(target:target) {
+                try await Output.waitForModifiers(target)
+                let deadline = self.now + 0.22
+                let host = await Task.detached(priority:.userInitiated) {
+                    ContextProbe.read(pid:target.pid,title:false,site:true,pageOnly:web.wheel != .chat,
+                                      timeout:0.20,expected:target.window)?.host
+                }.value
+                guard self.now < deadline, let host, SiteHost.matches(web.wheel.rawValue,host), !self.blocked(target)
+                    else { throw Problem.website }
+                try Output.pair(web.action.code,flags:.orbit(web.action.bits),target:target)
+            }
+            return
+        }
         if profile.dial(token) != nil { beginDial(token,target:target); return }
         do {
             let plan = try profile.plan(for:token)
@@ -564,6 +609,11 @@ final class Runtime: NSObject, ObservableObject {
         } catch {notify((error as? Problem ?? .unsupported).message(l))}
     }
     private func execute(_ plan: Plan, target: Target) {
+        dispatchAction(target:target) {
+            try await Output.run(plan,target:target, pauseFullscreen:self.profile.pauseFullscreen)
+        }
+    }
+    private func dispatchAction(target: Target, action: @escaping @MainActor () async throws -> Void) {
         generation &+= 1
         let id = generation
         watchFocus()
@@ -572,7 +622,7 @@ final class Runtime: NSObject, ObservableObject {
             do {
                 try await Task.sleep(nanoseconds:35_000_000)
                 guard self.generation == id, !self.blocked(target) else { throw Problem.target }
-                try await Output.run(plan,target:target, pauseFullscreen:self.profile.pauseFullscreen)
+                try await action()
                 guard self.generation == id else { return }
                 let showResult = self.testing
                 self.cancel(keepLayer:true)
@@ -595,6 +645,7 @@ final class Runtime: NSObject, ObservableObject {
         dials.stop()
         if !keepLayer {assistant.reset()}
         let hadTask = task != nil || testing
+        pendingWeb = false
         task?.cancel(); task = nil
         if testing { testing = false }
         countdown = nil; target = nil; hide()
@@ -631,4 +682,9 @@ final class Runtime: NSObject, ObservableObject {
             if self?.message == text { self?.message = "" }
         }
     }
+}
+
+
+private extension Problem {
+    static let website = Problem("请开启网站识别，并点击对应网页的非输入区域。","Enable site matching and click outside text fields on the correct site.")
 }

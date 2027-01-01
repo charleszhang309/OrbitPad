@@ -21,7 +21,7 @@ enum ProfileCodec {
                 for (k,v) in defaults where root[k] == nil { root[k] = v }
                 root["schema_version"] = 4
             }
-            let extensions = ["prompts","assistant","managed","dials","mouseExtras","keepShortClick","excludedApps","pauseFullscreen","pauseShortcut"]
+            let extensions = ["context_rules","site_matching","prompts","assistant","managed","dials","mouseExtras","keepShortClick","excludedApps","pauseFullscreen","pauseShortcut"]
             let missing = extensions.filter {root[$0] == nil}
             if !missing.isEmpty {
                 let defaults=try object(JSONEncoder().encode(PadFields()))
@@ -70,6 +70,7 @@ enum ProfileCodec {
             let ids = ["Codex","编辑","浏览器","VS Code","工作区","自定义"] + titles
             let count = (root["theme"] as? [String:Any])?["count"] as? Int ?? 8
             guard ids.contains(global), Set(ids).count == rows.count else { throw Problem.invalid }
+            p.context_rules = []; p.site_matching = false
             p.titles = ids; p.layers = []; p.wheel_style = [:]; p.icons = [:]
             p.custom_actions = [:]; p.macros = [:]; p.global_ring = global
             p.dials=[:]; p.mouseExtras=[]; p.managed=[:]; p.assistant = .defaults; p.prompts = .defaults
@@ -290,7 +291,9 @@ struct Draft {
         try imported.validate()
         let mouse = base.mouse_enabled, keyboard = base.keyboard_enabled
         change(recovery:recovery) {
+            let optIn = $0.site_matching
             $0 = imported
+            $0.site_matching = optIn && imported.site_matching
             $0.mouse_enabled = mouse
             $0.keyboard_enabled = keyboard
         }

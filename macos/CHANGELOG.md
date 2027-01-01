@@ -1,5 +1,11 @@
 # OrbitPad · macOS
 
+## 0.5.1 Development · 开发版 · Build 504
+
+新增窗口和网站规则、一次性识别预览、三款可编辑网站圆盘。网站动作执行前复核焦点和域名。哔哩哔哩预设兼容省略 www 的地址，右上与圆心均使用一次空格。
+
+Adds window and site rules, one-shot previews and three editable site wheels. Site actions recheck focus and domain. The Bilibili preset accepts either spelling with or without www. Both upper right and center send Space once.
+
 ## 0.5.0 Stable · 正式版 · Build 503
 
 [下载 503 · Download for Apple silicon](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256)

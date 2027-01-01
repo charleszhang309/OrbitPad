@@ -40,7 +40,7 @@ struct DesignPage: View {
             }
             Image(systemName:"chevron.forward").foregroundStyle(.tertiary).font(.caption)
             Menu {
-                ForEach(studio.p.indices(studio.app),id:\.self) { i in
+                ForEach(studio.p.designIndices(studio.app),id:\.self) { i in
                     Button { studio.select(wheel:i) } label: {
                         if i == studio.index { Label(studio.p.title(i),systemImage:"checkmark") }
                         else { Text(studio.p.title(i)) }
@@ -98,12 +98,12 @@ struct DesignPage: View {
             let side = max(1,min(geo.size.width-24,geo.size.height-24,560))
             let center = CGPoint(x:geo.size.width/2,y:geo.size.height/2)
             let geometry = DiscGeometry(center:center,radius:side/2,origin:center)
-            let ids = studio.p.indices(studio.app)
+            let ids = studio.p.designIndices(studio.app)
             ZStack {
                 RoundedRectangle(cornerRadius:13).fill(Color(nsColor:.windowBackgroundColor).opacity(0.8))
                 DotField()
                 WheelFace(profile:studio.p,index:studio.index,app:studio.app,selected:studio.key,hover:hover,
-                          page:ids.firstIndex(of:studio.index) ?? 0,pages:ids.count)
+                          page:ids.firstIndex(of:studio.index) ?? 0,pages:ids.count > 6 ? 0 : ids.count)
                     .frame(width:side,height:side).allowsHitTesting(false)
                 if let dragging {
                     Text(studio.p.label(studio.index,dragging)).font(.caption.bold()).padding(8).background(.regularMaterial,in:Capsule())
@@ -136,7 +136,7 @@ struct DesignPage: View {
     }
     private var footer: some View {
         let l = studio.l
-        let ids = studio.p.indices(studio.app)
+        let ids = studio.p.designIndices(studio.app)
         return HStack(spacing:7) {
             Button { studio.runtime.isolate(true); practice = true } label: { Label(l("练习","Practice"),systemImage:"play.circle") }
             Text(l("点击编辑，拖动交换","Click to edit · Drag to swap")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -206,7 +206,7 @@ struct Inspector: View {
                             }.controlSize(.small)
                         }
                     }
-                    if studio.p.keyboard_enabled { Divider(); keyboardLayout }
+                    if studio.p.keyboard_enabled && studio.p.indices(studio.app).contains(studio.index) { Divider(); keyboardLayout }
                 }.padding(.trailing,2).padding(.bottom,4)
             }
         }
@@ -215,6 +215,16 @@ struct Inspector: View {
         let l = studio.l
         let p = studio.p
         return Menu {
+            Menu(l("网站动作","Site actions")) {
+                ForEach(WebWheel.allCases,id:\.self) { wheel in
+                    Menu(wheel.name(l)) {
+                        ForEach(WebWheel.keys,id:\.self) { key in
+                            let token = wheel.token(key)
+                            Button { studio.assign(token) } label: { Label(p.name(token),systemImage:p.icon(token)) }
+                        }
+                    }
+                }
+            }
             Menu("ChatGPT / Codex") {
                 ForEach(ChatCommand.list) { c in
                     Button { studio.assign(c.token) } label: { Label(c.name(l),systemImage:c.icon) }.disabled(c.disabled)

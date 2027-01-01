@@ -155,16 +155,16 @@ final class Studio: ObservableObject {
         key = p.keys(index)[0]
     }
     func select(wheel i: Int) {
-        guard p.indices(app).contains(i) else { return }
+        guard p.designIndices(app).contains(i) else { return }
         index = i; lastWheel[app] = p.titles[i]; key = p.keys(i)[0]
     }
     func advance(_ step: Int) {
-        let ids = p.indices(app)
+        let ids = p.designIndices(app)
         select(wheel:ids[((ids.firstIndex(of:index) ?? 0)+step+ids.count)%ids.count])
     }
     func normalize() {
         if app != Layout.global && p.rules[app] == nil { app = Layout.global }
-        if !p.indices(app).contains(index) { index = p.indices(app)[0] }
+        if !p.designIndices(app).contains(index) { index = p.indices(app)[0] }
         if !p.editableKeys(index).contains(key) { key = p.keys(index)[0] }
         if !p.keyboard_enabled { layout = false }
         if p.macros[macroID] == nil { macroID = p.macros.keys.sorted().first ?? "" }

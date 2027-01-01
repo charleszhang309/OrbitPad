@@ -1,4 +1,14 @@
-# OrbitPad macOS · 0.5.0 Stable
+# OrbitPad macOS
+
+## 0.5.1 Development · Build 504
+
+对照 Windows v0.5.1。辅助功能读取当前窗口的 AXSubrole，缺失时使用 AXRole。只在开盘、主动预览及网站动作前按需读取网页区域的 AXURL 并提取域名。无历史记录，不保存完整网址、表单值或预览。仅用户确认的规则写入配置和快照。
+
+Safari、Google Chrome、Microsoft Edge 的支持取决于辅助功能树。地址栏、嵌套网页、权限不足和超时都可能导致无法识别。GitHub 和哔哩哔哩在输入框、按钮、链接或焦点不明时取消动作。网页键位可能随网站版本、账号和输入布局变化。Build 504 的 ChatGPT、GitHub 和哔哩哔哩圆盘已通过用户实机试用。各浏览器的逐项兼容性和 ChatGPT 推理强度键位尚未单独确认。
+
+Based on Windows v0.5.1. Window type uses AXSubrole with AXRole as fallback. When enabled, site matching extracts the domain from the focused web area on wheel open, explicit preview or site action. No history, full addresses, form values or previews are saved. Confirmed rules are included in local profiles and snapshots.
+
+Safari, Google Chrome and Microsoft Edge require an accessible page. Address bar focus, frames, missing permissions or timeouts can prevent matching. GitHub and Bilibili actions cancel on editors, buttons, links and uncertain focus. User testing on Build 504 confirmed the ChatGPT, GitHub and Bilibili wheels. Coverage by browser and the ChatGPT thinking effort shortcut were not individually confirmed. Shortcut availability varies by site, account and keyboard layout.
 
 ## 0.5.0 Stable · 正式版 · Build 503
 

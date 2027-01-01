@@ -136,6 +136,7 @@ struct Paint: Codable, Equatable {
     var count = 8
     var accent = Layout.accents[0]
     var colors: [String:String] = [:]
+    var web_preset: String?
 }
 typealias Style = Record<Paint>
 
@@ -198,6 +199,8 @@ struct PadFields: Codable, Equatable {
     var wheel_direction = 1
     var wheel_enabled = true
     var global_follow = true
+    var context_rules: [ContextRule] = []
+    var site_matching = false
     var scale = 100
     var animations = true
     var titles: [String] = []

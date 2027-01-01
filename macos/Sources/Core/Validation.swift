@@ -35,6 +35,7 @@ struct Plan: Equatable {
 
 extension Record where Fields == PadFields {
     func name(_ token: String) -> String {
+        if let a = WebWheel.catalog[token]?.action { return self.language(a.zh,a.en) }
         if let d = self.dial(token) { return d.name }
         if let prompt=self.prompts.item(for:token) {return prompt.displayName(self.language)}
         if let c=ChatCommand.get(token){return c.name(self.language)}
@@ -55,6 +56,7 @@ extension Record where Fields == PadFields {
         return s.name.isEmpty ? name(s.token) : s.name
     }
     func icon(_ token: String) -> String {
+        if let a = WebWheel.catalog[token]?.action { return a.icon }
         if self.dial(token) != nil { return "dial.medium" }
         if let prompt=self.prompts.item(for:token) {return prompt.icon}
         if let c=ChatCommand.get(token){return c.icon}
@@ -68,6 +70,7 @@ extension Record where Fields == PadFields {
         return token.isEmpty ? "plus" : "nosign"
     }
     func hint(_ token: String, app: String) -> String {
+        if let a = WebWheel.catalog[token]?.action { return a.hint }
         if self.dial(token) != nil { return self.language("滚轮调节器","Scroll adjuster") }
         if self.prompts.item(for:token) != nil {return self.language("在光标处插入","Insert at cursor")}
         if let c=ChatCommand.get(token){return c.hint(self.language)}
@@ -114,6 +117,7 @@ extension Record where Fields == PadFields {
     }
 
     func validate() throws {
+        try validateContext()
         try self.prompts.validate()
         try checkAssistant()
         try validateDials()
@@ -169,7 +173,7 @@ extension Record where Fields == PadFields {
             for (key, slot) in self.layers[i] {
                 guard Layout.all.contains(key), slot.name.isEmpty || slot.name.visible(max: 64) else { throw Problem.invalid }
                 let t = slot.token, payload = String(t.dropFirst(3))
-                if t.isEmpty || self.dial(t) != nil || Catalog.byID[t] != nil { continue }
+                if t.isEmpty || WebWheel.catalog[t] != nil || self.dial(t) != nil || Catalog.byID[t] != nil { continue }
                 if ChatCommand.get(t) != nil || self.prompts.item(for:t) != nil {continue}
                 if t.hasPrefix("MK:") { _ = try Chord(payload); continue }
                 if t.hasPrefix("OM:"), self.macros[payload] != nil { continue }

@@ -154,12 +154,7 @@ enum Output {
         return url
     }
 
-    static func run(_ plan: Plan, target: Target, pauseFullscreen:Bool = false) async throws {
-        try plan.validateTarget(target.bundle)
-        for step in plan.steps {
-            try step.validate()
-            if [.file,.app].contains(step.type) { _ = try localURL(step) }
-        }
+    static func waitForModifiers(_ target: Target) async throws {
         try check(target)
         for _ in 0..<50 {
             if !held { break }
@@ -167,6 +162,15 @@ enum Output {
             try check(target)
         }
         guard !held else { throw Problem.mods }
+    }
+
+    static func run(_ plan: Plan, target: Target, pauseFullscreen:Bool = false) async throws {
+        try plan.validateTarget(target.bundle)
+        for step in plan.steps {
+            try step.validate()
+            if [.file,.app].contains(step.type) { _ = try localURL(step) }
+        }
+        try await waitForModifiers(target)
         let needsEditor=plan.steps.contains{$0.type == .prompt || ($0.type == .chat && $0.value=="skill")}
         let editor = needsEditor ? try ProtectedComposer(target: target) : nil
         for (i,step) in plan.steps.enumerated() {

@@ -180,6 +180,7 @@ extension Record where Fields==PadFields {
         // An edited or shared wheel stays in the local wheel library for re-linking.
         guard WheelSnapshot(self,i)==item.original, users(i).isEmpty, self.global_ring != item.wheel,
               !self.mouseExtras.contains(where:{ $0.wheel == item.wheel }),
+              !self.context_rules.contains(where:{ $0.ring == item.wheel }),
               !references("OR:"+item.wheel),!references("OW:"+item.wheel) else {return}
         self.titles.remove(at:i); self.layers.remove(at:i)
         self.wheel_style[item.wheel]=nil; self.icons[item.wheel]=nil
