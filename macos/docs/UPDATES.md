@@ -1,5 +1,11 @@
 # macOS 更新与恢复
 
+## 0.8.0 Stable · Build 512
+
+Apple 芯片的正式版与预览版可检测 Build 512。固定提示词保持原行为。开发版 511 请手动安装正式版。
+
+Stable and Preview on Apple silicon offer Build 512. Existing fixed prompts retain their behavior. Install this update manually over development build 511.
+
 ## 0.7.0 Stable · Build 510
 
 Apple 芯片的正式版与预览版可检测 Build 510。下载并校验后手动安装。已有圆盘和快捷键继续使用原配置。

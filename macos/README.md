@@ -1,6 +1,10 @@
 # OrbitPad for macOS
 
-## 0.8.0 Development · 本地开发版 · Build 511
+## 0.8.0 Stable · 正式版 · Build 512
+
+[下载 512 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.8.0/OrbitPad-0.8.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.8.0/OrbitPad-0.8.0-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)
+
+本地自签名，未经 Apple 公证。升级前备份配置，退出应用后手动安装。Self-signed and unnotarized. Back up settings and quit before replacing the app.
 
 在「圆盘设计 → 更多 → 模板商店」选择「上下文操作」，或在动作库选择选区、剪贴板及系统动作。五套模板包括 AI 文本助手、Codex 开发助手、剪贴板工具箱、Windows 效率工具、阅读与研究。翻译、总结和代码审查只生成提示词，不调用 AI。
 
