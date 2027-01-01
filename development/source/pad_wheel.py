@@ -1,6 +1,6 @@
 from functools import lru_cache
 import math,os
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw,ImageFont,ImageChops
 from pad_profiles import *
 import pad_catalog as catalog_actions
 from studio_words import tr
@@ -55,7 +55,7 @@ def hit(x,y,keys=RING):
         if abs((a+arc/2)%arc-arc/2)<arc/2-.7:return ('slot',keys[round(a/arc)%len(keys)])
     return ('',None)
 def paint(cfg,idx,key,exe,ready=True,rotated=False):
-    im=Image.new('RGB',(W*S,H*S),BG)
+    im=Image.new('RGBA',(W*S,H*S),BG)
     g=ImageDraw.Draw(im)
     col=model.accent(cfg,idx) if 'theme' in cfg else ACCENTS[idx%len(ACCENTS)]
     colors=model.style(cfg,idx).get('colors',{})
@@ -71,19 +71,31 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     layer={k:model.slot(cfg,idx,k) for k in model.KEYS}
     if cfg.get('_return'):layer['5']=['返回上一级','']
     from pad_icons import thumb
+    def draw_icon(pic,x,y):
+        left,top=round(x*S-pic.width/2),round(y*S-pic.height/2)
+        if level>=40:
+            # A thin, dark keyline keeps light glyphs readable over white windows.
+            shadow=Image.new('RGBA',pic.size,BG)
+            shadow.putalpha(pic.getchannel('A'))
+            for dx,dy in ((-2,0),(2,0),(0,-2),(0,2)):
+                im.alpha_composite(shadow,(left+dx,top+dy))
+        im.alpha_composite(pic,(left,top))
     def icon(key,x,y):
         pic=thumb(cfg.get('icons',{}).get(names(cfg)[idx],{}).get(key),24*S)
-        if pic:im.paste(pic,(round(x*S-pic.width/2),round(y*S-pic.height/2)),pic)
+        if pic:draw_icon(pic,x,y)
         return bool(pic)
     def box(coords,r,fill,border=None):
         g.rounded_rectangle(tuple(int(z*S) for z in coords),r*S,fill,outline=border,width=S)
+    level=model.transparency(cfg)
     def txt(x,y,s,size=14,color=TEXT,b=False,anchor='mm',width=180):
         s=tr(s)
         while size>9 and font(size,b).getlength(s)>width*S:size-=1
         if font(size,b).getlength(s)>width*S:
             while s and font(size,b).getlength(s+'…')>width*S:s=s[:-1]
             s+='…'
-        g.text((round(x*S),round(y*S)),s,font=font(size,b),fill=color,anchor=anchor)
+        stroke=2 if level>=40 and 104<=y<=508 else 0
+        g.text((round(x*S),round(y*S)),s,font=font(size,b),fill=color,anchor=anchor,
+               stroke_width=stroke,stroke_fill='#101421')
     def circle(r,color,outline=None):
         box((CX-r,CY-r,CX+r,CY+r),r,color,outline)
     def point(angle,r):
@@ -115,8 +127,9 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     keys=ring_keys(cfg,idx)
     arc=360/len(keys)
     active=key if rotated else cfg.get('_hover')
-    base=disc(keys,active,colors.get(active,col))
-    im.paste(base,((CX-202)*S,(CY-202)*S),base)
+    theme=cfg.get('theme',{})
+    base=disc(keys,active,colors.get(active,col),theme.get('finish','midnight'),level)
+    im.paste(base,((CX-202)*S,(CY-202)*S),None if cfg.get('compact') else face_mask())
     for i,k in enumerate(keys):
         angle=i*arc-90
         chosen=k==active
@@ -131,7 +144,7 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
         if not has_image and (cfg.get('schema_version') or not show_key) and not layer[k][1].startswith('LR:'):
             pic=glyph(catalog_actions.icon_for(*layer[k]),tone)
             if pic:
-                im.paste(pic,(round(icon_x*S-pic.width/2),round((y-13)*S-pic.height/2)),pic)
+                draw_icon(pic,icon_x,y-13)
                 has_image=True
         if not has_image and layer[k][1] in ('LR:Exposure','LR:Contrast','LR:Highlights','LR:Shadows','LR:Temperature','LR:Tint','LR:Whites','LR:Blacks'):
             a=layer[k][1][3:]
@@ -200,13 +213,17 @@ def paint(cfg,idx,key,exe,ready=True,rotated=False):
     txt(290,613,tr('已选')+'   '+tr(layer[shown][0])+'    '+tr(catalog_actions.describe(cfg,layer[shown][1])),12,ink,width=530)
     if cfg.get('compact'):
         image=resize(im.crop(((CX-202)*S,(CY-202)*S,(CX+202)*S,(CY+202)*S)),404,404)
-        image.putalpha(coverage(image.width).point(lambda a:round(a*.953)))
+        # Zero-alpha pixels pass through a layered window on Windows.
+        # Keep the active area hittable, even at maximum transparency.
+        alpha=image.getchannel('A').point(lambda a:max(2,a))
+        image.putalpha(ImageChops.multiply(coverage(image.width),alpha))
         return image
     if cfg.get('hide_tabs') or len(choices)<2:
         im.paste(im.crop((0,98*S,W*S,H*S)),(0,52*S))
         im=im.crop((0,0,W*S,(H-46)*S))
-        return resize(im,W,H-46)
-    return resize(im,W,H)
+    image=resize(im,W,im.height//S)
+    if level:image.putalpha(image.getchannel('A').point(lambda a:max(2,a)))
+    return image
 
 def chooser(cfg,exe,choices,active):
     im=Image.new('RGB',(420*S,(100+len(choices)*56)*S),BG)
@@ -252,8 +269,27 @@ def blend(a,b,t):
     if isinstance(b,str):b=getrgb(b)
     return tuple(round(x+(y-x)*t) for x,y in zip(a,b))
 
+FINISHES={
+    'midnight':('#343e54','#111622','#161c2a','#293346'),
+    'graphite':('#47494d','#17181c','#1e1f24','#383a3e'),
+    'plum':('#563956','#231729','#281d31','#48324f'),
+    'lagoon':('#245058','#0c1c24','#122c32','#23444b'),
+}
+
+@lru_cache(1)
+def face_mask():
+    mask=Image.new('L',(404*S,404*S))
+    ImageDraw.Draw(mask).ellipse((S,S,403*S,403*S),fill=255)
+    return mask
+
 @lru_cache(12)
-def disc(keys,key,accent):
+def disc(keys,key,accent,finish='midnight',transparency=0):
+    from PIL.ImageColor import getrgb
+    top,bottom,inner,outer=FINISHES[finish]
+    alpha=max(1,round((100-transparency)*255/100))
+    def surface(rgb):
+        return (*rgb,alpha)
+
     # Shared optical axis for the lens, selected sector and navigation ticks.
     size=404*S
     mid=size//2
@@ -268,10 +304,10 @@ def disc(keys,key,accent):
         g.arc(rect(r),lo,hi,fill=col,width=max(1,round(S*w)))
     arc=360/len(keys)
     pos=keys.index(key)*arc-90 if key and key in keys else None
-    g.ellipse(rect(201),fill='#111622')
+    g.ellipse(rect(201),fill=surface(getrgb(bottom)))
     # A cool reflected band at the upper edge, warm bounce along the bottom.
     for n in range(400):
-        c=blend('#343e54','#111622',min(1,n/238))
+        c=surface(blend(top,bottom,min(1,n/238)))
         half=math.sqrt(200**2-(200-n)**2)
         g.line(((202-half)*S,(n+2)*S,(202+half)*S,(n+2)*S),fill=c,width=S)
     rim(200,0,360,'#596479',.8)
@@ -281,7 +317,7 @@ def disc(keys,key,accent):
         a=i*arc-90
         lo,hi=a-arc/2,a+arc/2
         if pos==a:
-            g.pieslice(rect(187),lo+1,hi-1,fill=blend('#151e32',accent,.21))
+            g.pieslice(rect(187),lo+1,hi-1,fill=(*blend(inner,accent,.28),max(alpha,100)))
             rim(187,lo+1,hi-1,accent,2)
             rim(183,lo+3,hi-3,blend(accent,'#192940',.45),.8)
         g.line([pt(lo,94),pt(lo,177)],fill='#465062',width=2)
@@ -289,9 +325,9 @@ def disc(keys,key,accent):
             theta=a+j*arc/10
             g.line([pt(theta,189 if j==0 else 191),pt(theta,195)],
                    fill=accent if pos==a else ('#a5b0c2' if j==0 else '#626d84'),width=S if j else 2*S)
-    g.ellipse(rect(88),fill='#0c101c',outline='#475369',width=2)
+    g.ellipse(rect(88),fill=surface(blend(bottom,'#000000',.25)),outline='#475369',width=2)
     for r in range(81,0,-1):
-        g.ellipse(rect(r),fill=blend('#161c2a','#293346',(r/81)**3))
+        g.ellipse(rect(r),fill=surface(blend(inner,outer,(r/81)**3)))
     rim(81,0,360,'#526078',.7)
     rim(81,207,301,'#8191ac',1)
     if pos is not None:

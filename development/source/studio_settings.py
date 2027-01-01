@@ -10,7 +10,7 @@ import studio_schema as model
 import studio_session as session
 import pad_store
 import pad_updates as updates
-from studio_canvas import WheelCanvas
+from PySide6.QtGui import QImage
 import studio_input
 import studio_devices
 
@@ -164,6 +164,50 @@ def general(w):
         '保存并应用时，在本机保留最近 10 份旧配置，含宏与提示词。'))
     return add(col(gap=13),appearance,startupcard,storage,1)
 
+class SurfacePreview(QWidget):
+    """Use the overlay renderer on a local pattern, without reading the desktop."""
+    def __init__(self,cfg,index):
+        super().__init__()
+        self.cfg,self.index=cfg,index
+        self.setMinimumSize(230,230)
+        self.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+        self.timer=QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.render_frame)
+        self.image=None
+        self.schedule()
+
+    def schedule(self):
+        if not self.timer.isActive():self.timer.start(24)
+
+    def render_frame(self):
+        from pad_wheel import paint
+        theme=dict(self.cfg['theme'],scale=100,transparency=model.transparency(self.cfg))
+        cfg=dict(self.cfg,theme=theme,compact=True,_mouse=True,_hover='8')
+        frame=paint(cfg,self.index,'8','',False)
+        self.image=QImage(frame.tobytes(),frame.width,frame.height,QImage.Format_RGBA8888).copy()
+        self.update()
+
+    def paintEvent(self,event):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.setPen(Qt.NoPen)
+        gradient=QLinearGradient(0,0,self.width(),self.height())
+        for pos,tone in [(0,'#293354'),(.45,'#476079'),(1,'#96645e')]:
+            gradient.setColorAt(pos,QColor(tone))
+        p.setBrush(gradient)
+        p.drawRoundedRect(QRectF(self.rect()),12,12)
+        p.setBrush(QColor(255,255,255,47))
+        for y in range(18,self.height()-8,18):
+            for x in range(18,self.width()-8,18):p.drawEllipse(QPointF(x,y),1.2,1.2)
+        if self.image:
+            size=min(self.width()-10,self.height()-10,round(374*self.cfg['theme']['scale']/100))
+            p.setOpacity(self.cfg['theme']['opacity']/100)
+            p.drawImage(QRect((self.width()-size)//2,(self.height()-size)//2,size,size),self.image)
+        p.end()
+
+
 def appearance(w):
     cfg=w.cfg;theme=cfg['theme']
     def change(key,value):w.change(lambda:theme.update({key:value}))
@@ -187,22 +231,53 @@ def appearance(w):
         for dot in swatches.findChildren(Dot):
             dot.active=dot.value.lower()==v.lower()
             dot.update()
-        canvas.update()
+        canvas.schedule()
         return True
     def custom():
         if not preview_color(edit.text()):w.toast('请填写六位十六进制颜色',True);return
         w.rebuild()
     edit.textEdited.connect(preview_color)
     edit.returnPressed.connect(custom)
-    props=add(card(gap=14),title('圆盘外观'),line(),
+    canvas=SurfacePreview(cfg,w.idx)
+    slider=QSlider(Qt.Horizontal)
+    slider.setObjectName('surface_transparency')
+    slider.setAccessibleName(tr('背景透明度'))
+    slider.setRange(0,100)
+    slider.setValue(model.transparency(cfg))
+    value=lab(str(slider.value())+'%',14,'accent',True)
+    value.setFixedWidth(48)
+    def adjust(level):
+        value.setText(str(level)+'%')
+        if not slider.isSliderDown():w.change(lambda:theme.update(transparency=level),False)
+        else:theme['transparency']=level
+        canvas.schedule()
+    def start():
+        slider.before=copy.deepcopy(cfg)
+    def finish():
+        if getattr(slider,'before',None) is not None:
+            w.draft.record(slider.before)
+            slider.before=None
+            w.status()
+    slider.sliderPressed.connect(start)
+    slider.sliderReleased.connect(finish)
+    slider.valueChanged.connect(adjust)
+    def reset():
+        for key in ('finish','transparency','reduce_motion'):theme.pop(key,None)
+    finish_select=Combo(list(model.FINISHES.items()),theme.get('finish','midnight'),
+                        lambda v:change('finish',v),146)
+    props=add(card(gap=12),add(row(),title('圆盘外观'),1,
+        btn('恢复主题默认值',lambda:w.change(reset),'rotate-ccw','ghost')),line(),
+        setting('圆盘主题',finish_select),
+        add(row(),lab('背景透明度'),(slider,1),value),
+        muted('只淡化盘面，图标和文字保持清晰。'),
+        setting('减少动态效果',Switch(theme.get('reduce_motion',False),
+                lambda v:w.change(lambda:theme.update(reduce_motion=v),False))),line(),
         mode('精简模式','compact','只显示圆环，隐藏顶部和底部工具栏。'),
         mode('隐藏圆盘名称栏','hide_tabs','保留顶部操作栏与底部快捷键。'),line(),
-        combo('显示尺寸','scale',[75,85,100,110,125]),combo('不透明度','opacity',[65,75,85,95,100]),
+        combo('显示尺寸','scale',[75,85,100,110,125]),combo('整体不透明度','opacity',[65,75,85,95,100]),
         combo('默认扇区数','count',list(model.COUNTS)),line(),
         title('圆盘强调色'),swatches,
         add(row(),edit,btn('应用颜色',custom,'check'),1),muted('左侧调色板图标可恢复自动配色。'))
-    canvas=WheelCanvas(cfg,w.idx,'8',False,False)
-    effect=QGraphicsOpacityEffect(canvas);effect.setOpacity(theme['opacity']/100);canvas.setGraphicsEffect(effect)
     style=model.style(cfg,w.idx)
     note='自定义外观优先，可在圆盘设计中恢复跟随全局。' if 'count' in style or 'accent' in style else '调整配色和扇区数后，预览会立即更新。'
     preview=add(card(),title('实时预览'),muted(model.title(cfg,w.idx)),(canvas,1),muted(note))

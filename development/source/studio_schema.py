@@ -13,6 +13,14 @@ GLOBAL = '__global__'
 EXTRA = 'abcd'
 COUNTS = {4: '8624', 6: '893217', 8: pf.RING, 10: '8a9632b147', 12: '8a96c32b14d7'}
 KEYS = pf.KEYS + EXTRA
+FINISHES={'midnight':'午夜蓝','graphite':'石墨灰','plum':'暮紫','lagoon':'深海绿'}
+def motion_enabled(cfg):
+    return cfg.get('animations',True) and not cfg.get('theme',{}).get('reduce_motion',False)
+
+def transparency(cfg):
+    # Legacy compact windows used 95.3% opacity. Full windows were opaque.
+    return cfg.get('theme',{}).get('transparency',5 if cfg.get('compact') else 0)
+
 DEFAULT_SLOT = ['未分配','']
 DEVICE_DEFAULTS = {'mouse_enabled':True, 'mouse_button':2, 'mouse_gesture':'hold',
     'keyboard_enabled':False, 'compact':True, 'single':True, 'follow':True}
@@ -267,6 +275,11 @@ def validate(cfg):
             raise ValueError('触发器关联的应用不存在')
         if row['ring'] and row['ring'] not in pf.names(cfg):
             raise ValueError('触发器关联的圆盘不存在')
+    theme=cfg.get('theme',{})
+    level=theme.get('transparency',0)
+    if type(level) is not int or not 0<=level<=100:raise ValueError('背景透明度须为 0–100%')
+    if theme.get('finish','midnight') not in tuple(FINISHES):raise ValueError('圆盘主题无效')
+    if type(theme.get('reduce_motion',False)) is not bool:raise ValueError('设置开关无效')
     if not cfg.get('schema_version'):return
     names=pf.names(cfg)
     if cfg['schema_version']!=4 or cfg['global_ring'] not in names or len(set(names))!=len(names):

@@ -5,14 +5,13 @@ from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-VERSION='0.6.0'
+VERSION='0.7.0'
 NEXT_VERSION=''
 PENDING=[]
 NOTES=[
-    '模板商店提供 9 套内置模板，可从 GitHub 按需获取 Office 和 Adobe 圆盘。',
-    '按应用管理模板，更新或移除时保留原圆盘和本地修改。',
-    '拖入 JSON 预览动作和配色，保留 Mac 图标，支持导出脱敏副本。',
-    '修复菜单黑角、刷新时搜索被重置及部分打包环境下的 HTTPS 初始化失败。',
+    '四种圆盘主题与独立背景透明度，支持实时预览。',
+    '高透明度下为文字和图标增加描边，浅色背景上更易辨认。',
+    '优化屏幕边缘布局，新增淡入淡出和减少动态效果选项。',
 ]
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO

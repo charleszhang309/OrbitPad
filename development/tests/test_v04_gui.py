@@ -39,6 +39,39 @@ class Interaction(unittest.TestCase):
     def button(self,text):
         self.app.processEvents()
         return next(b for b in self.w.centralWidget().findChildren(QPushButton) if b.text().strip()==text and b.isVisible())
+    def test_surface_drag_is_one_undo_step(self):
+        from PySide6.QtWidgets import QSlider
+        w=self.w
+        w.go('settings','appearance')
+        slider=w.centralWidget().findChild(QSlider,'surface_transparency')
+        initial=slider.value()
+        slider.setSliderDown(True)
+        for n in (12,48,100):slider.setValue(n)
+        slider.setSliderDown(False)
+        self.assertEqual(w.cfg['theme']['transparency'],100)
+        self.assertEqual(len(w.draft.undo),1)
+        w.undo()
+        self.assertEqual(m.transparency(w.cfg),initial)
+        w.undo(True)
+        self.assertEqual(m.transparency(w.cfg),100)
+
+    def test_reset_wheel_finish_preserves_other_settings(self):
+        import copy
+        w=self.w
+        w.cfg['theme'].update(scale=125,opacity=85,color='#c1eae4',count=8,
+                              finish='graphite',transparency=30,reduce_motion=True)
+        w.go('settings','appearance')
+        before=copy.deepcopy(w.cfg)
+        expected=copy.deepcopy(before)
+        for key in ('finish','transparency','reduce_motion'):
+            del expected['theme'][key]
+        self.button('恢复主题默认值').click()
+        self.assertEqual(w.cfg,expected)
+        w.undo()
+        self.assertEqual(w.cfg,before)
+        w.undo(True)
+        self.assertEqual(w.cfg,expected)
+
     def test_gallery_preview_install_and_detach(self):
         import studio_apps as apps
         w=self.w

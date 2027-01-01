@@ -369,7 +369,7 @@ class Studio(QMainWindow):
                 for area,offset in zip(parent.findChildren(QScrollArea),offsets):
                     area.verticalScrollBar().setValue(offset)
             QTimer.singleShot(0,parent,restore)
-        if navigation and self.cfg['animations'] and self.isVisible():
+        if navigation and model.motion_enabled(self.cfg) and self.isVisible():
             effect=QGraphicsOpacityEffect(body)
             body.setGraphicsEffect(effect)
             anim=QPropertyAnimation(effect,b'opacity',effect);anim.setDuration(140)

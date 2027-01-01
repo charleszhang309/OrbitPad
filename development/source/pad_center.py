@@ -39,6 +39,8 @@ class Center:
         self.view.pack()
         from pad_meter import Meter
         self.meter=Meter(root)
+        from pad_layered import ExitFade
+        self.exit_fade=ExitFade(root)
         self.router=win.Router()
         self.gestures=pad_routes.Gesture()
         self.router.meter=True
@@ -320,6 +322,15 @@ class Center:
         if self.compact():w=h=404
         else:w,h=W,H-(46 if self.cfg.get('hide_tabs') or len(self.choices)<2 else 0)
         return min(pf.scale(self.cfg),max(1,right-left)/w,max(1,bottom-top)/h)
+    def pointer_scale(self,point,bounds):
+        scale=self.fit_scale(bounds)
+        if not self.compact():return scale
+        x,y=point
+        l,t,r,b=bounds
+        # Keep the pointer near the centre, but stop shrinking at 75%.
+        margin=min(x-l,y-t,r-x,b-y)
+        return min(scale,max(.75,margin/202))
+
     def position(self,point,reset=False):
         l,t,r,b=area=win.work_area(*point)
         if not self.picking and self.scale()!=self.fit_scale(area):
@@ -412,7 +423,15 @@ class Center:
         cx,cy=(202,202) if self.compact() else (290,260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306)
         dx,dy=(x-self.xy[0])/scale-cx,(y-self.xy[1])/scale-cy
         ox,oy=self.release_origin
-        if dx*dx+dy*dy<84**2 or (x-ox)**2+(y-oy)**2<144:return None
+        # When clamped to an edge the initial pointer may lie over a command.
+        # Require deliberate travel before selecting, and keep the visible
+        # centre as the cancel target. Never rotate or mirror the layout.
+        shift=math.hypot(ox-self.xy[0]-cx*scale,oy-self.xy[1]-cy*scale)
+        if shift>202*scale and not getattr(self,'entered_disc',False):
+            if dx*dx+dy*dy>202**2:return None
+            self.entered_disc=True
+        guard=36*scale if shift>80*scale else 12
+        if dx*dx+dy*dy<84**2 or (x-ox)**2+(y-oy)**2<guard**2:return None
         keys=pf.ring_keys(self.cfg,getattr(self,'layer',None))
         return keys[math.floor(math.atan2(dx,-dy)*len(keys)/math.tau+.5)%len(keys)]
     def track_direction(self,x,y):
@@ -540,7 +559,10 @@ class Center:
         self.rotated=False
         self.pointer=self.root.winfo_pointerxy()
         self.release_origin=self.pointer
-        self.draw_scale=self.fit_scale(win.work_area(*self.pointer))
+        self.entered_disc=False
+        bounds=win.work_area(*self.pointer)
+        self.draw_scale=self.pointer_scale(self.pointer,bounds) if mouse else self.fit_scale(bounds)
+        if getattr(self,'exit_fade',None):self.exit_fade.stop()
         self.visible=True
         self.ready=bool(owner) or (not mouse and self.router.keyboard_enabled)
         self.draw()
@@ -548,14 +570,16 @@ class Center:
         if mouse:
             x,y=self.pointer
             offset=202 if self.compact() else 260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306
-            self.place(x-self.width//2,y-round(offset*self.scale()),win.work_area(x,y))
+            self.place(x-self.width//2,y-round(offset*self.scale()),bounds)
         else:self.position(self.pointer)
         r.update_idletasks()
-        self.present(win.u.GetAncestor(r.winfo_id(),2))
+        animate=model.motion_enabled(self.cfg) and getattr(self,"frame",None) is not None
+        self.present(win.u.GetAncestor(r.winfo_id(),2),.6 if animate else 1)
         r.deiconify()
         r.update_idletasks()
         hwnd=win.u.GetAncestor(r.winfo_id(),2)
-        self.present(hwnd)
+        self.present(hwnd,.6 if animate else 1)
+        if animate:self.fade_in(hwnd,self.frame)
         activated=win.u.SetForegroundWindow(hwnd)
         if not activated and win.foreground()==origin:
             src=win.k.GetCurrentThreadId()
@@ -587,7 +611,7 @@ class Center:
                 macro=pf.is_macro(self.cfg,self.exe.lower())),self.layer,self.slot,self.exe,self.ready,self.rotated)
         self.width,self.height=im.size
         self.frame=im
-        if self.cfg.get('animations',True) and self.compact() and not self.picking and (self.rotated or self.hover in tuple(pf.ring_keys(self.cfg,self.layer))):
+        if model.motion_enabled(self.cfg) and self.compact() and not self.picking and (self.rotated or self.hover in tuple(pf.ring_keys(self.cfg,self.layer))):
             self.ripple(im,self.slot if self.rotated else self.hover)
         self.view.configure(width=self.width,height=self.height)
         if self.root.winfo_ismapped():
@@ -615,9 +639,18 @@ class Center:
             pad_layered.present(hwnd,temp,self.cfg['theme']['opacity'])
             self.root.after(22,animate,n+1)
         self.root.after(15,animate,0)
-    def present(self,hwnd):
+    def fade_in(self,hwnd,frame):
+        started=time.monotonic()
+        def step():
+            if not self.visible or self.frame is not frame:return
+            t=min(1,(time.monotonic()-started)/.09)
+            self.present(hwnd,1-.4*(1-t)**3)
+            if t<1:self.root.after(14,step)
+        self.root.after(14,step)
+
+    def present(self,hwnd,factor=1):
         import pad_layered
-        pad_layered.present(hwnd,self.frame,self.cfg['theme']['opacity'])
+        pad_layered.present(hwnd,self.frame,self.cfg['theme']['opacity']*factor)
     def hide(self,*,reset=False):
         self.release_token=None
         self.drag=None
@@ -631,6 +664,8 @@ class Center:
         active=win.foreground()[1]==os.getpid()
         self.hide()
         if active and self.target:win.u.SetForegroundWindow(self.target[0])
+        if active and getattr(self,'exit_fade',None) and model.motion_enabled(self.cfg) and not self.picking:
+            self.exit_fade.play(self.frame,self.xy,self.cfg['theme']['opacity'])
     def compact(self):
         return self.cfg.get('compact',False) and not self.picking
     def locate(self,e):
@@ -967,6 +1002,7 @@ class Center:
             return
         pad_runner.stop(self)
         self.actions.reset()
+        if getattr(self,"exit_fade",None):self.exit_fade.close()
         self.meter.close()
         self.finish_dial()
         self.router.close_menu()

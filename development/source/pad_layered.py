@@ -46,3 +46,49 @@ def present(hwnd,im,opacity):
         if old:select(dc,old)
         if dib:free(dib)
         free_dc(dc)
+
+
+class ExitFade:
+    """Passive, click-through copy. Never delay input or hold the foreground."""
+    def __init__(self,root):
+        self.root=root
+        self.hwnd=None
+        self.timer=None
+
+    def stop(self):
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer=None
+        if self.hwnd:u.ShowWindow(H(self.hwnd),0)
+
+    def close(self):
+        self.stop()
+        if self.hwnd:
+            u.DestroyWindow(H(self.hwnd))
+            self.hwnd=None
+
+    def play(self,image,xy,opacity):
+        import time
+        self.stop()
+        if not self.hwnd:
+            create=api(u,'CreateWindowExW',H,C.c_ulong,C.c_wchar_p,C.c_wchar_p,C.c_ulong,
+                       C.c_int,C.c_int,C.c_int,C.c_int,H,H,H,H)
+            # NOACTIVATE | LAYERED | TOOLWINDOW | TRANSPARENT | TOPMOST
+            self.hwnd=create(0x080800a8,'STATIC','OrbitPad',0x80000000,0,0,1,1,None,None,None,None)
+            if not self.hwnd:return
+        hwnd=H(self.hwnd)
+        u.SetWindowPos(hwnd,H(-1),*xy,image.width,image.height,0x10)
+        start=time.monotonic()
+        def step():
+            self.timer=None
+            t=(time.monotonic()-start)/.085
+            if t>=1:
+                self.stop()
+                return
+            try:present(self.hwnd,image,opacity*(1-t)**2)
+            except OSError:
+                self.stop()
+                return
+            if t<.1:u.ShowWindow(hwnd,4)
+            self.timer=self.root.after(14,step)
+        step()

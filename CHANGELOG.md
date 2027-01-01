@@ -1,5 +1,28 @@
 # OrbitPad · Changelog / 更新日志
 
+## [Windows 0.7.0](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0)
+
+### English
+
+- Preview Midnight, Graphite, Dusk and Lagoon in Settings → Appearance. Adjust background transparency from 0 to 100% independently of overall opacity. Outlines help text and icons stand out on light backgrounds.
+- Compact mouse wheels shrink near screen edges without rotating actions. Return to the center to cancel.
+- Wheels fade in on open and fade out on cancellation. Actions run immediately. Reduce motion skips these effects and page transitions.
+- Reset the theme, background transparency and motion preference together. Wheel size, accent color, overall opacity and bindings stay intact.
+
+### 简体中文
+
+- 在「设置 → 圆盘外观」实时预览午夜蓝、石墨灰、暮紫、深海绿。背景透明度可在 0–100% 之间独立调节，高透明度下文字和图标增加描边。
+- 靠近屏幕边缘时，鼠标呼出的精简圆盘会自动缩小，保留扇区方向。移回圆心即可取消选择。
+- 打开圆盘时淡入，取消时淡出。选中动作立即执行。「减少动态效果」可关闭这些动画和页面过渡。
+- 恢复主题默认值会重置主题、背景透明度和减少动态效果选项，保留尺寸、强调色、整体不透明度和动作绑定。
+
+## [macOS 0.6.0 · Build 508](https://github.com/charleszhang309/OrbitPad/releases/tag/macos-v0.6.0)
+
+- Browse built-in and online templates, preview wheel imports and share sanitized copies. Unknown actions stay disabled with their labels intact. The Access preview now matches its disabled install button.
+- Apple silicon, macOS 14 or later. The DMG is self-signed and has not been notarized by Apple.
+- 支持内置与在线模板、圆盘导入预览和脱敏分享。未知动作停用并保留标签。Access 预览和安装按钮统一显示不兼容。
+- 适用于 Apple 芯片和 macOS 14 及以上版本。安装包使用本地自签名，未经 Apple 公证。
+
 ## [Windows 0.6.0](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0)
 
 ### English

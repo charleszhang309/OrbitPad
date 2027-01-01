@@ -16,8 +16,8 @@
 
 | 平台 | 系统要求 | 下载与安装 |
 | --- | --- | --- |
-| Windows 0.6.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.6.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.6.0/OrbitPad-windows-x64.zip.sha256) · [发布说明](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0) · [使用指南](#windows-快速上手) |
-| macOS 0.5.1 正式版 · 505 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
+| Windows 0.7.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip.sha256) · [发布说明](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0) · [使用指南](#windows-快速上手) |
+| macOS 0.6.0 正式版 · 508 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
 两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
 
@@ -37,6 +37,14 @@
 可以把同类动作固定在相同方向，例如始终向右前进、向左返回。同一个应用有多套圆盘时，打开后滚动鼠标滚轮即可换盘。想暂时停用快捷操作，可以从 Windows 托盘或 macOS 菜单栏暂停。
 
 ## Windows 圆盘使用指南
+
+### 让圆盘透出背后的内容
+
+打开 **设置 → 圆盘外观**，从午夜蓝、石墨灰、暮紫和深海绿中选一个主题。拖动 **背景透明度** 滑块，右侧预览会同步变化。想看清底下的表格，可以先试试 40%。即使调到 100%，文字、图标和选中提示也会保留。**整体不透明度** 会连同文字和图标一起调整。
+
+![深海绿圆盘在 42% 背景透明度下的实时预览](docs/images/v07-appearance.zh.png)
+
+点击 **保存并应用** 后，用鼠标在屏幕边缘呼出精简圆盘。圆盘会按可用空间缩小，扇区方向不变。回到屏幕中央重新打开，就会恢复设定尺寸。喜欢立即开关圆盘，可以开启 **减少动态效果**。
 
 ### 从模板开始
 
@@ -81,9 +89,9 @@
 
 早期预览版演示中，在 Safari 里滚动换盘，向上松手新建标签页。切到 ChatGPT 再呼出圆盘，向右松手打开命令菜单。[14 秒视频](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-demo.zh.mp4)
 
-**从旧版升级**　在「关于与更新」中选择「正式版」，点击「检查更新」和「下载并校验」。已校验的 DMG 仍需手动安装。[更新与恢复说明](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/UPDATES.md)
+**从旧版升级**　在「关于与更新」中选择「正式版」，点击「检查更新」和「下载并校验」。已校验的 DMG 仍需手动安装。[更新与恢复说明](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/UPDATES.md)
 
-1. 在下载目录运行 `shasum -a 256 OrbitPad-0.5.1-macos-arm64.dmg`，与上表的校验文件比对。Build 505 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/README.md#构建和测试)。
+1. 在下载目录运行 `shasum -a 256 OrbitPad-0.6.0-macos-arm64.dmg`，与上表的校验文件比对。Build 508 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md#构建和测试)。
 2. 升级前请备份配置，退出并保留旧版应用。打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。打开侧栏的「新手引导」选择输入方式和应用，练习后点「保存并应用」。练习不会向其他应用发送操作。
 3. 在 **设置 → 全局设置** 查看权限。使用全局手势时按系统提示授予辅助功能或输入监控权限。切到 Safari，按住鼠标前侧键 **400 毫秒**，松开后左键选择操作。按 **Esc** 取消。
 4. 再试试访达文件夹和文本编辑，观察圆盘如何随应用切换。可在 **设置 → 鼠标设置** 录入其他按键。用 **⌘K** 搜索，**⌘S** 保存。
@@ -96,9 +104,11 @@
 
 **插入与听写**　先确认光标在目标输入框中，搜索框也可能接收文字。Mac 版保留原文，在光标处或选区末尾插入，不自动发送。听写默认关闭。在「设置 → 键盘设置」绑定按键并授权麦克风和语音识别。按住等到听写提示后说话，松开转写，Esc 取消。
 
-**共享圆盘**　两端通过 `orbitpad-wheel-1` 交换 35 个通用动作。普通导出会拒绝本地调节器，Windows 脱敏分享会略过这些动作。程序路径、私人宏和硬件映射留在本地。[跨平台说明](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/CROSS-PLATFORM.md)
+**浏览模板**　可离线使用 9 套内置圆盘，刷新在线目录可查看 12 套 Office 和 Adobe 模板。安装前请核对快捷键。macOS 不支持 Access 模板。
 
-**验证范围**　Build 505 为正式版。网站圆盘于候选版 504 完成试用，未逐一验证所有浏览器和快捷键。混合缩放双屏、不同音频设备和 Office 版本仍需补测。[查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/STATUS.md)
+**共享圆盘**　两端通过 `orbitpad-wheel-1` 交换 35 个通用动作。普通导出会拒绝本地调节器，两端的脱敏分享都只保留可见的通用动作和配色。仅在信任接收方时选择导出扩展。程序路径、私人宏和硬件映射留在本地。[跨平台说明](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/CROSS-PLATFORM.md)
+
+**验证范围**　Build 508 为正式版。网站圆盘于候选版 504 完成试用，未逐一验证所有浏览器和快捷键。混合缩放双屏、不同音频设备和 Office 版本仍需补测。[查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
 
 ![在 Mac 控制中心编辑 Safari 圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-design.zh.png)
 
@@ -117,7 +127,7 @@
 
 </details>
 
-[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/4aa7d681e2e941fc5cf382d8342139067965694c/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/STATUS.md)
+[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/4aa7d681e2e941fc5cf382d8342139067965694c/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
 
 ## Windows 快速上手
 
@@ -125,7 +135,7 @@
 
 以下截图、快捷键和设备说明适用于 Windows 版。
 
-1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
+1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
 2. 首次启动时，可跟随新手引导选择输入设备、录入按键并练习开盘。选择默认值会打开「鼠标」、关闭「键盘」。呼出键默认为鼠标**前侧键**。如果希望保留浏览器前进功能，或鼠标没有侧键，可进入「设置 → 鼠标设置 → 录入按键」，试试 **Ctrl + 鼠标中键**，再点「保存并应用」。
 3. 切到 Chrome 或 Edge。长按呼出键 **400 毫秒**，看到圆盘后松开，左键点击正上方就能新建标签页。再次呼出，滚动滚轮可以换盘。按右键或 Esc 取消，切换窗口也会自动关盘。
 4. 双击托盘图标回到控制中心。在「设置 → 全局设置」里切换简体中文或英文。首次启动跟随 Windows 显示语言，非中文系统默认英文。升级会保留已有绑定。

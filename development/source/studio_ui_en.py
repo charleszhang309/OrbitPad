@@ -1,5 +1,8 @@
 """English labels in the control center and overlay."""
 EN={
+    "高透明度下为文字和图标增加描边，浅色背景上更易辨认。": "Outlines keep text and icons legible over light windows at high transparency.",
+    "四种圆盘主题与独立背景透明度，支持实时预览。": "Preview four wheel themes and adjust background transparency independently.",
+    "优化屏幕边缘布局，新增淡入淡出和减少动态效果选项。": "Improved placement at screen edges, with optional fades and reduced motion.",
     "全局默认": "Global",
     "记事本": "Notepad",
     "360 安全浏览器": "360 Secure Browser",
@@ -530,4 +533,13 @@ EN.update({
     "按应用管理模板，更新或移除时保留原圆盘和本地修改。": "Manage templates per app. Updating or removing one keeps the original wheel and your edits.",
     "拖入 JSON 预览动作和配色，保留 Mac 图标，支持导出脱敏副本。": "Drop a JSON file to preview actions and colors, preserve Mac symbols and export a sanitized copy.",
     "修复菜单黑角、刷新时搜索被重置及部分打包环境下的 HTTPS 初始化失败。": "Fixed black menu corners, search resets during refresh and HTTPS startup failures in some Windows builds."
+})
+
+EN.update({
+    '午夜蓝':'Midnight', '石墨灰':'Graphite', '暮紫':'Dusk', '深海绿':'Lagoon',
+    '背景透明度':'Background transparency','整体不透明度':'Overall opacity',
+    '只淡化盘面，图标和文字保持清晰。':'Fades the background while keeping text and icons clear.',
+    '减少动态效果':'Reduce motion','圆盘主题':'Wheel theme','恢复主题默认值':'Reset theme',
+    '背景透明度须为 0–100%':'Background transparency must be 0–100%.',
+    '圆盘主题无效':'Invalid wheel theme',
 })

@@ -32,7 +32,7 @@ EN = {
     '移出外圈仍可按方向选择。松开执行，回到圆心松开取消。':
         'Aim beyond the rim and release to run. Release in the center to cancel.',
     '按住左键时仅支持松开执行。': 'When holding the left button, release it to run the action.',
-    '左键确认': 'Left-click to confirm',
+    '左键确认': 'Left-click',
     '松手后圆盘保持打开。单击左键执行，右键或 Esc 取消。':
         'The wheel stays open on release. Left-click to run. Right-click or press Esc to cancel.',
     '短按保留原功能': 'Keep normal clicks',
