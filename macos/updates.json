@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.6.0",
+      "build": 508,
+      "channel": "stable",
+      "arch": "arm64",
+      "commit": "90b6df26282efdf046ce8ca588a00c3404bc1509",
+      "filename": "OrbitPad-0.6.0-macos-arm64.dmg",
+      "size": 2188288,
+      "sha256": "3a471c1273c2334d3db000b0068d828fd992369f161c53f5c96c2f294148942f",
+      "zh": "模板商店、单盘更新、拖放导入预览与脱敏分享。部分 Windows 动作已停用。Apple 芯片，macOS 14 起。本地自签名，未公证。请先备份配置，再手动安装。",
+      "en": "Template gallery, individual wheel updates, drag-and-drop previews and sanitized sharing. Some Windows actions are disabled. Apple silicon, macOS 14+. Self-signed and unnotarized. Back up settings and install manually."
+    },
+    {
+      "platform": "macos",
       "version": "0.5.1",
       "build": 505,
       "channel": "stable",
