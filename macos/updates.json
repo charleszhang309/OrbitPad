@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.7.0",
+      "build": 510,
+      "channel": "stable",
+      "arch": "arm64",
+      "commit": "b2eabe668d3c7ceec0f9d213ce558589d78adb33",
+      "filename": "OrbitPad-0.7.0-macos-arm64.dmg",
+      "size": 2226176,
+      "sha256": "427fcd46499159ebfe75dd709f9e36144c62d29ffc9b995d180cbe6bef196626",
+      "zh": "新增四种圆盘主题、独立背景透明度、减少动态效果和屏幕边缘自动缩放。Apple 芯片，macOS 14 起。本地自签名，未公证。请先备份配置，再手动安装。",
+      "en": "Four wheel themes, independent background transparency, reduced motion and automatic resizing near screen edges. Apple silicon, macOS 14+. Self-signed and unnotarized. Back up settings and install manually."
+    },
+    {
+      "platform": "macos",
       "version": "0.6.0",
       "build": 508,
       "channel": "stable",
