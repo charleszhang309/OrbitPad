@@ -1,6 +1,12 @@
 # OrbitPad · macOS
 
-## 0.5.1 Development · 开发版 · Build 504
+## 0.5.1 Stable · 正式版 · Build 505
+
+[下载 505 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)
+
+本地自签名，未经 Apple 公证。请先核对校验值并备份配置。
+
+Self-signed and unnotarized. Verify the checksum and back up your profile before installing.
 
 新增窗口和网站规则、一次性识别预览、三款可编辑网站圆盘。网站动作执行前复核焦点和域名。哔哩哔哩预设兼容省略 www 的地址，右上与圆心均使用一次空格。
 

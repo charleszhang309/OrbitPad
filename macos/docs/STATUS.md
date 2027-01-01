@@ -1,6 +1,12 @@
 # OrbitPad macOS
 
-## 0.5.1 Development · Build 504
+## 0.5.1 Stable · 正式版 · Build 505
+
+[下载 505 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](../Resources/Install.txt)
+
+本地自签名，未经 Apple 公证。请先核对校验值并备份配置。
+
+Self-signed and unnotarized. Verify the checksum and back up your profile before installing.
 
 对照 Windows v0.5.1。辅助功能读取当前窗口的 AXSubrole，缺失时使用 AXRole。只在开盘、主动预览及网站动作前按需读取网页区域的 AXURL 并提取域名。无历史记录，不保存完整网址、表单值或预览。仅用户确认的规则写入配置和快照。
 

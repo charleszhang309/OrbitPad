@@ -1,12 +1,10 @@
 # macOS 更新与恢复
 
-## 0.5.1 Development · Build 504
+## 0.5.1 Stable · Build 505
 
-本地开发版未加入更新清单。运行前退出旧版，保留 503 应用和整份配置目录副本。开发版与正式版使用相同应用标识和配置路径。单独运行构建目录中的应用，核对辅助功能和输入监控。回退时先退出开发版，另存新配置，再恢复 503 应用和升级前配置。旧版无法识别网站动作。
+正式与预览渠道均可从 503 等旧版检测 505。开发版 504 需手动安装。保留原应用并备份配置后退出，替换应用并重新打开。网站识别默认关闭，已有选择保持不变。回退至 503 时请使用升级前配置，旧版不支持网站动作。
 
-Build 504 is local and absent from the update feed. Quit 503 and retain the app and a copy of the entire configuration directory before opening the build separately. Both use the same app ID and settings path. Check Accessibility and Input Monitoring. To roll back, quit the development build, keep a copy of its settings, then restore 503 and the matching pre-upgrade profile. Older builds cannot process site actions.
-
-Build 503 是 0.5.0 正式版，正式与预览渠道均可从 410、500、501 和 502 检测更新。继续使用仅限 Mac 的 DMG 检查流程，Windows ZIP 不参与更新。
+Both Stable and Preview offer 505 to earlier releases including 503. Development build 504 requires manual installation. Back up the app and profile, quit, replace the app and reopen it. Site recognition defaults to off and preserves existing preferences. Restore a pre-upgrade profile when reverting to 503 because older builds cannot read site actions.
 
 ## 当前行为
 
@@ -22,7 +20,7 @@ Build 503 是 0.5.0 正式版，正式与预览渠道均可从 410、500、501 �
 - 仅从固定的 [Mac 更新清单](../updates.json) 选择 `macos` 包。Apple 芯片、Intel 和通用包分别使用 `arm64`、`x86_64`、`universal`。同版本同构建优先使用正式版与本机专用包。运行于 Rosetta 的进程也会检查实际芯片。只有版本号不降低且构建号严格递增才允许下载。
 - 新文件名使用 `OrbitPad-版本号-macos-架构.dmg`。兼容既有预览包名称。410 使用兼容的预览文件名，保留同版本号的 403 原文件。更新清单中的 `commit` 必须是先前已存放该文件的 40 位提交编号。下载地址由应用固定拼接为仓库内 `macos/downloads/` 下的文件。不得使用可变分支链接或清单指定的任意外部 URL。
 - HTTPS 请求拒绝重定向，只接受原地址的完整 HTTP 200 响应。下载时限制字节数，完成后逐段核对精确长度与 SHA-256。先验证临时文件并设置 [macOS 下载隔离属性](https://developer.apple.com/documentation/foundation/urlresourcevalues/quarantineproperties)，再移入缓存。应用不挂载、不打开、不执行下载包，也不移除隔离标记。
-- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。503 正式包、502、501 和 410 预览包采用 OrbitPad 本地自签名，403 和 401 采用 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
+- HTTPS 和同仓库的校验值能发现传输损坏、错误文件与缓存篡改。仓库若同时被改写，这套机制无法独立证明发布者身份。505、503 正式包、502、501 和 410 预览包采用 OrbitPad 本地自签名，403 和 401 采用 ad hoc 签名，缺少 Developer ID、公证和独立的更新签名，因此仅提供验证和手动安装。
 - [Sparkle 2 官方文档](https://sparkle-project.org/documentation/)推荐 HTTPS、Developer ID 签名、公证和独立的 EdDSA 更新签名。后续可由发布负责人保管独立密钥，在应用内固定公钥，并在 [Apple 公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)与独立 Mac appcast 流程就绪后评估接入。当前未嵌入 Sparkle，未更改 Windows 发布机制。
 
 ## 离线验证
