@@ -1,7 +1,7 @@
 [
   {
     "version": "0.7.0",
-    "build": 509,
+    "build": 510,
     "channel": "stable",
     "changes": [
       ["new", "在设置中预览午夜蓝、石墨灰、暮紫和深海绿。背景透明度只改变盘面，整体不透明度同时影响文字和图标。", "Preview Midnight, Graphite, Plum and Lagoon in Settings. Background transparency fades the surface. Overall opacity includes text and icons."],

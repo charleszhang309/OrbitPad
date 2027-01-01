@@ -118,7 +118,16 @@ struct WheelFace: View {
     var page: Int = 0
     var pages: Int = 1
     var child = false
-    private var outline: Color { profile.transparency >= 50 ? .black.opacity(0.95) : .clear }
+    private func labelWeight(selected:Bool) -> Font.Weight {
+        if profile.transparency >= 75 { return selected ? .medium : .regular }
+        return selected ? .semibold : .medium
+    }
+
+    // Gradually add contrast as the surface fades, without a hard edge at 50%.
+    private var outline: Double {
+        let t = max(0, Double(profile.transparency - 45) / 55)
+        return t * t * (3 - 2 * t)
+    }
 
     var body: some View {
         let keys = profile.keys(index)
@@ -151,7 +160,7 @@ struct WheelFace: View {
                             .font(.system(size:(keys.count > 8 ? 17 : 19)*f,weight:.medium))
                             .frame(height:22*f).foregroundStyle(tint)
                         }
-                        Text(profile.label(index,key)).font(.system(size:(keys.count > 8 ? 12 : 13.6)*f,weight:chosen ? .semibold : .medium))
+                        Text(profile.label(index,key)).font(.system(size:(keys.count > 8 ? 12 : 13.6)*f,weight:labelWeight(selected:chosen)))
                             .foregroundStyle(chosen ? tones[i] : fg.opacity(token.isEmpty ? 0.52 : 1))
                             .lineLimit(1).minimumScaleFactor(0.68)
                     }
@@ -165,7 +174,7 @@ struct WheelFace: View {
                     Text(child ? "↩  " + profile.title(index) : profile.title(index))
                         .font(.system(size:12*f,weight:.medium)).foregroundStyle(fg.opacity(0.75))
                     Text(selected.map { profile.label(index,$0) } ?? idle)
-                        .font(.system(size:18*f,weight:.bold)).foregroundStyle(tone)
+                        .font(.system(size:18*f,weight:profile.transparency >= 75 ? .semibold : .bold)).foregroundStyle(tone)
                     let desc = selected.map { profile.hint(profile.slot(index,$0).token,app:app) } ?? ""
                     Text(selected == nil && center ? profile.language("点击圆心 · 松手取消","Click center · Release cancels") : (desc.isEmpty ? hint : desc))
                         .font(.system(size:12*f,weight:.medium)).foregroundStyle(fg.opacity(0.86))
@@ -184,12 +193,11 @@ struct WheelFace: View {
 }
 
 private extension View {
-    func wheelOutline(_ color:Color) -> some View {
+    func wheelOutline(_ strength:Double) -> some View {
         compositingGroup()
-            .shadow(color:color,radius:0.45,x:0.85)
-            .shadow(color:color,radius:0.45,x:-0.85)
-            .shadow(color:color,radius:0.45,y:0.85)
-            .shadow(color:color,radius:0.45,y:-0.85)
+            .shadow(color:.black.opacity(0.78 * strength),radius:0.6,x:-0.45)
+            .shadow(color:.black.opacity(0.78 * strength),radius:0.6,x:0.45)
+            .shadow(color:.black.opacity(0.55 * strength),radius:1.1,y:0.35)
     }
 }
 
