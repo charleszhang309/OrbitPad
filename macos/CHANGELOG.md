@@ -1,6 +1,8 @@
 # OrbitPad · macOS
 
-## 0.7.0 · Build 510
+## 0.7.0 Stable · 正式版 · Build 510
+
+[下载 510 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)
 
 在「设置 → 圆盘外观」选择午夜蓝、石墨灰、暮紫或深海绿。试试把背景透明度调到 42%，再调到 100% 查看文字、图标和选中提示。整体不透明度影响整盘。每次拖动可撤销一次。「恢复主题默认」只重置主题、背景透明度与减少动态效果。保存并应用后生效。
 
@@ -9,6 +11,12 @@
 Choose Midnight, Graphite, Plum or Lagoon in Settings → Appearance. Try 42% background transparency, then 100% to see the labels, icons and selection stay visible. Overall opacity affects the entire wheel. Undo reverts one drag. Reset theme restores only the finish, background transparency and Reduce motion. Save & Apply to use your changes.
 
 Mouse wheels shrink temporarily near edges, usually to a minimum of 75%. At a corner, move inside the wheel before pointing outward. Release at the center to cancel. Cancellation fades out and actions close immediately. Disable wheel animations or enable Reduce Motion in OrbitPad or macOS to skip transitions.
+
+本地自签名，未经 Apple 公证。请先核对 SHA-256 并备份配置，退出 OrbitPad 后替换应用。
+
+Self-signed and not notarized by Apple. Verify SHA-256 and back up settings, then quit OrbitPad and replace the app.
+
+[圆盘外观](docs/images/v07-appearance.zh.png) · [Wheel appearance](docs/images/v07-appearance.en.png)
 
 ## 0.6.0 Stable · 正式版 · Build 508
 

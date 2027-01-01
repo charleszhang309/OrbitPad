@@ -1,5 +1,11 @@
 # macOS 更新与恢复
 
+## 0.7.0 Stable · Build 510
+
+Apple 芯片的正式版与预览版可检测 Build 510。下载并校验后手动安装。已有圆盘和快捷键继续使用原配置。
+
+Stable and Preview on Apple silicon offer Build 510. Install manually after downloading and verifying the package. Existing wheels and shortcuts retain their settings.
+
 ## 0.6.0 Stable · Build 508
 
 正式与预览渠道均可检测 508。独立预览版的配置不会自动合并，请先导出备份。回退时使用升级前的应用和配置。
