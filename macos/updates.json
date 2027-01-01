@@ -3,6 +3,19 @@
   "releases": [
     {
       "platform": "macos",
+      "version": "0.8.0",
+      "build": 512,
+      "channel": "stable",
+      "arch": "arm64",
+      "commit": "b5da3a4a788f4d7c35a8495e12bf7ba5f5104626",
+      "filename": "OrbitPad-0.8.0-macos-arm64.dmg",
+      "size": 2284032,
+      "sha256": "a72dfecaa03b4e3611e909b41841b1e80abc7f727f2e74ee3b7d4147c5212d55",
+      "zh": "新增可编辑的本地预览、动态提示词和五套上下文模板。Apple 芯片，macOS 14 起。本地自签名，未公证。请先备份配置，再手动安装。",
+      "en": "Editable local previews, opt-in dynamic prompts and five context templates. Apple silicon, macOS 14+. Self-signed and unnotarized. Back up settings and install manually."
+    },
+    {
+      "platform": "macos",
       "version": "0.7.0",
       "build": 510,
       "channel": "stable",
