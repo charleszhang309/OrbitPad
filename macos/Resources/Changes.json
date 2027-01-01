@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.0",
+    "build": 511,
+    "channel": "development",
+    "changes": [
+      ["new", "按需读取选区、剪贴板或访达单选项目。动态提示词需单独开启，固定提示词仍在光标处插入。", "Preview selected text, clipboard text or one Finder item on demand. Dynamic prompts are opt-in. Fixed prompts still insert at the cursor."],
+      ["new", "新增五套上下文模板。所有转换以原文为准，复制需手动操作，Bing 搜索需另行确认。", "Five context templates. Transformations use the original text. Copy manually and confirm before searching Bing."]
+    ]
+  },
+  {
     "version": "0.7.0",
     "build": 510,
     "channel": "stable",

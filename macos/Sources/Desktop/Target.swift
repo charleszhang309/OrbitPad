@@ -165,6 +165,7 @@ enum Output {
     }
 
     static func run(_ plan: Plan, target: Target, pauseFullscreen:Bool = false) async throws {
+        guard plan.prompt?.dynamic != true else {throw Problem.unsupported}
         try plan.validateTarget(target.bundle)
         for step in plan.steps {
             try step.validate()

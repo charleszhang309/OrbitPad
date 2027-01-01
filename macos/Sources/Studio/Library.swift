@@ -35,7 +35,7 @@ struct PayloadEditor: View {
         Binding(get:{ value.type },set:{ selected in
             guard selected != value.type else { return }
             var next = value; next.type = selected
-            next.value = selected == .prompt ? (studio.p.prompts.items.first?.id ?? "") : selected.initial
+            next.value = selected == .prompt ? (studio.p.prompts.items.first(where:{$0.dynamic != true})?.id ?? "") : selected.initial
             value = next
         })
     }
@@ -49,7 +49,7 @@ struct PayloadEditor: View {
             switch value.type {
             case .prompt:
                 Picker(l("提示词","Prompt"),selection:text) {
-                    ForEach(studio.p.prompts.items,id:\.id) { item in
+                    ForEach(studio.p.prompts.items.filter {$0.dynamic != true},id:\.id) { item in
                         Text("P"+item.id+"  ·  "+item.displayName(l)).tag(item.id)
                     }
                 }.frame(maxWidth:350)
@@ -139,6 +139,13 @@ struct LibraryPage: View {
                                 groupLabel(l("提示词","Prompts"))
                                 ForEach(studio.p.prompts.items,id:\.id) { item in row(item.token) }
                             }
+                            ForEach(Smart.groups.indices,id:\.self) { i in
+                                let group = Smart.groups[i]
+                                if group.2.contains(where:matches) {
+                                    groupLabel(l(group.0,group.1))
+                                    ForEach(group.2,id:\.self) { id in row(id) }
+                                }
+                            }
                             ForEach(Catalog.groups.indices,id:\.self) { i in
                                 let group = Catalog.groups[i]
                                 if group.2.contains(where:{ matches($0.id) }) {
@@ -166,11 +173,15 @@ struct LibraryPage: View {
                         VStack(alignment:.leading,spacing:16) {
                             if let item { customEditor(item) }
                             else if let dial = studio.p.dial(token) { dialInfo(dial) }
+                            else if Smart.titles[token] != nil {
+                                Text(studio.p.hint(token,app:studio.app)).font(.headline)
+                                Text(l("仅在手动触发时执行。文本在本地预览，复制需手动操作，搜索需确认外发。文件操作要求访达在前台。","Runs on request. Text stays in a local preview until you copy or confirm a search. File actions require Finder in front."))
+                            }
                             else if let builtin = Catalog.byID[token] { builtInInfo(builtin) }
                             else if let prompt=studio.p.prompts.item(for:token) {
                                 Text("P"+prompt.id+"  ·  "+prompt.category).font(.headline)
                                 Text(prompt.text).textSelection(.enabled)
-                                Text(l("在当前输入框的光标处插入。请手动发送。","Inserts at the cursor in the focused field. Send manually.")).foregroundStyle(.secondary)
+                                Text(prompt.dynamic == true ? l("仅在本地预览。","Local preview only.") : l("在当前输入框的光标处插入。请手动发送。","Inserts at the cursor in the focused field. Send manually.")).foregroundStyle(.secondary)
                                 Button(l("编辑提示词","Edit Prompt")) {prompts=true}
                             } else if let command=ChatCommand.get(token) {
                                 Text(command.hint(l)).font(.headline)
@@ -178,7 +189,7 @@ struct LibraryPage: View {
                             }
                         }.frame(maxWidth:.infinity,alignment:.leading)
                     }
-                    if studio.p.dial(token) == nil && Catalog.byID[token]?.navigation != true && ChatCommand.get(token)?.disabled != true {
+                    if Smart.titles[token] == nil && studio.p.dial(token) == nil && Catalog.byID[token]?.navigation != true && ChatCommand.get(token)?.disabled != true {
                         Button { studio.reviewAction(token) } label: {
                             Label(l("预览与测试","Preview & Test"),systemImage:"eye")
                         }

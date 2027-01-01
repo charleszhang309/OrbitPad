@@ -5,6 +5,7 @@ struct PromptFields: Codable, Equatable {
     var id: String
     var name: String
     var text: String
+    var dynamic: Bool?
     var category = ""
     var icon = "sparkles"
 }
@@ -154,7 +155,12 @@ extension Record where Fields == PromptLibraryFields {
             return result
         }
         if root["schema_version"] as? Int == 4, let table = root["prompts"] as? [String:[String]] {
-            return try windows(table)
+            var library = try windows(table)
+            if let raw = root["dynamic_prompts"] {
+                guard let ids = raw as? [String], ids.allSatisfy({library[$0] != nil}) else {throw Problem.invalid}
+                for i in library.items.indices where ids.contains(library.items[i].id) { library.items[i].dynamic = true }
+            }
+            return library
         }
         if let table = root as? [String:[String]], !table.isEmpty { return try windows(table) }
         throw Problem.invalid
@@ -226,7 +232,7 @@ extension Record where Fields == PadFields {
     mutating func bindPrompt(_ id: String, toMacro key: String) throws {
         guard let prompt = self.prompts[id], var macro = self.macros[key] else { throw Problem.missing }
         try prompt.validatePrompt()
-        guard macro.canAppendPrompt(id) else {
+        guard prompt.dynamic != true, macro.canAppendPrompt(id) else {
             throw Problem("请选择不足 50 步且未包含提示词或技能菜单的通用或 ChatGPT 宏。",
                           "Choose a general or ChatGPT macro with fewer than 50 steps and no prompt or Skills step.")
         }

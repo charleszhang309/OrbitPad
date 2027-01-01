@@ -21,6 +21,10 @@ struct Plan: Equatable {
     }
     func validateTarget(_ bundle: String) throws {
         guard app.isEmpty || app == bundle else { throw Problem.unsupported }
+        if prompt?.dynamic == true {
+            guard steps.count == 1, steps.first?.type == .prompt, steps.first?.value == prompt?.id else {throw Problem.unsupported}
+            return
+        }
         try Self.validateComposition(steps,app:bundle)
         for step in steps {
             if step.type == .prompt && prompt?.id != step.value { throw Problem.missing }
@@ -35,6 +39,7 @@ struct Plan: Equatable {
 
 extension Record where Fields == PadFields {
     func name(_ token: String) -> String {
+        if let name = Smart.titles[token] {return self.language(name.0,name.1)}
         if let a = WebWheel.catalog[token]?.action { return self.language(a.zh,a.en) }
         if let d = self.dial(token) { return d.name }
         if let prompt=self.prompts.item(for:token) {return prompt.displayName(self.language)}
@@ -56,6 +61,7 @@ extension Record where Fields == PadFields {
         return s.name.isEmpty ? name(s.token) : s.name
     }
     func icon(_ token: String) -> String {
+        if Smart.titles[token] != nil {return token.hasPrefix("OD:smart_") ? "text.alignleft" : "gearshape"}
         if let a = WebWheel.catalog[token]?.action { return a.icon }
         if self.dial(token) != nil { return "dial.medium" }
         if let prompt=self.prompts.item(for:token) {return prompt.icon}
@@ -72,6 +78,11 @@ extension Record where Fields == PadFields {
     func hint(_ token: String, app: String) -> String {
         if let a = WebWheel.catalog[token]?.action { return a.hint }
         if self.dial(token) != nil { return self.language("滚轮调节器","Scroll adjuster") }
+        if Smart.titles[token] != nil {
+            if !token.hasPrefix("OD:smart_") {return self.language("本机系统操作","Local system action")}
+            return Smart.selection.contains(String(token.dropFirst(9))) ? self.language("选区预览","Selection preview") : self.language("剪贴板预览","Clipboard preview")
+        }
+        if self.prompts.item(for:token)?.dynamic == true {return self.language("动态预览","Dynamic preview")}
         if self.prompts.item(for:token) != nil {return self.language("在光标处插入","Insert at cursor")}
         if let c=ChatCommand.get(token){return c.hint(self.language)}
         if let b = Catalog.byID[token] {
@@ -107,6 +118,10 @@ extension Record where Fields == PadFields {
         if let item=plan.steps.last, item.type == .prompt {
             guard let prompt=self.prompts[item.value] else {throw Problem.missing}
             try prompt.validatePrompt()
+            if prompt.dynamic == true {
+                guard token == prompt.token else {throw Problem.unsupported}
+                plan.app = ""
+            }
             plan.prompt=prompt
         }
         if let single {
@@ -162,7 +177,10 @@ extension Record where Fields == PadFields {
             try Plan.validateComposition(m.steps,app:m.app)
             for step in m.steps {
                 try step.validate()
-                if step.type == .prompt && self.prompts[step.value] == nil {throw Problem.missing}
+                if step.type == .prompt {
+                    guard let p = self.prompts[step.value] else {throw Problem.missing}
+                    guard p.dynamic != true else {throw Problem("请先从宏中移除动态提示词。","Remove dynamic prompts from macros first.")}
+                }
             }
         }
         for i in self.layers.indices {
@@ -175,7 +193,7 @@ extension Record where Fields == PadFields {
             for (key, slot) in self.layers[i] {
                 guard Layout.all.contains(key), slot.name.isEmpty || slot.name.visible(max: 64) else { throw Problem.invalid }
                 let t = slot.token, payload = String(t.dropFirst(3))
-                if t.isEmpty || WebWheel.catalog[t] != nil || self.dial(t) != nil || Catalog.byID[t] != nil { continue }
+                if t.isEmpty || Smart.titles[t] != nil || WebWheel.catalog[t] != nil || self.dial(t) != nil || Catalog.byID[t] != nil { continue }
                 if ChatCommand.get(t) != nil || self.prompts.item(for:t) != nil {continue}
                 if t.hasPrefix("MK:") { _ = try Chord(payload); continue }
                 if t.hasPrefix("OM:"), self.macros[payload] != nil { continue }

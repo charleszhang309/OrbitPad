@@ -1,5 +1,21 @@
 # OrbitPad · macOS
 
+## 0.8.0 Development · 本地开发版 · Build 511
+
+在「圆盘设计 → 更多 → 模板商店」选择「上下文操作」，或在动作库选择选区、剪贴板及系统动作。五套模板包括 AI 文本助手、Codex 开发助手、剪贴板工具箱、Windows 效率工具、阅读与研究。翻译、总结和代码审查只生成提示词，不调用 AI。
+
+在「提示词管理」逐条开启「动态提示词」，追加变量后保存并应用。固定提示词仍按字面在光标处插入。动态提示词只打开预览，不能用于宏。变量只在触发时读取一次，替换所得文字不会再次解析。文件变量要求访达窗口在前台且仅选一项，首次可能请求自动化权限。若权限弹窗中断读取，请重新触发。无法确认窗口、密码框或无有效选区时停止，不会模拟复制。
+
+Open Wheel Designer → More → Gallery → Context actions or choose a selection, clipboard or system action in the library. The five templates cover AI text, Codex development, clipboard tools, Windows productivity and research. Translation, summary and review produce prompt text locally without contacting AI.
+
+Enable Dynamic prompt for an individual entry in the Prompt Library, append variables, then Save & Apply. Fixed prompts insert literal text at the cursor. Dynamic prompts open a preview and cannot run in macros. Each requested field is read once. Inserted values and unknown fields stay literal. File variables require one item in the front Finder window. Retry if the first Automation request interrupted the read. Uncertain targets, secure fields and missing selections stop the action without simulating Copy.
+
+`{selection}` · `{clipboard}` · `{date}` · `{time}` · `{datetime}` · `{app}` · `{window}` · `{filename}` · `{filepath}`
+
+输入和结果各限 32,768 个 Unicode 码点。预览可编辑，每次转换都从原文开始。失败后重选操作才能输出。选区工具及搜索选区需确认才会把预览全文交给 Bing。复制失败保留预览，尽量恢复旧纯文本。预览不保存历史。35 个共享动作和 `orbitpad-wheel-1` 不变。导入的非共享标识停用。置顶和音量混合器仅保留标签，锁屏未绑定。程序路径指应用包。终端操作只支持本机目录并需确认。
+
+Input and output each allow 32,768 Unicode code points. Edit the preview or transform the original again. After failure choose a valid action to resume output. Selection tools and Search selection ask before sending the full preview to Bing. Failed copies keep the preview and attempt to restore prior plain text. No preview history is stored. The 35 shared actions and `orbitpad-wheel-1` stay unchanged. Imported nonshared identifiers remain disabled. Always on top and Volume mixer are labels only. Lock is unbound. Program paths refer to app bundles. Opening Terminal requires confirmation and a local folder.
+
 ## 0.7.0 Stable · 正式版 · Build 510
 
 [下载 510 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)

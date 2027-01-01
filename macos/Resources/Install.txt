@@ -1,5 +1,6 @@
 OrbitPad for macOS  ·  安装与更新  /  Installation & Updates
-Apple silicon · macOS 14+ · Stable
+Apple silicon · macOS 14+ · 0.8.0 Development · Build 511
+本机构建，本地自签名，未经公证。Local build, self-signed and unnotarized.
 
 请先将这份说明复制到桌面，推出磁盘映像后仍可查看。
 

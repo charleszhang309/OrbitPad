@@ -37,7 +37,7 @@ struct MacroPage: View {
                             Menu {
                                 ForEach(Kind.allCases,id:\.self) { kind in
                                     Button { add(kind) } label: { Label(kind.name(l),systemImage:kind.icon) }
-                                        .disabled(kind == .prompt && studio.p.prompts.items.isEmpty)
+                                        .disabled(kind == .prompt && !studio.p.prompts.items.contains(where:{$0.dynamic != true}))
                                 }
                             } label: { Label(l("添加步骤","Add Step"),systemImage:"plus") }
                                 .fixedSize().disabled(macro.steps.count >= 50)
@@ -130,7 +130,7 @@ struct MacroPage: View {
         let offset=(last?.type == .prompt || last == Step(.chat,"skill")) ? 1:0
         let at=m.steps.count-offset
         if studio.change("", { p in
-            let newStep=Step(kind,kind == .prompt ? p.prompts.items.first?.id:nil)
+            let newStep=Step(kind,kind == .prompt ? p.prompts.items.first(where:{$0.dynamic != true})?.id:nil)
             p.macros[id]?.steps.insert(newStep,at:at)
             try Plan.validateComposition(p.macros[id]?.steps ?? [],app:m.app)
         }) {studio.step=at}

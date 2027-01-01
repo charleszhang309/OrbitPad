@@ -159,7 +159,30 @@ struct PromptManager: View {
                 }
                 .accessibilityLabel(l("提示词正文","Prompt text"))
             if let problem { Text(problem).font(.caption).foregroundStyle(.orange) }
-            Label(l("在 ChatGPT 或 Codex 当前输入框的光标处插入，不会发送。",
+            HStack {
+                Toggle(l("动态提示词 · 仅预览","Dynamic prompt · Preview only"),isOn:Binding(
+                    get:{item.dynamic == true},set:{ enabled in
+                        if enabled && studio.p.macros.values.contains(where: { macro in
+                            macro.steps.contains { $0.type == .prompt && $0.value == item.id }
+                        }) {
+                            message = l("请先解除宏引用，或复制此提示词。","Remove macro references or duplicate this prompt first.")
+                            return
+                        }
+                        studio.change { p in
+                            if let i = p.prompts.items.firstIndex(where:{$0.id == item.id}) {
+                                p.prompts.items[i].dynamic = enabled ? true : nil
+                            }
+                        }
+                    }))
+                if item.dynamic == true {
+                    Menu(l("追加变量","Append variable")) {
+                        ForEach(Smart.variables,id:\.self) { key in
+                            Button("{"+key+"}") { field(item.id,\.text,"text").wrappedValue += "{"+key+"}" }
+                        }
+                    }.fixedSize()
+                }
+            }
+            Label(item.dynamic == true ? l("只读取所用变量。文件需在访达中单选。不能用于宏。","Only referenced fields are read. Select one Finder item for files. Unavailable in macros.") : l("在 ChatGPT 或 Codex 当前输入框的光标处插入，不会发送。",
                     "Inserts at the cursor in the focused ChatGPT or Codex field. Never sends."),
                   systemImage:"lock.shield").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             Divider()
@@ -211,7 +234,7 @@ struct PromptManager: View {
                                 .disabled(!macro.canAppendPrompt(item.id))
                         }
                     }
-                } label: { Label(l("添加到宏","Add to Macro"),systemImage:"bolt") }.fixedSize()
+                } label: { Label(l("添加到宏","Add to Macro"),systemImage:"bolt") }.fixedSize().disabled(item.dynamic == true)
                     .help(l("提示词只能是通用或 ChatGPT 宏中的最后一步。","A prompt must end a general or ChatGPT macro."))
                 Spacer()
                 Button {

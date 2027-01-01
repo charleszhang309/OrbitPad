@@ -14,7 +14,7 @@ enum GalleryChecks {
         let migrated = try ProfileCodec.decode(JSONSerialization.data(withJSONObject:legacy))
         precondition(migrated == base)
         let entries = WheelTemplate.bundled(.en)
-        precondition(entries.count == 9)
+        precondition(entries.count == 14)
         for item in entries { _ = try base.staging(item,app:app) }
         var first = try base.staging(entries[0],app:app)
         let i = first.layers.count-1

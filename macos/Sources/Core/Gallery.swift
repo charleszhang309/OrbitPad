@@ -1,12 +1,13 @@
 import Foundation
 
 enum TemplateGroup:String,Codable,CaseIterable {
-    case all, installed, updates, shared, productivity, applications, office, adobe
+    case all, installed, updates, context, shared, productivity, applications, office, adobe
     func name(_ l:Language) -> String {
         switch self {
         case .all: return l("全部","All")
         case .installed: return l("已安装","Installed")
         case .updates: return l("可更新","Updates")
+        case .context: return l("上下文操作","Context actions")
         case .shared: return l("跨平台","Cross-platform")
         case .productivity: return l("效率","Productivity")
         case .applications: return l("应用","Applications")
@@ -47,6 +48,9 @@ struct WheelTemplate:Identifiable {
                         wheel:WheelSnapshot(slots:slots,style:style,icons:[:]),
                         disabled:slots.filter { $0.value.token.isEmpty }.mapValues { _ in "Windows" })
         }
+        func smart(_ codes:String) -> [Slot] {
+            codes.split(separator:" ").map { od($0 == "copy" ? "copy" : "smart_"+$0) }
+        }
         return [
             make(.shared,"跨平台编辑","Cross-platform editing",0,actions("copy paste plain select save cut undo redo find")),
             make(.shared,"跨平台浏览","Cross-platform browsing",5,actions("tab tab_next forward zoom_in refresh zoom_out back tab_prev address")),
@@ -66,7 +70,13 @@ struct WheelTemplate:Identifiable {
                 key("加粗","Bold","Cmd+B"),key("斜体","Italic","Cmd+I"),key("下划线","Underline","Cmd+U"),key("链接","Link","Cmd+K")]+actions("save print undo redo select")),
             make(.productivity,"媒体控制","Media controls",6,[
                 od("dial_volume"),key("下一首","Next track"),key("播放暂停","Play/Pause"),key("静音","Mute"),od("dial_volume"),
-                key("窗口截屏","Window shot"),key("上一首","Prev track"),key("录屏工具","Recording","Shift+Cmd+5"),key("快速设置","Settings")])
+                key("窗口截屏","Window shot"),key("上一首","Prev track"),key("录屏工具","Recording","Shift+Cmd+5"),key("快速设置","Settings")]),
+            make(.context,"AI 文本助手","AI text assistant",0,smart("translate summary polish explain ask points select clip copy")),
+            make(.context,"Codex 开发助手","Codex developer",1,smart("review debug comment refactor explain ask select clip copy")),
+            make(.context,"剪贴板工具箱","Clipboard toolbox",2,smart("trim spaces join blank upper lower unique json clip")),
+            make(.context,"Windows 效率工具","Windows productivity",3,
+                 actions("sys_center sys_next sys_sound")+[key("音量混合器","Volume mixer")]+actions("sys_downloads sys_home sys_prev")+[key("切换窗口置顶","Always on top"),od("settings")]),
+            make(.context,"阅读与研究","Reading & research",4,smart("points summary search translate explain ask select clip copy"))
         ]
     }
 

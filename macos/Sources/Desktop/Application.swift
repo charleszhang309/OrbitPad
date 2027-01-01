@@ -160,12 +160,14 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NSApp.mainMenu = main
     }
     @objc private func quickFind() { studio.search = true }
-    @objc private func save() { if studio.canSave { studio.save() } }
+    @objc private func save() { if !SmartPreview.editing && studio.canSave { studio.save() } }
     @objc private func undoEdit() {
+        if SmartPreview.editing {SmartPreview.undo(false); return}
         if let editor = window?.firstResponder as? NSTextView, let undo = editor.undoManager, undo.canUndo { undo.undo() }
         else { studio.undo() }
     }
     @objc private func redoEdit() {
+        if SmartPreview.editing {SmartPreview.undo(true); return}
         if let editor = window?.firstResponder as? NSTextView, let undo = editor.undoManager, undo.canRedo { undo.redo() }
         else { studio.redo() }
     }
@@ -203,6 +205,7 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func windowShouldClose(_ sender:NSWindow) -> Bool { studio.canClose() }
     func applicationShouldTerminate(_ sender:NSApplication) -> NSApplication.TerminateReply {
         if duplicate { return .terminateNow }
+        guard SmartPreview.canQuit() else {return .terminateCancel}
         runtime.cancel()
         return studio.canClose() ? .terminateNow : .terminateCancel
     }

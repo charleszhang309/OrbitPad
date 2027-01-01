@@ -241,6 +241,14 @@ struct Inspector: View {
                     }
                 }
             }
+            ForEach(Smart.groups.indices,id:\.self) { i in
+                let group = Smart.groups[i]
+                Menu(l(group.0,group.1)) {
+                    ForEach(group.2,id:\.self) { id in
+                        Button { studio.assign(id) } label: { Label(p.name(id),systemImage:p.icon(id)) }
+                    }
+                }
+            }
             ForEach(Catalog.groups.indices,id:\.self) { i in
                 let group = Catalog.groups[i]
                 Menu(l(group.0,group.1)) {

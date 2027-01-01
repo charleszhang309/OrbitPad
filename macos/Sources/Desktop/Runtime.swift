@@ -530,6 +530,20 @@ final class Runtime: NSObject, ObservableObject {
             return
         }
         guard !token.isEmpty else { cancel(); return }
+        if Smart.titles[token] != nil {
+            hide()
+            if token.hasPrefix("OD:smart_") {
+                let key = String(token.dropFirst(9))
+                preview(target,template:Smart.selection.contains(key) ? "{selection}" : "{clipboard}",initial:key)
+            } else {
+                let key = token == "OD:settings" ? "settings" : String(token.dropFirst(7))
+                dispatchAction(target:target) {
+                    try await Output.waitForModifiers(target)
+                    try await SmartSystem.perform(key,target:target,language:self.l)
+                }
+            }
+            return
+        }
         if let web = WebWheel.catalog[token] {
             guard profile.site_matching, SiteHost.browsers.contains(target.bundle), target.hasWindow else {
                 cancel(.website); return
@@ -609,7 +623,23 @@ final class Runtime: NSObject, ObservableObject {
             execute(plan,target:target)
         } catch {notify((error as? Problem ?? .unsupported).message(l))}
     }
+    private func preview(_ target:Target,template:String,initial:String) {
+        guard SmartPreview.available() else {cancel(); return}
+        dispatchAction(target:target) {
+            try await Output.waitForModifiers(target)
+            let text = try await SmartContent.read(target,template:template)
+            try Output.check(target)
+            guard !self.blocked(target) else {throw Problem.target}
+            self.cancel()
+            SmartPreview.present(text,initial:initial,language:self.l)
+        }
+    }
     private func execute(_ plan: Plan, target: Target) {
+        if let prompt = plan.prompt, prompt.dynamic == true {
+            guard (try? plan.validateTarget(target.bundle)) != nil else {cancel(.unsupported); return}
+            preview(target,template:prompt.text,initial:"clip")
+            return
+        }
         dispatchAction(target:target) {
             try await Output.run(plan,target:target, pauseFullscreen:self.profile.pauseFullscreen)
         }

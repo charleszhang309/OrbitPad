@@ -186,7 +186,7 @@ struct ReviewSheet: View {
                     }
                 }
             }.frame(height:min(320,CGFloat(review.plan.steps.count)*58+36))
-            Text(l("开始后有 4 秒切换到空白测试窗口。只会向首个确认的窗口发送真实输入。按 Esc 或切换窗口停止。",
+            Text(review.plan.prompt?.dynamic == true ? l("4 秒内切到目标窗口。仅本地预览，不会插入。","Switch to the target within 4 seconds. Local preview only.") : l("开始后有 4 秒切换到空白测试窗口。只会向首个确认的窗口发送真实输入。按 Esc 或切换窗口停止。",
                    "Switch to a blank test window within 4 seconds. Real input will go to the first confirmed window. Press Esc or switch windows to stop."))
                 .fixedSize(horizontal:false,vertical:true).foregroundStyle(.secondary)
             if !runtime.access.ready { Text(Problem.permission.message(l)).foregroundStyle(.orange) }
