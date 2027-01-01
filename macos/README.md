@@ -1,5 +1,15 @@
 # OrbitPad for macOS
 
+## 0.6.0 Stable · 正式版 · Build 508
+
+[下载 508 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)
+
+在「圆盘设计 → 更多」打开模板商店，选择 9 套内置模板或按需获取 Office 和 Adobe 模板。更新仅替换当前应用的关联。拖入单盘 JSON 可预览快捷键和隐藏动作。脱敏分享只保留可见共享动作、标准标签和配色。部分 Windows 动作已停用，Access 不可安装。
+
+Open Wheel Designer → More for nine built-in templates and optional Office and Adobe downloads. Updates preserve the old wheel and other app links. Drop a wheel JSON to preview hidden bindings. Sanitized copies retain visible shared actions, standard labels and colors. Some Windows actions are disabled. Access is unavailable.
+
+本地自签名，未经 Apple 公证。请先核对校验值并备份配置。Self-signed and unnotarized. Verify the checksum and back up settings before installing.
+
 ## 0.5.1 Stable · 正式版 · Build 505
 
 [下载 505 · Apple silicon · macOS 14+](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg.sha256) · [安装与回退 / Installation and rollback](Resources/Install.txt)

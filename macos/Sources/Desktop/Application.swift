@@ -33,8 +33,8 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var duplicate = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if Bundle.main.bundleIdentifier?.hasSuffix(".Preview600") == true,
-           CommandLine.arguments.contains("--review-gallery") {
+        if CommandLine.arguments.contains("--review-gallery"),
+           Bundle.main.bundleIdentifier?.hasSuffix(".Preview600") == true || CommandLine.arguments.contains("--network-only") {
             Task {await self.reviewGallery()}
             return
         }
@@ -252,7 +252,7 @@ extension ApplicationDelegate {
     }
 }
 
-// Preview-only smoke check. No event taps, live configuration or desktop capture.
+// Stable packages allow only the read-only network check. No event taps, live configuration or desktop capture.
 extension ApplicationDelegate {
     private func reviewGallery() async {
         do {
@@ -260,12 +260,16 @@ extension ApplicationDelegate {
             let feed = try await GitHubTransport.shared.fetch(Project.feed,maximum:262144)
             guard let latest = try MacUpdates.latest(feed,chip:build.chip,channel:build.channel) else {throw MacUpdates.invalid}
             print("App \(build.version) (\(build.build)), feed \(latest.version) (\(latest.build))")
+            if CommandLine.arguments.contains("--network-only") {
+                let templates = try await GitHubTransport.templates(.en)
+                print("Verified templates: \(templates.count)")
+                exit(0)
+            }
             let dir = ProfileStore.local.directory.appendingPathComponent("Screens")
             try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
             for language in [Language.zh,.en] {
                 let templates = try await GitHubTransport.templates(language)
                 print("Verified templates: \(templates.count)")
-                if CommandLine.arguments.contains("--network-only") {break}
                 studio.draftForReview(language)
                 studio.remoteTemplates = templates
                 _ = studio.change {
