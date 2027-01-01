@@ -54,7 +54,12 @@ final class Studio: ObservableObject {
     let runtime: Runtime
     let updates = UpdateCenter()
     private var store: ProfileStore
-    @Published private(set) var draft: Draft {didSet{scheduleRecovery()}}
+    @Published private(set) var draft: Draft {
+        didSet {
+            if oldValue.value.language != draft.value.language { remoteTemplates = [] }
+            scheduleRecovery()
+        }
+    }
     private var checkpoint:DispatchWorkItem?
     private var recoveryURL:URL {store.directory.appendingPathComponent("draft.json")}
     @Published private(set) var pendingDraft=false
@@ -107,6 +112,9 @@ final class Studio: ObservableObject {
     @Published var macroID = ""
     @Published var step = 0
     @Published var search = false
+    @Published var gallery = false
+    @Published var remoteTemplates = [WheelTemplate]()
+    @Published var incoming:IncomingWheel?
     @Published var review: Review?
     @Published var error = ""
     @Published private(set) var recovery = false
@@ -139,7 +147,8 @@ final class Studio: ObservableObject {
     }
 
     func draftForReview(_ language:Language) {
-        guard Bundle.main.bundleIdentifier?.hasSuffix(".Review")==true else{return}
+        guard let id = Bundle.main.bundleIdentifier, id.hasSuffix(".Review") ||
+            (id.hasSuffix(".Preview600") && CommandLine.arguments.contains("--review-gallery")) else{return}
         draft=Draft(.fresh(language:language));normalize()
     }
     func report(_ failure: Error) {
@@ -244,6 +253,48 @@ final class Studio: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try store.export(p,to:url) } catch { report(error) }
     }
+    func dropWheel(_ urls:[URL]) -> Bool {
+        guard urls.count == 1, let url = urls.first, url.isFileURL, url.pathExtension.lowercased() == "json",
+              url.host == nil || url.host == "" || url.host == "localhost",
+              (try? url.resourceValues(forKeys:[.volumeIsLocalKey]).volumeIsLocal) == true else {return false}
+        do {try prepareImport(ProfileStore.read(url));return true}
+        catch {report(error);return false}
+    }
+
+    func prepareImport(_ data:Data) throws {
+        let parsed = try Portable.parse(ProfileCodec.object(data))
+        var test = Profile.fresh()
+        test.putWheel(parsed.snapshot,at:0)
+        _ = try ProfileCodec.encoded(test)
+        incoming = parsed
+    }
+
+    func stageImport(_ wheel:WheelSnapshot,mode:Int) throws {
+        var next = p, result = wheel
+        let unique = p.uniqueTitle(wheel.style.label)
+        if mode == 3 && unique != wheel.style.label {return}
+        let add = mode == 0 || mode == 3
+        let i = add ? try next.addWheel(to:app) : index
+        if mode == 1 {
+            result = WheelSnapshot(p,i)
+            for (key,slot) in wheel.slots where (result.slots[key]?.token ?? "").isEmpty && !slot.token.isEmpty {
+                result.slots[key] = slot
+                result.icons[key] = wheel.icons[key]
+                result.style.colors[key] = wheel.style.colors[key]
+                var png = result.style.pngIcons ?? [:]
+                png[key] = wheel.style.pngIcons?[key]
+                result.style.pngIcons = png.isEmpty ? nil : png
+            }
+        } else {result.style.label = add ? unique : p.uniqueTitle(wheel.style.label,excluding:i)}
+        next.putWheel(result,at:i)
+        _ = try ProfileCodec.encoded(next)
+        if !recovery {try store.snapshot(p)}
+        draft.change { $0 = next }
+        normalize()
+        select(wheel:i)
+        go(.design)
+    }
+
     func importConfig(backup: Bool = false) {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]; panel.canChooseDirectories = false
@@ -252,13 +303,7 @@ final class Studio: ObservableObject {
         do {
             let data = try ProfileStore.read(file)
             if try ProfileCodec.object(data)["format"] as? String == "orbitpad-wheel-1" {
-                guard let updated=try previewWheel(data) else{return}
-                if !recovery {try store.snapshot(p)}
-                let added=updated.layers.count>p.layers.count
-                try draft.replace(updated)
-                normalize()
-                if added {select(wheel:updated.layers.count-1)}
-                go(.design)
+                try prepareImport(data)
                 return
             }
             let (next,disabled) = try ProfileCodec.importing(data,into:p,app:app)
@@ -286,6 +331,7 @@ final class Studio: ObservableObject {
             if token != p.slot(self.index,self.key).token && token.hasPrefix("OP:") {
                 p.icons[self.wheelID]?[self.key] = nil
             }
+            p.wheel_style[self.wheelID]?.pngIcons?[self.key] = nil
             p.layers[self.index][self.key] = Slot(token)
             if token.isEmpty {
                 p.icons[self.wheelID]?[self.key] = nil

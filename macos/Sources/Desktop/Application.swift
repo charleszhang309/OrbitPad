@@ -33,6 +33,11 @@ final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var duplicate = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Bundle.main.bundleIdentifier?.hasSuffix(".Preview600") == true,
+           CommandLine.arguments.contains("--review-gallery") {
+            Task {await self.reviewGallery()}
+            return
+        }
         if let id = Bundle.main.bundleIdentifier,
            let other = NSRunningApplication.runningApplications(withBundleIdentifier:id).first(where:{ $0.processIdentifier != getpid() && !$0.isTerminated }) {
             duplicate = true
@@ -244,5 +249,63 @@ extension ApplicationDelegate {
             print(dir.path)
             NSApp.terminate(nil)
         } catch {exit(1)}
+    }
+}
+
+// Preview-only smoke check. No event taps, live configuration or desktop capture.
+extension ApplicationDelegate {
+    private func reviewGallery() async {
+        do {
+            let build = BuildInfo.current
+            let feed = try await GitHubTransport.shared.fetch(Project.feed,maximum:262144)
+            guard let latest = try MacUpdates.latest(feed,chip:build.chip,channel:build.channel) else {throw MacUpdates.invalid}
+            print("App \(build.version) (\(build.build)), feed \(latest.version) (\(latest.build))")
+            let dir = ProfileStore.local.directory.appendingPathComponent("Screens")
+            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+            for language in [Language.zh,.en] {
+                let templates = try await GitHubTransport.templates(language)
+                print("Verified templates: \(templates.count)")
+                if CommandLine.arguments.contains("--network-only") {break}
+                studio.draftForReview(language)
+                studio.remoteTemplates = templates
+                _ = studio.change {
+                    try $0.link("com.microsoft.Excel",[0])
+                    $0.app_labels["com.microsoft.Excel"] = "Excel"
+                }
+                studio.select(app:"com.microsoft.Excel")
+                let filter = GalleryFilter(category:.office,selection:"office:Excel")
+                try await captureSheet(GallerySheet(filter:filter),language,"gallery",dir)
+                studio.draftForReview(language)
+                studio.select(app:Apps.chrome)
+                let sample = WheelTemplate.bundled(language)[1]
+                var p = Profile.fresh(language:language)
+                p.putWheel(sample.wheel,at:0)
+                try studio.prepareImport(Portable.export(p,index:0))
+                guard let wheel = studio.incoming else {throw Problem.invalid}
+                try await captureSheet(ImportSheet(incoming:wheel),language,"preview",dir)
+                studio.incoming = nil
+            }
+            print(dir.path)
+            exit(0)
+        } catch {print("Preview check failed: \(error)");exit(1)}
+    }
+
+    private func captureSheet<V:View>(_ view:V,_ language:Language,_ name:String,_ dir:URL) async throws {
+        let host = StudioHost(rootView:view.environmentObject(studio).background(Color(nsColor:.windowBackgroundColor)))
+        let size = host.fittingSize
+        let rect = NSRect(origin:NSPoint(x:-15000,y:-15000),size:size)
+        let window = NSWindow(contentRect:rect,styleMask:.borderless,backing:.buffered,defer:false)
+        window.isReleasedWhenClosed = false
+        window.ignoresMouseEvents = true
+        window.appearance = NSAppearance(named:language == .zh ? .darkAqua : .aqua)
+        window.contentView = host
+        window.orderBack(nil)
+        try await Task.sleep(nanoseconds:400_000_000)
+        host.layoutSubtreeIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in:host.bounds) else {throw Problem.invalid}
+        host.cacheDisplay(in:host.bounds,to:rep)
+        guard let png = rep.representation(using:.png,properties:[:]) else {throw Problem.invalid}
+        try png.write(to:dir.appendingPathComponent(name+"."+language.rawValue+".png"))
+        window.orderOut(nil)
     }
 }

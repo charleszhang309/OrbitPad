@@ -46,16 +46,13 @@ enum ProfileCodec {
         var p = base
         var disabled = 0
         if root["format"] as? String == "orbitpad-wheel-1" {
-            guard let name = root["name"] as? String, name.visible(max:48), let raw = root["slots"] as? [String:Any],
-                  Set("8963214750/*".map(String.init)).isSubset(of: Set(raw.keys)),
-                  root["style"] == nil || root["style"] is [String:Any],
-                  root["macSymbols"] == nil || root["macSymbols"] is [String:String],
-                  root["icons"] == nil || root["icons"] is [String:String] else { throw Problem.invalid }
+            let wheel = try Portable.parse(root)
             let i = try p.addWheel(to:app)
-            p.layers[i] = try windowsSlots(raw, disabled:&disabled)
+            var incoming = wheel.snapshot
+            incoming.style.label = base.uniqueTitle(incoming.style.label)
+            p.putWheel(incoming,at:i)
+            disabled = wheel.disabled.count
             let id = p.titles[i]
-            p.wheel_style[id] = try windowsStyle(root["style"] as? [String:Any] ?? [:], fallback:name, count:8)
-            if let symbols=root["macSymbols"] as? [String:String] {p.icons[id]=symbols}
             p.unknown["source_" + id] = try JSONDecoder().decode(JSON.self,from:data)
         } else {
             guard root["format"] == nil, let version = root["schema_version"] as? Int, version == 4,
@@ -123,10 +120,11 @@ struct ProfileStore {
     static var local: ProfileStore {
         let root = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]
         let id = Bundle.main.bundleIdentifier ?? ""
-        if id.hasSuffix(".Review"), CommandLine.arguments.contains("--review-pages") {
+        if (id.hasSuffix(".Review") && CommandLine.arguments.contains("--review-pages")) ||
+           (id.hasSuffix(".Preview600") && CommandLine.arguments.contains("--review-gallery")) {
             return ProfileStore(directory:FileManager.default.temporaryDirectory.appendingPathComponent("OrbitPadReview-" + String(getpid())))
         }
-        let name = id.hasSuffix(".Review") ? "Review" : id.hasSuffix(".Preview500") ? "Preview500" : "macOS"
+        let name = id.hasSuffix(".Preview600") ? "Preview600" : id.hasSuffix(".Review") ? "Review" : id.hasSuffix(".Preview500") ? "Preview500" : "macOS"
         return ProfileStore(directory:root.appendingPathComponent("OrbitPad/" + name,isDirectory:true))
     }
     init(directory: URL) { self.directory = directory }

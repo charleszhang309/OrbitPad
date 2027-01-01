@@ -9,6 +9,15 @@ final class GitHubTransport: NSObject, URLSessionTaskDelegate, @unchecked Sendab
         completionHandler(nil)
     }
 
+    static func templates(_ language:Language) async throws -> [WheelTemplate] {
+        try await WheelTemplate.online(language) { file in
+            let base = "https://raw.githubusercontent.com/charleszhang309/kine-bridge-plugins/main/"
+            guard ["index.json","kine-office.json","kine-adobe.json"].contains(file),
+                  let url = URL(string:base+file) else {throw Problem.invalid}
+            return try await shared.fetch(url,maximum:150000)
+        }
+    }
+
     func fetch(_ url:URL, maximum:Int) async throws -> Data {
         guard !UpdatePolicy.review, url.scheme == "https", url.host == "raw.githubusercontent.com",
               url.port == nil, url.user == nil, url.password == nil else {throw MacUpdates.invalid}
@@ -21,11 +30,12 @@ final class GitHubTransport: NSObject, URLSessionTaskDelegate, @unchecked Sendab
         let session=URLSession(configuration:settings)
         defer {session.invalidateAndCancel()}
         let (stream,response)=try await session.bytes(for:URLRequest(url:url),delegate:self)
-        guard let http=response as? HTTPURLResponse,http.statusCode == 200,response.url == url,
-              response.expectedContentLength <= maximum else { throw MacUpdates.invalid }
+        guard let http=response as? HTTPURLResponse,response.url == url else {throw MacUpdates.invalid}
+        guard http.statusCode == 200 else {throw Problem("GitHub HTTP \(http.statusCode)","GitHub HTTP \(http.statusCode)")}
+        guard response.expectedContentLength <= maximum else {throw URLError(.dataLengthExceedsMaximum)}
         var data=Data()
         for try await byte in stream {
-            guard data.count < maximum else {throw MacUpdates.invalid}
+            guard data.count < maximum else {throw URLError(.dataLengthExceedsMaximum)}
             data.append(byte)
         }
         return data

@@ -22,6 +22,9 @@ struct StudioWindow: View {
         .frame(minWidth:1010,minHeight:660)
         .tint(Color.orbit)
         .preferredColorScheme(studio.p.palette.scheme)
+        .dropDestination(for:URL.self) { urls,_ in studio.dropWheel(urls) }
+        .sheet(isPresented:$studio.gallery) { GallerySheet().environmentObject(studio) }
+        .sheet(item:$studio.incoming) { item in ImportSheet(incoming:item).environmentObject(studio) }
         .sheet(isPresented:$studio.welcome) { Welcome(profile:studio.p).environmentObject(studio).environmentObject(runtime) }
         .sheet(isPresented:$studio.search) { QuickFind().environmentObject(studio) }
         .sheet(item:$studio.review) { review in ReviewSheet(review:review).environmentObject(studio).environmentObject(runtime) }

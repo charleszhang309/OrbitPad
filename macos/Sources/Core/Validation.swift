@@ -166,6 +166,7 @@ extension Record where Fields == PadFields {
         }
         for i in self.layers.indices {
             let id = self.titles[i], style = style(i)
+            try Portable.validateExtras(style)
             guard (style.label.isEmpty || style.label.visible(max: 48)), Layout.counts.contains(style.count),
                   style.accent.isHex, style.colors.allSatisfy({ Layout.all.contains($0.key) && $0.value.isHex }),
                   (self.icons[id] ?? [:]).allSatisfy({ Layout.all.contains($0.key) && $0.value.isSymbol })

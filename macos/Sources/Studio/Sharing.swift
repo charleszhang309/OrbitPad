@@ -1,62 +1,76 @@
-import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 
-extension Studio {
-    func shareWheel(){
-        do {
-            let data=try Portable.export(p,index:index)
-            let panel=NSSavePanel()
-            panel.allowedContentTypes=[.json]
-            panel.nameFieldStringValue="OrbitPad-Wheel.json"
-            guard panel.runModal() == .OK,let url=panel.url else{return}
-            guard url.resolvingSymlinksInPath() != diskLocation.resolvingSymlinksInPath() else {throw Problem.conflict}
-            try data.write(to:url,options:.atomic)
-        }catch{report(error)}
-    }
-
-    func previewWheel(_ data:Data) throws -> Profile? {
-        let (source,disabled)=try ProfileCodec.importing(data,into:.fresh(),app:Layout.global)
-        let i=source.layers.count-1
-        let incoming=WheelSnapshot(source,i)
-        let conflict=p.layers.indices.contains{p.title($0)==source.title(i)}
-        let raw=try ProfileCodec.object(data)["slots"] as? [String:[String]] ?? [:]
-        let direct=raw.values.filter{$0.count==2 && $0[1].hasPrefix("OD:") && Portable.token($0[1]) != nil}.count
-        let converted=incoming.slots.values.filter{!$0.token.isEmpty}.count-direct
-        let blocked=raw.values.filter{$0.count==2 && $0[1].hasPrefix("OD:") && Portable.token($0[1])==nil}.count
-        let alert=NSAlert()
-        alert.messageText=source.title(i)+" → "+p.appName(app)
-        let missing=app != Layout.global && NSWorkspace.shared.urlForApplication(withBundleIdentifier:app)==nil
-        alert.informativeText=[
-            l("直接使用 \(direct) · 已转换 \(converted) · 需改绑 \(disabled-blocked) · 不支持 \(blocked)",
-              "Direct \(direct) · Converted \(converted) · Rebind \(disabled-blocked) · Unsupported \(blocked)"),
-            conflict ? l("已存在同名圆盘","Duplicate wheel name"):"",
-            missing ? l("目标应用未安装","Target app not installed"):"",
-            l("当前圆盘为「\(p.title(index))」。合并仅填补空位。保存前可撤销。","Selected wheel “\(p.title(index))”. Merge fills empty slots only. Undo before saving.")
-        ].filter{!$0.isEmpty}.joined(separator:"\n")
-        let menu=NSPopUpButton(frame:NSRect(x:0,y:0,width:280,height:30))
-        menu.addItems(withTitles:[l("导入为新圆盘","Add as new"),l("合并到当前圆盘","Merge into selected"),l("替换当前圆盘","Replace selected"),l("跳过同名圆盘","Skip duplicate")])
-        alert.accessoryView=menu
-        alert.addButton(withTitle:l("载入草稿","Stage Import"))
-        alert.addButton(withTitle:l("取消","Cancel"))
-        guard alert.runModal() == .alertFirstButtonReturn else{return nil}
-        var draft=p
-        let mode=menu.indexOfSelectedItem
-        if mode==3 && conflict {return nil}
-        let destination:Int
-        if mode==0 || mode==3 {destination=try draft.addWheel(to:app)}
-        else {destination=index}
-        var result=incoming
-        if mode==1 {
-            result=WheelSnapshot(p,index)
-            for (key,slot) in incoming.slots where (result.slots[key]?.token ?? "").isEmpty && !slot.token.isEmpty {
-                result.slots[key]=slot;result.icons[key]=incoming.icons[key];result.style.colors[key]=incoming.style.colors[key]
+struct ImportSheet:View {
+    @EnvironmentObject private var studio:Studio
+    @Environment(\.dismiss) private var dismiss
+    let incoming:IncomingWheel
+    @State private var mode = 0
+    @State private var failure = ""
+    private var l:Language {studio.l}
+    var body:some View {
+        let name = incoming.snapshot.style.label
+        let target = studio.p.appName(studio.app)
+        let unique = studio.p.uniqueTitle(name)
+        return VStack(alignment:.leading,spacing:14) {
+            HStack {
+                Text(l("导入预览","Import preview")).font(.title2.bold())
+                Spacer()
+                AppIcon(id:studio.app)
+                Text(target).lineLimit(1).help(target)
             }
-        } else if conflict && destination != index {
-            result.style.label=String(source.title(i).prefix(34))+" · "+String(destination+1)
-        }
-        draft.putWheel(result,at:destination)
-        draft.unknown["source_"+UUID().uuidString]=try JSONDecoder().decode(JSON.self,from:data)
-        _=try ProfileCodec.encoded(draft)
-        return draft
+            WheelReview(wheel:incoming.snapshot,disabled:incoming.disabled,target:studio.p,app:studio.app)
+            if !failure.isEmpty { Text(failure).foregroundStyle(.orange) }
+            if name != unique {Text(l("重名时新盘将命名为 ","New wheel will be named ")+unique).lineLimit(1).help(unique)}
+            if mode == 1 || mode == 2 {
+                Text(l("当前盘","Selected")+" · "+studio.p.title(studio.index)+" · "+studio.p.users(studio.index).map {studio.p.appName($0)}.joined(separator:", "))
+                    .lineLimit(2).foregroundStyle(.orange)
+            }
+            Divider()
+            HStack {
+                Picker("",selection:$mode) {
+                    Text(l("导入为新圆盘","Add as new")).tag(0)
+                    Text(l("合并到当前盘空位","Fill empty slots")).tag(1)
+                    Text(l("替换当前圆盘","Replace selected")).tag(2)
+                    Text(l("跳过同名圆盘","Skip duplicate")).tag(3)
+                }.labelsHidden().frame(width:185)
+                Spacer()
+                Button(l("取消","Cancel")) {dismiss()}.keyboardShortcut(.cancelAction)
+                Button(l("导入到草稿","Import in draft")) {
+                    do {
+                        try studio.stageImport(incoming.snapshot,mode:mode)
+                        dismiss()
+                    } catch {failure = (error as? Problem)?.message(l) ?? error.localizedDescription}
+                }.buttonStyle(.borderedProminent)
+            }.controlSize(.large)
+        }.padding(20).frame(width:750,height:590).tint(Color.orbit)
+    }
+}
+
+extension Studio {
+    func shareWheel(sanitized:Bool = false) {
+        do {
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [.json]
+            panel.nameFieldStringValue = "OrbitPad-Wheel.json"
+            let opt = NSButton(checkboxWithTitle:l("附带扩展数据（可能含私人信息）","Include extensions (may contain private data)"),target:nil,action:nil)
+            opt.state = .off
+            opt.sizeToFit()
+            let data:Data
+            if sanitized {
+                let (copy,omitted) = try Portable.shareCopy(p,index:index)
+                let positions = omitted.isEmpty ? l("无","None") : omitted.joined(separator:", ")
+                guard confirm(l("分享脱敏副本？","Share sanitized copy?"),l("继续","Continue"),
+                              info:l("仅保留可见共享动作、标准标签和配色。排除位置 ","Only visible shared actions, standard labels and colors remain. Omitted slots ")+positions) else {return}
+                data = copy
+            } else {
+                data = try Portable.export(p,index:index)
+                if p.style(index).extensions != nil {panel.accessoryView = opt}
+            }
+            guard panel.runModal() == .OK,let url = panel.url else {return}
+            guard url.resolvingSymlinksInPath() != diskLocation.resolvingSymlinksInPath() else {throw Problem.conflict}
+            let output = !sanitized && opt.state == .on ? try Portable.export(p,index:index,includeExtensions:true) : data
+            try output.write(to:url,options:.atomic)
+        } catch {report(error)}
     }
 }

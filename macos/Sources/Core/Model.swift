@@ -137,6 +137,9 @@ struct Paint: Codable, Equatable {
     var accent = Layout.accents[0]
     var colors: [String:String] = [:]
     var web_preset: String?
+    var pngIcons: [String:String]?
+    var extensions: [String:JSON]?
+    var gallery: TemplateStamp?
 }
 typealias Style = Record<Paint>
 
@@ -315,6 +318,7 @@ extension Record where Fields == PadFields {
         let base = source.map { String(title($0).prefix(28)) + self.language(" 副本"," Copy") } ?? self.language("新圆盘","New wheel")
         var name = base, suffix = 1
         while self.titles.indices.contains(where: { title($0) == name }) { suffix += 1; name = "\(base) \(suffix)" }
+        style.gallery = nil
         style.label = name
         let index = self.titles.count
         if let source { self.icons[id] = self.icons[self.titles[source]] }
@@ -326,6 +330,10 @@ extension Record where Fields == PadFields {
     mutating func swap(_ i: Int, _ a: String, _ b: String) {
         guard a != b else { return }
         let id = self.titles[i]
+        if var png = self.wheel_style[id]?.pngIcons {
+            (png[a],png[b]) = (png[b],png[a])
+            self.wheel_style[id]?.pngIcons = png
+        }
         let slot = self.layers[i][a], icon = self.icons[id]?[a], color = self.wheel_style[id]?.colors[a]
         self.layers[i][a] = self.layers[i][b]; self.layers[i][b] = slot
         let otherIcon = self.icons[id]?[b], otherColor = self.wheel_style[id]?.colors[b]

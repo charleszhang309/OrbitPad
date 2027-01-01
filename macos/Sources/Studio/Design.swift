@@ -49,13 +49,17 @@ struct DesignPage: View {
             } label: {
                 HStack {
                     Image(systemName:"circle.hexagongrid").foregroundStyle(Color.orbit)
-                    Text(studio.p.title(studio.index)).lineLimit(1); Spacer()
+                    Text(studio.p.title(studio.index)).lineLimit(1).help(studio.p.title(studio.index)); Spacer()
                 }.frame(maxWidth:.infinity)
             }
             Button { studio.addWheel(copy:false) } label: {
                 Label(l("新建圆盘","New Wheel"),systemImage:"plus")
             }.disabled(studio.p.indices(studio.app).count >= 6)
             Menu {
+                Button(l("模板商店…","Template gallery…")) { studio.gallery = true }
+                Button(l("脱敏分享…","Share sanitized copy…")) { studio.shareWheel(sanitized:true) }
+                Button(l("导出圆盘…","Export wheel…")) { studio.shareWheel() }
+                Divider()
                 Button(l("复制为独立圆盘","Duplicate Wheel")) { studio.addWheel(copy:true) }.disabled(studio.p.indices(studio.app).count >= 6)
                 Button(l("管理共享与顺序","Manage Links & Order")) { studio.go(.apps) }
                 Button(l("导入配置或圆盘…","Import Profile or Wheel…")) { studio.importConfig() }
@@ -82,7 +86,7 @@ struct DesignPage: View {
                     VStack(alignment:.leading,spacing:12) {
                         Text(l("圆盘名称","Wheel name")).font(.headline)
                         TextField(studio.p.title(studio.index),text:Binding(get:{ studio.p.style(studio.index).label },set:{ text in
-                            studio.change("title"+studio.wheelID) { $0.wheel_style[studio.wheelID]?.label = String(text.prefix(48)) }
+                            studio.change("title"+studio.wheelID) { $0.wheel_style[studio.wheelID]?.label = String(text.unicodeScalars.prefix(48)) }
                         })).textFieldStyle(.roundedBorder)
                         Text(l("圆盘主题色","Wheel accent")).font(.headline)
                         ColorStrip(color:studio.p.style(studio.index).accent) { hex in
@@ -166,7 +170,7 @@ struct Inspector: View {
                         }.popover(isPresented:$icons) { IconGrid { icons = false } }.help(l("选择图标","Choose icon"))
                         TextField(studio.p.name(slot.token),text:Binding(get:{ studio.slot.name },set:{ value in
                             studio.change("label" + studio.wheelID + studio.key) {
-                                $0.layers[studio.index][studio.key,default:Slot()].name = String(value.prefix(64))
+                                $0.layers[studio.index][studio.key,default:Slot()].name = String(value.unicodeScalars.prefix(12))
                             }
                         })).textFieldStyle(.roundedBorder)
                     }.controlSize(.large)
@@ -306,7 +310,10 @@ struct IconGrid: View {
         }.padding(14).frame(width:335)
     }
     private func set(_ value: String?) {
-        studio.change { $0.icons[studio.wheelID,default:[:]][studio.key] = value }
+        studio.change {
+            $0.wheel_style[studio.wheelID]?.pngIcons?[studio.key] = nil
+            $0.icons[studio.wheelID,default:[:]][studio.key] = value
+        }
         close()
     }
 }

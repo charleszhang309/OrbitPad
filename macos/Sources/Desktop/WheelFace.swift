@@ -144,9 +144,15 @@ struct WheelFace: View {
                     let tint = chosen || style.colors[key] != nil ? tones[i] : fg.opacity(token.isEmpty ? 0.4 : 0.82)
                     let symbol = profile.icons[profile.titles[index]]?[key] ?? profile.icon(token)
                     VStack(spacing:4*f) {
-                        Image(systemName:symbol)
+                        if profile.icons[profile.titles[index]]?[key] == nil,
+                           let encoded = style.pngIcons?[key], let data = Data(base64Encoded:encoded),
+                           let image = NSImage(data:data) {
+                            Image(nsImage:image).resizable().scaledToFit().frame(height:22*f)
+                        } else {
+                            Image(systemName:symbol)
                             .font(.system(size:(keys.count > 8 ? 17 : 19)*f,weight:.medium))
                             .frame(height:22*f).foregroundStyle(tint)
+                        }
                         Text(profile.label(index,key)).font(.system(size:(keys.count > 8 ? 12 : 13.6)*f,weight:chosen ? .semibold : .medium))
                             .foregroundStyle(chosen ? tones[i] : fg.opacity(token.isEmpty ? 0.52 : 1))
                             .lineLimit(1).minimumScaleFactor(0.68)

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.6.0",
+    "build": 507,
+    "channel": "preview",
+    "changes": [
+      ["new", "从 9 套内置模板或按需获取的 Office、Adobe 模板中选择单盘。更新保留原盘及其他应用关联。", "Choose one of nine built-in wheels or fetch Office and Adobe templates on demand. Updates preserve the original and its other links."],
+      ["new", "拖入圆盘 JSON 预览快捷键、隐藏动作和兼容性。脱敏分享仅保留可见共享动作和配色。", "Drop a wheel JSON to review shortcuts, hidden actions and compatibility. Share only visible shared actions and colors with a sanitized copy."],
+      ["known", "部分 Windows 动作已停用，Access 不可安装。请在目标应用中核对快捷键。", "Some Windows actions are disabled. Access is unavailable. Verify shortcuts in the target app."]
+    ]
+  },
+  {
     "version": "0.5.1",
     "build": 505,
     "channel": "stable",
