@@ -21,7 +21,7 @@ enum ProfileCodec {
                 for (k,v) in defaults where root[k] == nil { root[k] = v }
                 root["schema_version"] = 4
             }
-            let extensions = ["context_rules","site_matching","prompts","assistant","managed","dials","mouseExtras","keepShortClick","excludedApps","pauseFullscreen","pauseShortcut"]
+            let extensions = ["finish","transparency","wheelOpacity","reduceMotion","context_rules","site_matching","prompts","assistant","managed","dials","mouseExtras","keepShortClick","excludedApps","pauseFullscreen","pauseShortcut"]
             let missing = extensions.filter {root[$0] == nil}
             if !missing.isEmpty {
                 let defaults=try object(JSONEncoder().encode(PadFields()))
@@ -64,6 +64,7 @@ enum ProfileCodec {
                   root["theme"] == nil || root["theme"] is [String:Any],
                   root["icons"] == nil || root["icons"] is [String:[String:String]]
             else { throw Problem.invalid }
+            try p.importAppearance(root)
             let ids = ["Codex","编辑","浏览器","VS Code","工作区","自定义"] + titles
             let count = (root["theme"] as? [String:Any])?["count"] as? Int ?? 8
             guard ids.contains(global), Set(ids).count == rows.count else { throw Problem.invalid }

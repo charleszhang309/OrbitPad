@@ -93,9 +93,12 @@ struct DiscGeometry {
     var center: CGPoint
     var radius: CGFloat
     var origin: CGPoint
-    static func placed(at point: CGPoint, in bounds: CGRect, scale: Int) -> Self {
+    static func placed(at point: CGPoint, in bounds: CGRect, scale: Int, mouse: Bool = true) -> Self {
         let inset = min(16, min(bounds.width,bounds.height)/12)
-        let r = max(1, min(200 * CGFloat(scale)/100, min(bounds.width,bounds.height)/2 - inset))
+        let requested = CGFloat(scale)*2
+        let margin = min(point.x-bounds.minX,bounds.maxX-point.x,point.y-bounds.minY,bounds.maxY-point.y)
+        let preferred = mouse ? min(requested,max(150,margin-inset)) : requested
+        let r = min(preferred,min(bounds.width,bounds.height)/2-inset)
         let pad = r + inset
         let x = min(bounds.maxX-pad, max(bounds.minX+pad, point.x))
         let y = min(bounds.maxY-pad, max(bounds.minY+pad, point.y))
@@ -105,8 +108,10 @@ struct DiscGeometry {
     func direction(_ point: CGPoint, count: Int, bounded: Bool = false) -> String? {
         let dx = point.x-center.x, dy = point.y-center.y
         let distance = hypot(dx,dy)
+        let shift = hypot(origin.x-center.x,origin.y-center.y)
+        let travel = shift > radius*0.4 ? radius*0.18 : 12
         guard distance >= radius * 0.42, !bounded || distance <= radius,
-              bounded || hypot(point.x-origin.x,point.y-origin.y) >= 12 else { return nil }
+              bounded || hypot(point.x-origin.x,point.y-origin.y) >= travel else { return nil }
         let sector = Int(floor(atan2(dx,dy) * CGFloat(count) / (2 * .pi) + 0.5))
         return Layout.keys(count)[(sector+count)%count]
     }
@@ -116,10 +121,21 @@ struct Selection {
     let geometry: DiscGeometry
     private(set) var key: String?
     private var scrollPoint: CGPoint?
-    init(geometry: DiscGeometry) { self.geometry = geometry }
+    private var enteredDisc: Bool
+    init(geometry: DiscGeometry) {
+        self.geometry = geometry
+        enteredDisc = hypot(geometry.origin.x-geometry.center.x,geometry.origin.y-geometry.center.y) <= geometry.radius
+    }
     mutating func point(_ position: CGPoint, count: Int) {
         if let p = scrollPoint, hypot(p.x-position.x,p.y-position.y) < 7 { return }
         scrollPoint = nil
+        if !enteredDisc {
+            guard hypot(position.x-geometry.center.x,position.y-geometry.center.y) <= geometry.radius else {
+                key = nil
+                return
+            }
+            enteredDisc = true
+        }
         key = geometry.direction(position, count: count)
     }
     mutating func rotate(_ delta: Int, at point: CGPoint, keys: [String]) {

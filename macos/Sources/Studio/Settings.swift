@@ -103,37 +103,7 @@ struct SettingsPage: View {
             } else { Button(l("前往授权…","Grant Access…"),action:request) }
         }
     }
-    @ViewBuilder private var appearance: some View {
-        Surface {
-            VStack(spacing:18) {
-                HStack {
-                    RowTitle("circle.lefthalf.filled",l("外观","Appearance"))
-                    Spacer()
-                    Picker("",selection:studio.field(\.palette)) {
-                        Text(l("跟随系统","System")).tag(Palette.system)
-                        Text(l("浅色","Light")).tag(Palette.light)
-                        Text(l("深色","Dark")).tag(Palette.dark)
-                    }.labelsHidden().pickerStyle(.segmented).frame(width:280)
-                }
-                Divider()
-                HStack {
-                    RowTitle("arrow.up.left.and.arrow.down.right",l("浮层大小","Wheel Size"))
-                    Spacer()
-                    Slider(value:Binding(get:{ Double(studio.p.scale) },set:{ n in studio.change("scale") { $0.scale = Int(n) } }),in:75...150,step:5)
-                        .frame(width:220)
-                    Text("\(studio.p.scale)%").monospacedDigit().frame(width:46)
-                }
-                Divider()
-                HStack {
-                    RowTitle("sparkles",l("圆盘淡入","Fade In"))
-                    Spacer()
-                    Toggle("",isOn:studio.field(\.animations)).labelsHidden().toggleStyle(.switch)
-                }
-            }
-        }
-        WheelFace(profile:studio.p,index:studio.index,app:studio.app,selected:studio.key)
-            .frame(width:280,height:280).padding()
-    }
+    private var appearance: some View { WheelAppearanceSettings() }
     @ViewBuilder private var keyboard: some View {
         Surface {
             VStack(alignment:.leading,spacing:16) {

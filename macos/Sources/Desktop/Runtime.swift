@@ -272,7 +272,7 @@ final class Runtime: NSObject, ObservableObject {
         if hasActivity || assistant.busy { cancel(); return }
         guard let t = Target.capture(), !blocked(t) else { return }
         target = t; gesture.show()
-        open(at:NSEvent.mouseLocation)
+        open(at:NSEvent.mouseLocation,mouse:false)
     }
 
     private func handleMouse(_ type: CGEventType, _ event: CGEvent) -> Bool {
@@ -427,14 +427,14 @@ final class Runtime: NSObject, ObservableObject {
         return true
     }
 
-    private func open(at point: CGPoint) {
+    private func open(at point: CGPoint,mouse:Bool = true) {
         guard let target, !blocked(target), target.isCurrent() else { cancel(.target); return }
         guard armKeys() else { cancel(.permission); return }
         replay = nil
         previousPoint = point
         let fixed = activeMouse?.wheel ?? ""
         let rows = fixed.isEmpty && target.hasWindow ? profile.candidates(target.bundle) : []
-        guard !rows.isEmpty else { present(at:point,target:target,fixed:fixed,match:nil); return }
+        guard !rows.isEmpty else { present(at:point,target:target,fixed:fixed,mouse:mouse,match:nil); return }
         watchFocus()
         let id = generation
         let title = rows.contains { $0.mode == .contains || $0.mode == .title }
@@ -448,18 +448,18 @@ final class Runtime: NSObject, ObservableObject {
                 let row = sample.flatMap {
                     self.profile.matching(target.bundle,title:$0.title,kind:$0.kind,host:$0.host)
                 }
-                self.present(at:point,target:target,fixed:fixed,match:row)
+                self.present(at:point,target:target,fixed:fixed,mouse:mouse,match:row)
             }
         }
     }
-    private func present(at point: CGPoint, target: Target, fixed: String, match: ContextRule?) {
+    private func present(at point: CGPoint, target: Target, fixed: String, mouse:Bool, match: ContextRule?) {
         guard let screen = NSScreen.screens.first(where:{ $0.frame.contains(point) }) ?? NSScreen.main
             else { cancel(.target); return }
         app = profile.group(bundle:target.bundle,hasWindow:target.hasWindow)
         contextual = match != nil
         (choices,index) = profile.startWheel(group:app,fixed:fixed,match:match,last:remembered[app])
         parent = nil
-        selection = Selection(geometry:DiscGeometry.placed(at:point,in:screen.visibleFrame,scale:profile.scale))
+        selection = Selection(geometry:DiscGeometry.placed(at:point,in:screen.visibleFrame,scale:profile.scale,mouse:mouse))
         scroll = ScrollAccumulator()
         selection?.point(previousPoint,count:profile.style(index).count)
         watchFocus()
@@ -508,6 +508,7 @@ final class Runtime: NSObject, ObservableObject {
         }
         let token = profile.slot(index,key).token
         if token == "OD:edit" {
+            hide()
             cancel()
             let id = generation
             DispatchQueue.main.async { [weak self] in
@@ -632,10 +633,10 @@ final class Runtime: NSObject, ObservableObject {
             }
         }
     }
-    private func hide() {
+    private func hide(cancelled:Bool = false) {
         activeMouse = nil
         replay = nil
-        if selection != nil { panel.orderOut(nil) }
+        if selection != nil { panel.dismissWheel(cancelled:cancelled) }
         selection = nil; parent = nil
         gesture.close()
     }
@@ -648,7 +649,7 @@ final class Runtime: NSObject, ObservableObject {
         pendingWeb = false
         task?.cancel(); task = nil
         if testing { testing = false }
-        countdown = nil; target = nil; hide()
+        countdown = nil; target = nil; hide(cancelled:true)
         watch?.invalidate(); watch = nil; focusWatch.stop()
         if intercepted.isEmpty {keys.stop()}
         if let reason, hadTask || (reason != .target && reason != .stopped) { notify(reason.message(l)) }

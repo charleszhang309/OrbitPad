@@ -134,6 +134,7 @@ extension Record where Fields == PadFields {
               self.titles.count == self.layers.count, Set(self.titles).count == self.titles.count,
               self.titles.contains(self.global_ring), self.titles.allSatisfy({ $0.visible(max: 64) }),
               Set(self.wheel_style.keys) == Set(self.titles), Set(self.icons.keys).isSubset(of: Set(self.titles)),
+              (0...100).contains(self.transparency), (65...100).contains(self.wheelOpacity),
               (75...150).contains(self.scale), [-1,1].contains(self.wheel_direction),
               (150...1500).contains(self.mouse_hold_ms), (150...700).contains(self.mouse_double_ms)
         else { throw Problem.invalid }

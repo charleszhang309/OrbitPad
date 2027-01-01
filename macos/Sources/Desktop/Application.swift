@@ -222,9 +222,11 @@ extension ApplicationDelegate {
             guard !studio.pendingDraft,!studio.recovery else {throw Problem.conflict}
             for lang in [Language.zh,.en] {
                 studio.draftForReview(lang)
-                for page in [Page.about,.settings,.library] {
-                    studio.tab = .scroll
+                let appearance = CommandLine.arguments.contains("--appearance")
+                for page in appearance ? [Page.settings] : [Page.about,.settings,.library] {
+                    studio.tab = appearance ? .appearance : .scroll
                     studio.libraryToken = UserDial.volume
+                    if appearance { studio.change { $0.finish = .lagoon; $0.transparency = 42 } }
                     studio.page=page
                     let rect=NSRect(x:-15000,y:-15000,width:1160,height:770)
                     let w=NSWindow(contentRect:rect,styleMask:[.borderless],backing:.buffered,defer:false)
@@ -244,6 +246,7 @@ extension ApplicationDelegate {
                     guard let png=rep.representation(using:.png,properties:[:]) else {throw Problem.invalid}
                     try png.write(to:dir.appendingPathComponent(file),options:.atomic)
                     w.orderOut(nil)
+                    if appearance { studio.discard(ask:false) }
                 }
             }
             print(dir.path)

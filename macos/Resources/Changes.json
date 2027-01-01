@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.7.0",
+    "build": 509,
+    "channel": "stable",
+    "changes": [
+      ["new", "在设置中预览午夜蓝、石墨灰、暮紫和深海绿。背景透明度只改变盘面，整体不透明度同时影响文字和图标。", "Preview Midnight, Graphite, Plum and Lagoon in Settings. Background transparency fades the surface. Overall opacity includes text and icons."],
+      ["new", "贴边呼出鼠标盘时自动缩小，回到屏幕中央恢复原尺寸。取消时淡出，执行动作立即收起。", "Mouse wheels shrink near screen edges and return to the chosen size at the center. Cancel to fade out or run an action to close immediately."],
+      ["new", "减少动态效果会跳过过渡，也遵循 macOS 辅助功能设置。", "Reduce motion skips transitions. OrbitPad also follows the macOS Reduce Motion setting."]
+    ]
+  },
+  {
     "version": "0.6.0",
     "build": 508,
     "channel": "stable",

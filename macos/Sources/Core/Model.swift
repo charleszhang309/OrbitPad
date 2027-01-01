@@ -206,6 +206,10 @@ struct PadFields: Codable, Equatable {
     var site_matching = false
     var scale = 100
     var animations = true
+    var finish = WheelFinish.midnight
+    var transparency = 5
+    var wheelOpacity = 100
+    var reduceMotion = false
     var titles: [String] = []
     var layers: [[String:Slot]] = []
     var wheel_style: [String:Style] = [:]
