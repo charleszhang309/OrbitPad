@@ -5,16 +5,17 @@ import pad_store
 import studio_schema as model
 
 GROUPS={
-    '跨平台':'跨平台编辑 跨平台浏览',
-    '效率':'常用操作 窗口管理 文件管理 媒体控制',
-    '应用':'网页浏览 编程开发 办公编辑',
+    '跨平台':('跨平台编辑','跨平台浏览'),
+    '效率':('常用操作','窗口管理','文件管理','媒体控制'),
+    '上下文操作':('AI 文本助手','Codex 开发助手','剪贴板工具箱','Windows 效率工具','阅读与研究'),
+    '应用':('网页浏览','编程开发','办公编辑'),
 }
 SOURCES={'office':'Office','adobe':'Adobe'}
 
 
 def bundled():
     return [dict(group=group,name=name,version=1,doc=model.template_doc(name))
-            for group,names in GROUPS.items() for name in names.split()]
+            for group,names in GROUPS.items() for name in names]
 
 
 def online():

@@ -140,6 +140,30 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.start({}, 'OD:pin'))
         self.assertEqual(self.user.SetWindowPos.call_args.args[1].value, first - 1)
 
+    def test_pin_reports_readback_to_local_overlay(self):
+        self.center.pin_status=Mock()
+        self.user.GetWindowLongW.side_effect=[0,8,8,0]
+        for anchor in [(-300,144),None]:
+            self.assertTrue(runner.run(self.center,'OD:pin',self.target,hint_anchor=anchor))
+        self.assertEqual(self.center.pin_status.call_args_list,[call(True,(-300,144)),call(False,None)])
+        self.center.notice.assert_not_called()
+
+    def test_pin_hint_replaces_previous_timeout(self):
+        from pad_meter import PinHint
+        root=Mock()
+        root.winfo_pointerxy.return_value=(-10,600)
+        root.after.side_effect=['first','second']
+        hint=PinHint(root)
+        with patch.object(hint,'show') as show:
+            hint.flash(True)
+            hint.flash(False)
+            root.after_cancel.assert_called_once_with('first')
+            self.assertEqual(show.call_args.args[1],(-10,600))
+            self.assertTrue(show.call_args.kwargs['near'])
+            root.after.assert_called_with(2000,hint.hide)
+            hint.close()
+            root.after_cancel.assert_called_with('second')
+
     def test_invalid_or_changed_target_rejected(self):
         for target in (None, 1, (0, 1), (1, 0), (1, 444), (222, 334), (223, 333), (True, 2)):
             with self.subTest(target=target):

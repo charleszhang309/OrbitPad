@@ -7,6 +7,10 @@ import pad_catalog as cat
 
 def entries(cfg,direct=False,rings=False):
     for token,(label,chord,slug,category) in cat.BUILTINS.items():
+        if token.startswith(('OD:smart_', 'OD:sys_')):
+            group='系统与文件' if token.startswith('OD:sys_') else '选中文字' if token[9:] in cat.pad_smart.SELECTION else '剪贴板工具'
+            yield token,label,group,slug,''
+            continue
         if token in (cat.DIAL_VOLUME,cat.DIAL_ZOOM):
             yield token,label,'滚轮调节器',slug,'上下滚动调节'
             continue
@@ -21,7 +25,7 @@ def entries(cfg,direct=False,rings=False):
     for token,label in pad_actions.catalog(cfg,direct).items():
         if token.startswith('OP:L'):
             if rings:yield token,model.title(cfg,pf.names(cfg).index(token[4:])),'组合层','layers','轻按保留原动作'
-        elif token.startswith('OP:P'):yield token,label,'提示词','sparkles','保护草稿'
+        elif token.startswith('OP:P'):yield token,label,'提示词','sparkles','动态预览' if token[4:] in cfg.get('dynamic_prompts',[]) else '保护草稿'
         else:yield token,label,'AI 助手',cat.icon_for(label,token),'Codex' if token not in ('OP:capture','OP:paste') else ''
     if rings:
         for i,name in enumerate(pf.names(cfg)):
@@ -104,7 +108,17 @@ def new_action(w,kind='text',token=None):
         add(holder,lab('提示词正文' if prompt else '内容'),fields)
     if not prompt:add(d.body,lab('动作类型'),Combo(list(cat.TYPES.items()),kind,render))
     render(kind)
-    add(d.body,holder,muted('仅用于 Codex 的空白输入框，已有草稿时会停止。' if prompt else
+    if prompt:
+        mode=Combo([('literal','固定提示词 · 仅填入空白 Codex 输入框'),('dynamic','动态提示词 · 预览后手动复制')],
+                   'dynamic' if ident in cfg.get('dynamic_prompts',[]) else 'literal')
+        variables=Combo([(v,'{'+v+'}') for v in cat.pad_smart.VARIABLES])
+        def insert():
+            mode.setCurrentIndex(1)
+            d.val.insert('{'+variables.currentData()+'}')
+            d.val.setFocus()
+        add(d.body,mode,holder,add(row(),(variables,1),btn('插入变量',insert)),
+            muted('动态模式只在触发时读取所用变量，不填入草稿或发送。'))
+    else:add(d.body,holder,muted(
            '内容仅保存在本机。文本不会自动发送，程序不接受命令行参数。'))
     def validate():
         cat.name_of(label.text())
@@ -117,7 +131,11 @@ def new_action(w,kind='text',token=None):
     code=('OP:P' if prompt else 'OX:')+ident
     def save():
         new=label.text().strip()
-        if prompt:cfg['prompts'][ident]=[new,d.val.text()]
+        if prompt:
+            cfg['prompts'][ident]=[new,d.val.text()]
+            if mode.currentData()=='dynamic':
+                if ident not in cfg.setdefault('dynamic_prompts',[]):cfg['dynamic_prompts'].append(ident)
+            elif ident in cfg.get('dynamic_prompts',[]):cfg['dynamic_prompts'].remove(ident)
         else:cfg['custom_actions'][ident]=dict(name=new,type=d.kind,value=d.val.text())
         if token:model.update_label(cfg,token,name,new)
     if w.change(save):return code
@@ -133,7 +151,13 @@ def remove(w,token):
         w.toast(tr('请先移除关联')+' · '+', '.join(model.title(w.cfg,i)+' / '+k for _,i,k,_ in refs[:4]),True);return
     if not confirm(w,'删除动作','该动作将从库中移除。','删除'):return
     for prefix,name in [('OM:','macros'),('OX:','custom_actions'),('OP:P','prompts')]:
-        if token.startswith(prefix):return w.change(lambda name=name,prefix=prefix:w.cfg[name].pop(token[len(prefix):]))
+        if token.startswith(prefix):
+            def discard():
+                ident=token[len(prefix):]
+                if name=='prompts' and ident in w.cfg.get('dynamic_prompts',[]):
+                    w.cfg['dynamic_prompts'].remove(ident)
+                w.cfg[name].pop(ident)
+            return w.change(discard)
 
 def library(w):
     import studio_design
@@ -155,7 +179,7 @@ def library(w):
                             ('提示词',lambda:new_action(w,'prompt'),'sparkles'),
                             ('自定义宏',lambda:w.go('macros'),'zap'),
                             ('打开 AI 助手' if 'AI 助手' in pf.names(cfg) else '添加 Codex AI 助手',assistant,'layers')])
-    cats=['全部','我的动作','自定义宏','滚轮调节器','提示词','AI 助手',*cat.GROUPS]
+    cats=['全部','我的动作','自定义宏','滚轮调节器','提示词','AI 助手','选中文字','剪贴板工具','系统与文件',*cat.GROUPS]
     groups=card(9,4);groups.setFixedWidth(176 if cfg['language']=='zh' else 194)
     for k in cats:
         b=btn(k,lambda k=k:choose(k),kind='nav',height=37);b.setCheckable(True);b.setChecked(k==w.category)

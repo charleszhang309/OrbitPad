@@ -126,7 +126,8 @@ def _blocked(center, target, profile):
 
 
 class _Run:
-    def __init__(self, center, target, app, steps, callback, profile):
+    def __init__(self, center, target, app, steps, callback, profile, hint_anchor=None):
+        self.hint_anchor = hint_anchor
         self.center = center
         self.profile = profile
         self.target = target
@@ -186,6 +187,9 @@ class _Run:
                 elif command.startswith('@'):
                     if not _window_action(self.target[0], command):
                         raise ValueError('无法操作该窗口')
+                    if command == '@pin' and self.callback is None and len(steps)==1:
+                        pinned = win.u.GetWindowLongW(C.c_void_p(self.target[0]), -20) & 8
+                        self.center.pin_status(bool(pinned), self.hint_anchor)
                 elif not win.send_keys(self.target, catalog.builtin_keys(value)):
                     raise ValueError('快捷键未发送，请检查前台窗口、权限和修饰键')
             elif kind == 'url':
@@ -228,7 +232,7 @@ class _Run:
             return self.finish(False, '执行中断，请检查目标、文件及访问权限')
 
 
-def run(center, token, target, *, cfg=None, step=None, on_done=None):
+def run(center, token, target, *, cfg=None, step=None, on_done=None, hint_anchor=None):
     """Start a local action. Return whether accepted. on_done(ok, message) may run inline.
 
     target must be the explicit (HWND, PID) captured by the caller before any UI
@@ -248,7 +252,7 @@ def run(center, token, target, *, cfg=None, step=None, on_done=None):
         app, steps = _prepare(profile, token, step)
     except ValueError as error:
         return _report(center, on_done, False, str(error))
-    active = _Run(center, target, app, steps, on_done, profile)
+    active = _Run(center, target, app, steps, on_done, profile, hint_anchor)
     center._orbit_run = active
     center.busy = True
     return active.tick()

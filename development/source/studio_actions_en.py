@@ -1,6 +1,34 @@
 """English built-in labels and messages. Identifiers and user data stay unchanged."""
 
+import pad_smart
+
 EN = {
+    '选中文字或使用剪贴板，在本地预览文本处理结果和动态提示词。':'Preview text changes and dynamic prompts using a selection or clipboard text.',
+    '切换操作前保护手动编辑的文字，转换失败时暂停复制与搜索。':'Confirm before discarding edits. Failed conversions block copying and searching.',
+    '新增五套可选模板和系统与文件动作，置顶提示显示在圆心。':'Five optional templates, new system and file actions, and pin feedback at the wheel center.',
+    '放弃手动编辑的内容？取消可保留编辑。':'Discard your edits? Choose Cancel to keep them.',
+    '请重新选择操作':'Choose an action',
+    'JSON 无效或结果过长。':'Invalid JSON or output too long.',
+    '已保留上次内容，请重新选择后再输出。':'Previous text kept. Select an action to enable output.',
+    '剪贴板正忙，请稍后再试。':'Clipboard busy. Please try again.',
+    '窗口已置顶':'Window pinned', '窗口未置顶':'Window not pinned',
+    '复制为纯文本':'Copy as plain text', '动态预览':'Dynamic preview',
+    **{zh:en for zh,en in (*pad_smart.ACTIONS.values(), *pad_smart.SYSTEM.values())},
+    '系统与文件':'System and files', '选中文字':'Selected text', '剪贴板工具':'Clipboard tools',
+    '上下文操作':'Context actions', 'AI 文本助手':'AI writing', 'Codex 开发助手':'Codex development',
+    '剪贴板工具箱':'Clipboard toolbox', 'Windows 效率工具':'Windows productivity','阅读与研究':'Reading and research',
+    '固定提示词 · 仅填入空白 Codex 输入框':'Fixed prompt · Empty Codex composer only',
+    '动态提示词 · 预览后手动复制':'Dynamic prompt · Preview and copy manually',
+    '插入变量':'Insert variable','动态模式只在触发时读取所用变量，不填入草稿或发送。':'Read requested fields only on activation. No draft edits or sending.',
+    '提示词变量设置无效':'Invalid prompt variable settings',
+    '本地预览':'Local preview', '原文':'Original', '仅预览，不会自动发送':'Preview only. No automatic sending.',
+    '无法读取内容或执行操作，请检查选区、权限及文本长度。':'Action unavailable. Check selection, access and text length.',
+    '确认锁定电脑？':'Lock this computer?', '在此目录打开终端？':'Open Windows Terminal in this folder?',
+    '内容不适用或超过 32768 字符。':'Invalid input or over 32,768 characters.',
+    '将预览内容发送至 Bing 搜索？':'Send the preview text to Bing for search?',
+    '搜索内容过长':'Query too long', '操作失败，请检查内容或权限。':'Check content and permissions.',
+    '新增选区与剪贴板工具、动态提示词及本地预览。':'Selection and clipboard tools, dynamic prompts and local previews.',
+    '新增系统与文件动作和五套可选模板。':'System and file actions and five optional templates.',
     # Action library and custom action types
     '常用操作': 'Essentials',
     '窗口与桌面': 'Windows & desktops',

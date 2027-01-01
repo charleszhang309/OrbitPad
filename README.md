@@ -16,8 +16,8 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 
 | Platform | Requirements | Download and install |
 | --- | --- | --- |
-| Windows 0.7.0 stable | Windows 10 or 11, x64 | [Download ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip.sha256) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0) · [Quick start](#windows-quick-start) |
-| macOS 0.6.0 stable · 508 | macOS 14 or later, Apple silicon | [Download DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
+| Windows 0.8.0 stable | Windows 10 or 11, x64 | [Download ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.8.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.8.0/OrbitPad-windows-x64.zip.sha256) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.8.0) · [Quick start](#windows-quick-start) |
+| macOS 0.7.0 stable · 510 | macOS 14 or later, Apple silicon | [Download DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
 On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
 
@@ -79,6 +79,7 @@ Under **Apps → Windows & sites → Site wheels**, select your presets, enable 
 | Wheels and macros | App switching, segment editing and custom macros | App switching, segment editing and custom macros |
 | Window and site rules | Window title or class, optional Chrome and Edge domains | Window title or type, optional Safari, Chrome and Edge domains |
 | Scroll adjusters | Mouse wheel or compatible keypad dial | Discrete mouse wheel. Trackpad and momentum scrolling pass through. |
+| Text tools | Selection, clipboard, dynamic prompts and local preview | Not available yet |
 | ChatGPT and Codex | Dedicated wheels, AI key layer and empty-draft checks | Four optional wheels, cursor insertion and on-device dictation |
 | Keyboard | Ctrl + Alt + Space, optional macro pad and VIA setup | ⌃⌥Space. Dedicated pads and VIA are not connected yet. |
 | Updates | Check in About & updates | Choose Stable, verify the DMG and install manually |
@@ -89,9 +90,9 @@ Under **Apps → Windows & sites → Site wheels**, select your presets, enable 
 
 In this earlier preview demo, scroll between wheels in Safari and release at the top to open a tab. Switch to ChatGPT, open the wheel again and release on the right to open Commands. [14-second video](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-demo.en.mp4)
 
-**Upgrading from an earlier preview?** In **About & Updates**, select **Stable**, check for updates and download the verified DMG. Install the DMG manually. [Update and recovery guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/UPDATES.md)
+**Upgrading from an earlier preview?** In **About & Updates**, select **Stable**, check for updates and download the verified DMG. Install the DMG manually. [Update and recovery guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/UPDATES.md)
 
-1. In your download folder, run `shasum -a 256 OrbitPad-0.6.0-macos-arm64.dmg` and compare the result with the checksum above. Build 508 is self-signed, without Developer ID or Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md#构建和测试).
+1. In your download folder, run `shasum -a 256 OrbitPad-0.7.0-macos-arm64.dmg` and compare the result with the checksum above. Build 510 is self-signed, without Developer ID or Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/README.md#构建和测试).
 2. If upgrading, back up settings, quit OrbitPad and keep the previous app. Open the DMG, drag **OrbitPad.app** to **Applications**, eject the disk image and launch the app from Applications. Click the four bars in the menu bar to open the editor. Open **Getting Started** in the sidebar to choose your inputs and apps. Practice without sending actions to other apps, then click **Save & Apply**.
 3. Check permissions in general settings. For global gestures, grant Accessibility or Input Monitoring when prompted. Switch to Safari, hold the **Forward** mouse button for **400 ms**, release it and click an action. Press **Esc** to cancel.
 4. Try a Finder folder and TextEdit to see the wheel change. Record another trigger in mouse settings if needed. Use **⌘K** to search and **⌘S** to save.
@@ -106,9 +107,9 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 **Browse templates.** Start with nine built-in wheels or refresh the online catalog for twelve Office and Adobe templates. Preview each shortcut before installing. Access is unavailable on macOS.
 
-**Share a wheel.** Both platforms support 35 common actions in `orbitpad-wheel-1`. Standard export rejects local adjusters. Sanitized sharing on either platform keeps only visible shared actions and colors. Include extensions only when you trust the recipient. Program paths, private macros and hardware mappings stay local. [Compatibility notes (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/CROSS-PLATFORM.md)
+**Share a wheel.** Both platforms support 35 common actions in `orbitpad-wheel-1`. Standard export rejects local adjusters. Sanitized sharing on either platform keeps only visible shared actions and colors. Include extensions only when you trust the recipient. Program paths, private macros and hardware mappings stay local. [Compatibility notes (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/CROSS-PLATFORM.md)
 
-**Test coverage.** Build 508 is the stable release. Site wheels were tried on build 504. Browser and shortcut coverage varies. Mixed display scales, audio devices and Office versions still need broader testing. [Test details (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
+**Test coverage.** Build 510 is the stable release. Site wheels were tried on build 504. Browser and shortcut coverage varies. Mixed display scales, audio devices and Office versions still need broader testing. [Test details (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/STATUS.md)
 
 ![Editing the Safari wheel in the Mac control center](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-design.en.png)
 
@@ -127,7 +128,7 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 </details>
 
-[Mac source](https://github.com/charleszhang309/OrbitPad/tree/4aa7d681e2e941fc5cf382d8342139067965694c/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md) · [Status and limitations (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
+[Mac source](https://github.com/charleszhang309/OrbitPad/tree/macos-v0.7.0/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/README.md) · [Status and limitations (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/STATUS.md)
 
 ## Windows quick start
 
@@ -135,12 +136,32 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 The screenshots, shortcuts and hardware instructions below cover Windows.
 
-1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
+1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.8.0). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
 2. Use **Quick start** to choose input devices, record a trigger and practice opening the wheel. By default, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
 3. Switch to Chrome or Edge. Hold the trigger for **400 ms** and release it. Click the top segment for a new tab. Open the wheel again and scroll to switch wheels. Right-click or press **Esc** to dismiss. Changing windows also closes the wheel.
 4. Double-click the tray icon to return to the editor. In **Settings → General**, choose English or Simplified Chinese. First launch uses the Windows display language, with English as the fallback. Upgrades keep existing bindings.
 
 ## Tips for Windows
+
+### 0.8.0 · Selection and clipboard tools
+
+Assign **Selection tools** to a sector and trigger it over selected text. Choose a prompt for translation, summarization or code review. **Clipboard tools** can trim, deduplicate or format JSON. Each operation starts from the original. Review the result, choose **Copy as plain text**, then paste manually. Esc cancels. Selection requires Windows UI Automation support. If unavailable, copy text yourself and use Clipboard tools.
+
+![A summary prompt with the selected text](docs/images/v08-selection.en.png)
+
+**Edit and restore.** Picking a suggestion updates the action menu. Choose Original to reset. OrbitPad asks before replacing or closing an edited preview. Cancel keeps your edits. If conversion fails, the text stays visible and copying and searching pause until you choose a valid action. OrbitPad briefly retries a busy clipboard. Copying plain text replaces existing formatting.
+
+![Formatted clipboard JSON](docs/images/v08-clipboard.en.png)
+
+Choose dynamic mode for a prompt such as `Explain {selection}`. Available fields are `{selection}`, `{clipboard}`, `{date}`, `{time}`, `{datetime}`, `{app}`, `{window}`, `{filename}` and `{filepath}`. File variables require one selected Explorer item. Fixed prompts retain their original behavior. Dynamic prompts read requested fields only on activation. Input and output are each limited to 32,768 characters. OrbitPad keeps no content history, edits no draft and never submits prompts. Only clicking Bing and confirming sends preview text to the browser for search.
+
+![A dynamic prompt using selected text](docs/images/v08-prompt.en.png)
+
+Find five optional wheels under **Context actions** in the gallery. **System and files** adds monitor moves, centering, settings and file tools. Opening a terminal requires Windows Terminal. Locking the computer and opening the terminal require confirmation. Toggling a window’s pin state from a wheel shows a two-second hint at its center.
+
+![Five optional wheels in Context actions](docs/images/v08-gallery.en.png)
+
+### More shortcuts
 
 **Scroll adjusters.** In **Action library → Scroll adjusters**, assign **Adjust volume**, **Adjust zoom** or a custom pair of shortcuts to a sector or direct key. Select the action, then scroll with the mouse or keyboard dial. Click, press Esc, switch windows or stop scrolling for three seconds to exit. Opening the wheel again restores its usual controls.
 

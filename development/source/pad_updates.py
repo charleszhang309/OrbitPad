@@ -5,13 +5,13 @@ from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-VERSION='0.7.0'
+VERSION='0.8.0'
 NEXT_VERSION=''
 PENDING=[]
 NOTES=[
-    '四种圆盘主题与独立背景透明度，支持实时预览。',
-    '高透明度下为文字和图标增加描边，浅色背景上更易辨认。',
-    '优化屏幕边缘布局，新增淡入淡出和减少动态效果选项。',
+    '选中文字或使用剪贴板，在本地预览文本处理结果和动态提示词。',
+    '切换操作前保护手动编辑的文字，转换失败时暂停复制与搜索。',
+    '新增五套可选模板和系统与文件动作，置顶提示显示在圆心。',
 ]
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO

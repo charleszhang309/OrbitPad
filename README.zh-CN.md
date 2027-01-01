@@ -16,8 +16,8 @@
 
 | 平台 | 系统要求 | 下载与安装 |
 | --- | --- | --- |
-| Windows 0.7.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.7.0/OrbitPad-windows-x64.zip.sha256) · [发布说明](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0) · [使用指南](#windows-快速上手) |
-| macOS 0.6.0 正式版 · 508 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.6.0/OrbitPad-0.6.0-macos-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
+| Windows 0.8.0 正式版 | Windows 10 / 11，x64 | [下载 ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.8.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.8.0/OrbitPad-windows-x64.zip.sha256) · [发布说明](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.8.0) · [使用指南](#windows-快速上手) |
+| macOS 0.7.0 正式版 · 510 | macOS 14 或更高版本，Apple 芯片 | [下载 DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.7.0/OrbitPad-0.7.0-macos-arm64.dmg.sha256) · [使用指南](#macos-快速上手) |
 
 两个平台默认都用鼠标前侧键呼出圆盘。按住 **400 毫秒**，松手后左键选择。下方两段演示都开启了可选的**松手执行**，指针越过外圈仍可选择，移回圆心松手即可取消。
 
@@ -79,6 +79,7 @@
 | 圆盘与宏 | 按应用换盘、编辑扇区、自定义宏 | 按应用换盘、编辑扇区、自定义宏 |
 | 窗口与网站规则 | 窗口标题、类名，可选 Chrome 和 Edge 域名 | 窗口标题或类型，可选 Safari、Chrome 和 Edge 域名 |
 | 滚轮调节 | 鼠标滚轮或兼容的小键盘旋钮 | 有刻度的鼠标滚轮，触控板和惯性滚动保持原行为 |
+| 文本处理 | 选区、剪贴板、动态提示词和本地预览 | 暂未移植 |
 | ChatGPT 与 Codex | 专属圆盘、AI 组合键层、空草稿保护 | 四套可选圆盘、光标插入、设备内听写 |
 | 键盘 | Ctrl + Alt + Space，可选独立小键盘及 VIA 配置 | ⌃⌥Space，暂未接入独立小键盘和 VIA |
 | 更新 | 在「关于与更新」中检查更新 | 选择正式版渠道，校验 DMG 后手动安装 |
@@ -89,9 +90,9 @@
 
 早期预览版演示中，在 Safari 里滚动换盘，向上松手新建标签页。切到 ChatGPT 再呼出圆盘，向右松手打开命令菜单。[14 秒视频](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-demo.zh.mp4)
 
-**从旧版升级**　在「关于与更新」中选择「正式版」，点击「检查更新」和「下载并校验」。已校验的 DMG 仍需手动安装。[更新与恢复说明](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/UPDATES.md)
+**从旧版升级**　在「关于与更新」中选择「正式版」，点击「检查更新」和「下载并校验」。已校验的 DMG 仍需手动安装。[更新与恢复说明](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/UPDATES.md)
 
-1. 在下载目录运行 `shasum -a 256 OrbitPad-0.6.0-macos-arm64.dmg`，与上表的校验文件比对。Build 508 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md#构建和测试)。
+1. 在下载目录运行 `shasum -a 256 OrbitPad-0.7.0-macos-arm64.dmg`，与上表的校验文件比对。Build 510 使用本地自签名，无 Developer ID 签名，未经 Apple 公证，macOS 可能阻止启动。也可以[从源码构建](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/README.md#构建和测试)。
 2. 升级前请备份配置，退出并保留旧版应用。打开 DMG，把 **OrbitPad.app** 拖到「应用程序」，推出磁盘映像后从「应用程序」启动。点击菜单栏的四条竖线打开控制中心。打开侧栏的「新手引导」选择输入方式和应用，练习后点「保存并应用」。练习不会向其他应用发送操作。
 3. 在 **设置 → 全局设置** 查看权限。使用全局手势时按系统提示授予辅助功能或输入监控权限。切到 Safari，按住鼠标前侧键 **400 毫秒**，松开后左键选择操作。按 **Esc** 取消。
 4. 再试试访达文件夹和文本编辑，观察圆盘如何随应用切换。可在 **设置 → 鼠标设置** 录入其他按键。用 **⌘K** 搜索，**⌘S** 保存。
@@ -106,9 +107,9 @@
 
 **浏览模板**　可离线使用 9 套内置圆盘，刷新在线目录可查看 12 套 Office 和 Adobe 模板。安装前请核对快捷键。macOS 不支持 Access 模板。
 
-**共享圆盘**　两端通过 `orbitpad-wheel-1` 交换 35 个通用动作。普通导出会拒绝本地调节器，两端的脱敏分享都只保留可见的通用动作和配色。仅在信任接收方时选择导出扩展。程序路径、私人宏和硬件映射留在本地。[跨平台说明](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/CROSS-PLATFORM.md)
+**共享圆盘**　两端通过 `orbitpad-wheel-1` 交换 35 个通用动作。普通导出会拒绝本地调节器，两端的脱敏分享都只保留可见的通用动作和配色。仅在信任接收方时选择导出扩展。程序路径、私人宏和硬件映射留在本地。[跨平台说明](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/CROSS-PLATFORM.md)
 
-**验证范围**　Build 508 为正式版。网站圆盘于候选版 504 完成试用，未逐一验证所有浏览器和快捷键。混合缩放双屏、不同音频设备和 Office 版本仍需补测。[查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
+**验证范围**　Build 510 为正式版。网站圆盘于候选版 504 完成试用，未逐一验证所有浏览器和快捷键。混合缩放双屏、不同音频设备和 Office 版本仍需补测。[查看测试覆盖](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/STATUS.md)
 
 ![在 Mac 控制中心编辑 Safari 圆盘](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-design.zh.png)
 
@@ -127,7 +128,7 @@
 
 </details>
 
-[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/4aa7d681e2e941fc5cf382d8342139067965694c/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/90b6df26282efdf046ce8ca588a00c3404bc1509/macos/docs/STATUS.md)
+[Mac 源码](https://github.com/charleszhang309/OrbitPad/tree/macos-v0.7.0/macos) · [安装与构建](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/README.md) · [功能状态、实测与已知限制](https://github.com/charleszhang309/OrbitPad/blob/b2eabe668d3c7ceec0f9d213ce558589d78adb33/macos/docs/STATUS.md)
 
 ## Windows 快速上手
 
@@ -135,12 +136,32 @@
 
 以下截图、快捷键和设备说明适用于 Windows 版。
 
-1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
+1. 在[发布页](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.8.0)下载 Windows 压缩包，对照发布说明检查 SHA-256，完整解压后运行 **OrbitPad.exe**。当前构建未签名。
 2. 首次启动时，可跟随新手引导选择输入设备、录入按键并练习开盘。选择默认值会打开「鼠标」、关闭「键盘」。呼出键默认为鼠标**前侧键**。如果希望保留浏览器前进功能，或鼠标没有侧键，可进入「设置 → 鼠标设置 → 录入按键」，试试 **Ctrl + 鼠标中键**，再点「保存并应用」。
 3. 切到 Chrome 或 Edge。长按呼出键 **400 毫秒**，看到圆盘后松开，左键点击正上方就能新建标签页。再次呼出，滚动滚轮可以换盘。按右键或 Esc 取消，切换窗口也会自动关盘。
 4. 双击托盘图标回到控制中心。在「设置 → 全局设置」里切换简体中文或英文。首次启动跟随 Windows 显示语言，非中文系统默认英文。升级会保留已有绑定。
 
 ## Windows 使用技巧
+
+### 0.8.0 · 选中文字和剪贴板
+
+在「动作库 → 选中文字」中将「处理选中文字」分配到扇区。选中一段文字后主动触发，预览中可选翻译、总结、代码审查等提示词，或在「剪贴板工具」中选择清理、去重、JSON 格式化等操作。每次转换均基于原文。检查结果后点「复制为纯文本」，再到目标应用手动粘贴。Esc 取消。选区依赖 Windows 辅助功能接口，不支持时可自行复制并使用「处理剪贴板」。
+
+![本地预览总结提示词和选中原文](docs/images/v08-selection.zh.png)
+
+**编辑和恢复。** 推荐按钮和下拉框显示同一操作。点「原文」可以重置预览。若你已手动编辑，切换操作或关闭前会请求确认，选「取消」保留编辑。转换失败时保留当前文字并停用复制和搜索，请重新选择有效操作。剪贴板忙时会短暂重试。复制纯文本会替换原有格式。
+
+![剪贴板 JSON 格式化结果](docs/images/v08-clipboard.zh.png)
+
+新建提示词时选择动态模式，例如 `请解释 {selection}`。支持 `{selection}`、`{clipboard}`、`{date}`、`{time}`、`{datetime}`、`{app}`、`{window}`、`{filename}` 和 `{filepath}`。文件变量需要在资源管理器中选中单项。固定提示词保留原行为。动态模式仅在触发时读取所需内容，输入和结果各限 32,768 字符，不保存内容历史，不修改草稿或自动发送。仅在点击 Bing 并确认后才会将预览文本交给浏览器搜索。
+
+![用选区变量创建动态提示词](docs/images/v08-prompt.zh.png)
+
+「模板商店 → 上下文操作」提供五套可选圆盘。「系统与文件」包含显示器切换、窗口居中、设置入口和文件工具。在此打开终端需要 Windows Terminal。锁屏和打开终端均需确认。 从圆盘切换窗口置顶时，状态提示会在圆心显示两秒。
+
+![上下文操作分类中的五套可选模板](docs/images/v08-gallery.zh.png)
+
+### 其他快捷操作
 
 **滚轮调节器。** 在「动作库 → 滚轮调节器」将「调节音量」「调节缩放」或自定义调节器分配到扇区或独立按键。选中动作后，用鼠标或键盘滚轮连续调节。点击、按 Esc、切换窗口或停滚 3 秒即退出。重新打开圆盘时仍按原设置换盘或选择扇区。
 

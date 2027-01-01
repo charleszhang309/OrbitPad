@@ -1,5 +1,24 @@
 # OrbitPad · Changelog / 更新日志
 
+## [Windows 0.8.0](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.8.0)
+
+### English
+
+- Preview selected text or clipboard transformations locally. Build prompts with nine optional fields, review the result and copy it manually. Bing search requires confirmation.
+- Switch actions without losing edits by cancelling the discard prompt. Invalid conversions disable copy and search. Clipboard writes retry briefly when busy and attempt to restore prior plain text on failure.
+- Add five optional templates, window and Explorer actions, and a two-second pin status hint at the wheel center. Existing prompts and bindings keep their behavior.
+
+### 中文
+
+- 选中文字或使用剪贴板，按需处理文本。动态提示词支持九种变量，结果可编辑、手动复制，使用 Bing 搜索前需确认。
+- 放弃编辑前请求确认，转换失败后暂停复制和搜索。剪贴板忙时短暂重试，写入失败时尝试恢复先前的纯文本。
+- 新增五套可选模板、窗口与资源管理器动作。切换置顶后在圆心提示两秒。原有提示词和绑定保持原行为。
+
+## [macOS 0.7.0 · Build 510](https://github.com/charleszhang309/OrbitPad/releases/tag/macos-v0.7.0)
+
+- Four themes, independent background transparency, reduced motion and edge-aware wheel sizing. Apple silicon, macOS 14 or later. Self-signed and not notarized.
+- 四种主题、独立背景透明度、减少动态效果和屏幕边缘缩放。适用于 macOS 14 及以上的 Apple 芯片设备。本地自签名，未经 Apple 公证。
+
 ## [Windows 0.7.0](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.7.0)
 
 ### English

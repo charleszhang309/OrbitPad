@@ -62,6 +62,10 @@ GROUPS = {
         ('picker','圆盘列表','@list','list'), ('edit','控制中心','@edit','settings'),
         ('mode','切换输入模式','@mode','swap')]
 }
+import pad_smart
+# Interactive tools are single user actions. Never queue them as macro steps.
+for prefix, entries, icon in [('smart_',pad_smart.ACTIONS,'text'), ('sys_',pad_smart.SYSTEM,'settings')]:
+    GROUPS['OrbitPad'].extend((prefix+k,names[0],'@'+prefix+k,icon) for k,names in entries.items())
 BUILTINS={'OD:'+key:(title,shortcut,icon,group) for group,rows in GROUPS.items()
           for key,title,shortcut,icon in rows}
 MAX_ADJUSTERS=12

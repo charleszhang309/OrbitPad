@@ -78,7 +78,7 @@ class Interaction(unittest.TestCase):
         before=json.dumps(w.cfg)
         def choose(dialog):
             picker=dialog.listing
-            self.assertEqual(picker.count(),9)
+            self.assertEqual(picker.count(),14)
             for i in range(picker.count()):
                 picker.setCurrentRow(i)
                 self.assertEqual(m.style(dialog.preview_cfg,dialog.result_index)['template'],dialog.rows[i][0]['name'])
@@ -95,6 +95,29 @@ class Interaction(unittest.TestCase):
             apps.detach_template(w)
         self.assertNotIn(idx,w.shown_ids())
         self.assertEqual(m.slot(w.cfg,idx,'9'),['Keep','OD:copy'])
+
+    def test_dynamic_prompt_editor_is_opt_in(self):
+        w=self.w
+        def create(dialog):
+            name,body=dialog.findChildren(QLineEdit)
+            name.setText('Test')
+            body.setText('Explain ')
+            modes,variables=dialog.findChildren(Combo)
+            self.assertEqual(modes.currentData(),'literal')
+            variables.setCurrentIndex(variables.findData('selection'))
+            next(b for b in dialog.findChildren(QPushButton) if b.text().strip()=='插入变量').click()
+            self.assertEqual(body.text(),'Explain {selection}')
+            self.assertEqual(modes.currentData(),'dynamic')
+            dialog.validate()
+            return 1
+        with patch.object(Form,'exec',create):
+            code=library.new_action(w,'prompt')
+        self.assertEqual(w.cfg['dynamic_prompts'],[code[4:]])
+        pf.validate(json.loads(json.dumps(w.cfg)))
+        with patch.object(library,'confirm',return_value=True):
+            library.remove(w,code)
+        self.assertEqual(w.cfg['dynamic_prompts'],[])
+        self.assertNotIn(code[4:],w.cfg['prompts'])
 
     def test_combo_popup_transparency_and_selection(self):
         for n in (5,30):
@@ -151,7 +174,7 @@ class Interaction(unittest.TestCase):
         with patch.object(w,'background',side_effect=lambda fetch,done:done(fetch())),patch.object(
                 sg.gallery,'online',side_effect=FileNotFoundError("private path")):
             d.load_online()
-            self.assertEqual(d.listing.count(),9)
+            self.assertEqual(d.listing.count(),14)
             self.assertTrue(d.refresh.isEnabled())
             self.assertIn("HTTPS",d.info.text())
             self.assertNotIn("private path",d.info.text())

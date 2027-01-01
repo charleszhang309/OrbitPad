@@ -56,7 +56,7 @@ class Meter:
         self.running=False
         self.until=0
         self.last=None
-    def show(self,im,point=None):
+    def show(self,im,point=None,*,near=False,centered=False):
         u=layer.u
         if not self.hwnd:
             create=layer.api(u,'CreateWindowExW',layer.H,C.c_ulong,C.c_wchar_p,C.c_wchar_p,C.c_ulong,
@@ -70,9 +70,17 @@ class Meter:
             right,bottom=bounds.right,bounds.bottom
         else:
             from pad_win import work_area
-            _,_,right,bottom=work_area(*point)
+            left,top,right,bottom=work_area(*point)
+        x,y=right-im.width-26,bottom-im.height-26
+        if (near or centered) and point is not None:
+            x=max(left,min(point[0]-im.width//2,right-im.width))
+            if centered:
+                y=max(top,min(point[1]-im.height//2,bottom-im.height))
+            else:
+                y=point[1]+24
+                if y+im.height>bottom:y=max(top,point[1]-im.height-24)
         h=layer.H(self.hwnd)
-        u.SetWindowPos(h,layer.H(-1),right-im.width-26,bottom-im.height-26,im.width,im.height,0x10)
+        u.SetWindowPos(h,layer.H(-1),x,y,im.width,im.height,0x10)
         layer.present(self.hwnd,im,100)
         u.ShowWindow(h,4)
     def volume(self):
@@ -109,3 +117,28 @@ class Meter:
         self.hide()
         if self.hwnd:layer.u.DestroyWindow(layer.H(self.hwnd))
         self.hwnd=None
+
+
+class PinHint(Meter):
+    """Independent of the volume timer and Windows notification settings."""
+    timer=None
+
+    def flash(self,pinned,anchor=None):
+        self.hide()
+        text=tr('窗口已置顶' if pinned else '窗口未置顶')
+        face=font(15,True)
+        width=math.ceil(face.getlength(text)/S)+56
+        im=Image.new('RGBA',(width*S,44*S))
+        d=ImageDraw.Draw(im)
+        d.rounded_rectangle((S,S,(width-1)*S,43*S),radius=14*S,fill='#111725f5',outline='#667289',width=S)
+        d.ellipse((16*S,18*S,24*S,26*S),fill='#87ebda' if pinned else '#bbc4d6')
+        d.text((34*S,22*S),text,font=face,anchor='lm',fill='white')
+        point=self.root.winfo_pointerxy() if anchor is None else anchor
+        self.show(im.resize((width,44),Image.Resampling.LANCZOS),point,near=anchor is None,centered=anchor is not None)
+        self.timer=self.root.after(2000,self.hide)
+
+    def hide(self):
+        if self.timer is not None:
+            self.root.after_cancel(self.timer)
+            self.timer=None
+        super().hide()

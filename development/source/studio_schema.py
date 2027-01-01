@@ -25,6 +25,11 @@ DEFAULT_SLOT = ['未分配','']
 DEVICE_DEFAULTS = {'mouse_enabled':True, 'mouse_button':2, 'mouse_gesture':'hold',
     'keyboard_enabled':False, 'compact':True, 'single':True, 'follow':True}
 TEMPLATES = {
+    'AI 文本助手':'smart_translate smart_summary smart_polish smart_explain smart_ask smart_points smart_select smart_clip copy'.split(),
+    'Codex 开发助手':'smart_review smart_debug smart_comment smart_refactor smart_explain smart_ask smart_select smart_clip copy'.split(),
+    '剪贴板工具箱':'smart_trim smart_spaces smart_join smart_blank smart_upper smart_lower smart_unique smart_json smart_clip'.split(),
+    'Windows 效率工具':'sys_center sys_next sys_sound sys_mixer sys_downloads sys_home sys_prev pin settings'.split(),
+    '阅读与研究':'smart_points smart_summary smart_search smart_translate smart_explain smart_ask smart_select smart_clip copy'.split(),
     '跨平台编辑':['copy','paste','plain','select','save','cut','undo','redo','find'],
     '跨平台浏览':['tab','tab_next','forward','zoom_in','refresh','zoom_out','back','tab_prev','address'],
     '常用操作':['copy','paste','redo','capture','save','select','undo','cut','find'],
@@ -380,6 +385,10 @@ def public_wheel(cfg,index,*,include_extensions=False):
     doc=dict(format='orbitpad-wheel-1',name=title(cfg,index),slots=slots,
              style=copy.deepcopy({k:v for k,v in fmt.items() if k in PUBLIC_STYLE}),
              icons=copy.deepcopy(cfg['icons'].get(pf.names(cfg)[index],{})))
+    # Older readers reject unfamiliar template names even when they support inert IDs.
+    preset=doc['style'].get('template')
+    if any(code.startswith(('smart_','sys_')) for code in TEMPLATES.get(preset,())):
+        doc['style'].pop('template')
     doc['style'].setdefault('count',len(wheel_keys(cfg,index)))
     if fmt.get('macSymbols'):
         validate_symbols(fmt['macSymbols'])

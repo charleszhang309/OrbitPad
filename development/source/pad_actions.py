@@ -17,6 +17,9 @@ def setup(cfg):
     for k,p in prompts.items():
         if not k.isdecimal() or not isinstance(p,list) or len(p)!=2 or not all(isinstance(v,str) and v.strip() and v.isprintable() for v in p) or len(p[0])>12 or len(p[1])>2000:
             raise ValueError('提示词需要 1–12 字名称和 1–2000 字单行正文')
+    dynamic=cfg.get('dynamic_prompts',[])
+    if not isinstance(dynamic,list) or any(not isinstance(i,str) or i not in prompts for i in dynamic):
+        raise ValueError('提示词变量设置无效')
     return prompts
 
 def catalog(cfg,direct):
@@ -110,6 +113,10 @@ class Engine:
     def execute(self,action,target,token=None):
         if win.foreground()!=target:return
         code=action[3:]
+        if code.startswith('P') and code[1:] in self.c.cfg.get('dynamic_prompts',[]):
+            import pad_content
+            pad_content.start(self.c,target,'prompt',self.c.cfg['prompts'][code[1:]][1])
+            return
         if code not in ('paste','capture') and not win.codex_app(target[1]):
             self.notify('此动作仅用于 Codex 桌面端')
             return

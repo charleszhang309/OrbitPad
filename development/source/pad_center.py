@@ -37,8 +37,9 @@ class Center:
         root.configure(bg=BG)
         self.view=tk.Label(root,bg=BG,bd=0,highlightthickness=0,padx=0,pady=0)
         self.view.pack()
-        from pad_meter import Meter
+        from pad_meter import Meter,PinHint
         self.meter=Meter(root)
+        self.pin_hint=PinHint(root)
         from pad_layered import ExitFade
         self.exit_fade=ExitFade(root)
         self.router=win.Router()
@@ -295,6 +296,11 @@ class Center:
         if self.router.reset_serial==self.router.reset_handled:
             for action in self.gestures.tick(time.monotonic()):pad_routes.dispatch(self,action)
         self.poll_timer=self.root.after(16,self.poll)
+    def pin_status(self,pinned,anchor=None):
+        try:self.pin_hint.flash(pinned,anchor)
+        except Exception:
+            self.pin_hint.hide()
+            self.notice('窗口已置顶' if pinned else '窗口未置顶')
     def notice(self,s):
         s=tr(str(s))
         self.status=s
@@ -416,11 +422,13 @@ class Center:
         self.mouse.configure(dict(self.cfg,mouse_enabled=False) if self.paused else self.cfg)
         self.auto_paused=self.router.excluded(win.foreground())
         self.last_window=None
+    def disc_center(self):
+        return (202,202) if self.compact() else (290,260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306)
     def direction(self,x,y):
         # Use a ray from the visible disc centre, even when the pointer leaves Tk.
         import math
         scale=self.scale()
-        cx,cy=(202,202) if self.compact() else (290,260 if self.cfg['hide_tabs'] or len(self.choices)<2 else 306)
+        cx,cy=self.disc_center()
         dx,dy=(x-self.xy[0])/scale-cx,(y-self.xy[1])/scale-cy
         ox,oy=self.release_origin
         # When clamped to an edge the initial pointer may lie over a command.
@@ -757,7 +765,13 @@ class Center:
         elif key=='Home':self.cancel()
         elif key=='.':self.cycle(1)
         elif key in ('-','+'):self.rotate(1 if key=='+' else -1)
+    def content_action(self,token,target):
+        if not token.startswith(('OD:smart_', 'OD:sys_')):return False
+        import pad_content
+        pad_content.start(self,target,token[3:])
+        return True
     def navigation(self,token,target=None):
+        if target is not None and self.content_action(token,target):return True
         if token=='OD:edit':
             self.edit()
             return True
@@ -792,6 +806,12 @@ class Center:
         if not win.u.IsWindow(hwnd):self.cancel();return
         self.busy=True
         token=self._shortcut=object()
+        # Capture the visible centre before the wheel closes and focus returns.
+        anchor=None
+        if shortcut=='OD:pin':
+            cx,cy=self.disc_center()
+            scale=self.scale()
+            anchor=(self.xy[0]+round(cx*scale),self.xy[1]+round(cy*scale))
         self.hide()
         win.u.SetForegroundWindow(hwnd)
         epoch=self.router.generation
@@ -807,6 +827,7 @@ class Center:
                     self.root.after(25,commit);return
                 self.busy=False;self.notice('请先松开修饰键');return
             self.busy=False
+            if self.content_action(shortcut,target):return
             if shortcut.startswith('OS:'):
                 import pad_web
                 if not pad_web.execute(self.cfg,target,shortcut):
@@ -816,7 +837,7 @@ class Center:
                 self.start_adjuster(target,shortcut)
                 return
             if shortcut.startswith(('OD:','OM:','OX:')):
-                pad_runner.run(self,shortcut,target)
+                pad_runner.run(self,shortcut,target,hint_anchor=anchor)
                 return
             if shortcut.startswith('OP:'):
                 self.actions.execute(shortcut,target)
@@ -1004,6 +1025,7 @@ class Center:
         self.actions.reset()
         if getattr(self,"exit_fade",None):self.exit_fade.close()
         self.meter.close()
+        self.pin_hint.close()
         self.finish_dial()
         self.router.close_menu()
         self.router.stop.set()

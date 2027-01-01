@@ -104,6 +104,27 @@ class Runtime(unittest.TestCase):
         c.navigation('OW:浏览器')
         c.cycle(1)
         self.assertEqual(c.layer,1)
+    def test_pin_captures_visible_center_before_focus_change(self):
+        c=self.c
+        c.cfg['compact']=True
+        c.xy=(-1920,0)
+        c.draw_scale=.75
+        c.hide=Mock()
+        c.cfg['layers'][0]['8']=['Pin','OD:pin']
+        c.choose('8')
+        c.xy=(0,0)
+        self.fg.return_value=c.target
+        with patch.object(pc.pad_runner,'run') as run:
+            c.root.after.call_args.args[1]()
+            run.assert_called_once_with(c,'OD:pin',c.target,hint_anchor=(-1768,152))
+
+    def test_pin_full_wheel_respects_tabs(self):
+        c=self.c
+        c.cfg.update(compact=False,hide_tabs=False)
+        self.assertEqual(c.disc_center(),(290,306))
+        c.cfg['hide_tabs']=True
+        self.assertEqual(c.disc_center(),(290,260))
+
     def test_modifier_guard(self):
         c=self.c
         c.hide=Mock()
