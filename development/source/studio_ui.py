@@ -235,6 +235,10 @@ class ActionMenu(QMenu):
     """Keep native navigation, focus and hit testing with consistent icon gutters."""
     def __init__(self,parent,items):
         super().__init__(parent)
+        # QMenu has an alpha buffer but Windows composites its corners as
+        # black without a frameless native popup. Keep Qt.Popup semantics.
+        self.setWindowFlag(Qt.FramelessWindowHint,True)
+        self.setWindowFlag(Qt.NoDropShadowWindowHint,True)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setContentsMargins(6,6,6,6)
         self.setMinimumWidth(184)
@@ -310,6 +314,15 @@ class Combo(QComboBox):
     def __init__(self,choices,selected=None,callback=None,width=None):
         super().__init__()
         self.setMinimumHeight(37)
+        # The list paints rounded corners inside a larger, otherwise opaque
+        # native popup. Windows needs alpha enabled before the first show.
+        popup=self.view().window()
+        popup.setWindowFlag(Qt.FramelessWindowHint,True)
+        popup.setWindowFlag(Qt.NoDropShadowWindowHint,True)
+        popup.setAttribute(Qt.WA_TranslucentBackground)
+        # The native container has a separate frame behind the rounded list.
+        popup.setObjectName("comboPopup")
+        popup.setStyleSheet("#comboPopup {background:transparent; border:0;}")
         self.setMaxVisibleItems(12)
         self.setSizeAdjustPolicy(self.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.setMinimumContentsLength(3)

@@ -976,6 +976,12 @@ class Center:
         return True
 
 if __name__=='__main__':
+    if sys.argv[1:]==['--check-https']:
+        # Offline packaging smoke test, before data directories and input hooks.
+        import ssl
+        try:ctx=ssl.create_default_context()
+        except Exception:sys.exit(1)
+        sys.exit(0 if ctx.check_hostname and ctx.verify_mode==ssl.CERT_REQUIRED else 1)
     if '--studio' in sys.argv:
         import studio_window
         sys.exit(studio_window.main())

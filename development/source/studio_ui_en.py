@@ -395,6 +395,13 @@ EN={
 }
 
 EN.update({
+    "配置已变化，请重新预览": "Settings changed. Reopen the preview.",
+    "跨平台编辑": "Shared editing",
+    "跨平台浏览": "Shared browsing",
+    "脱敏分享": "Share sanitized copy",
+    "只保留可见的跨平台动作和配色。名称重置为 OrbitPad，使用标准标签，不含自定义图标或扩展。": "Only visible shared actions and colors are included. The copy uses the name OrbitPad and standard labels, with no custom icons or extensions.",
+    "已排除的位置": "Excluded positions",
+    "当前圆盘没有可分享的共享动作": "This wheel has no visible shared actions.",
     'Lightroom 修图':'Lightroom', 'Word 排版':'Word', 'PPT 演示':'PowerPoint', 'Excel 表格':'Excel',
     '复制调整':'Copy edits', '粘贴调整':'Paste edits', '导出照片':'Export', '查看原文件':'Original',
     '缩放 100%':'100% zoom', '解锁返回':'Unlock', '新对话':'New chat', '选中':'Selected',
@@ -470,4 +477,57 @@ EN.update({
     '网站 → 窗口 → 应用 → 全局默认。同组从上到下匹配。固定触发器优先，键盘模式不变。':
         'Site → window → app → global. First match in each group wins. Fixed triggers take priority. Keyboard mode stays the same.',
     '跟随前台应用已关闭，当前使用全局默认。':'App switching is off. The global wheel is active.',
+})
+
+EN.update({
+    "模板商店": "Template gallery",
+    "导入预览": "Import preview",
+    "安装到草稿": "Install in draft",
+    "导入到草稿": "Import into draft",
+    "不支持，已停用": "Unsupported · disabled",
+    "隐藏": "Hidden",
+    "含 Windows 专属操作": "Includes Windows actions",
+    "共享动作兼容 Windows 和 macOS": "Shared actions · Windows and macOS",
+    "未知动作将清空，保留名称。请在保存前重新指定。": "Unknown actions will be cleared. Labels are kept. Reassign before saving.",
+    "扩展只保存在本机，默认不随圆盘导出。": "Extensions stay local unless you include them on export.",
+    "移除模板": "Remove template",
+    "仅取消与当前应用的关联。圆盘和修改会保留在全部圆盘中。": "Unlink from this app only. The edited wheel stays in All wheels.",
+    "扩展数据": "Extension data",
+    "扩展来自原文件，可能包含私人信息。取消可继续导出精简文件。": "Extensions from the original file may contain private data. Cancel to export without them.",
+    "包含扩展": "Include extensions",
+    "扩展格式无效": "Invalid extension data",
+    "导入前预览圆盘和隐藏动作，保留 Mac 图标，支持从离线模板商店添加圆盘。": "Preview wheels and hidden actions before import, preserve Mac symbols and add wheels from the offline template gallery."
+})
+
+EN.update({
+    "搜索模板": "Search templates",
+    "跨平台": "Cross-platform",
+    "效率": "Productivity",
+    "仅在刷新时联网，模板不会自动安装。": "Refresh to fetch templates. Nothing installs automatically.",
+    "刷新失败，仍可使用原有模板。": "Refresh failed. Existing templates are still available.",
+    "没有匹配项。可尝试刷新 GitHub 目录。": "No matches. Try refreshing the GitHub catalog.",
+    "更新到草稿": "Update in draft",
+    "仅替换本应用的关联。旧版和修改保留在全部圆盘中。": "Only this app switches to the update. The edited version stays in All wheels.",
+    "模板信息无效": "Invalid template metadata",
+    "未找到在线模板": "No online templates found",
+    "没有可用更新": "No updates available",
+    "已从当前应用移除，圆盘仍在全部圆盘中。": "Unlinked. The wheel is still available in All wheels.",
+    "按分类或名称查找模板，从 GitHub 安装和更新单个圆盘，或拖入 JSON 文件预览。": "Browse templates by category or name, install or update individual wheels from GitHub, or drop a JSON file to preview it."
+})
+
+EN["应用"]="Apps"
+
+EN.update({
+    "HTTPS 运行文件缺失，请重新安装完整版本。": "Missing HTTPS runtime file. Reinstall the full package.",
+    "HTTPS 证书或连接校验失败。": "HTTPS certificate or handshake failed.",
+    "连接超时，请稍后重试。": "Connection timed out. Try again later.",
+    "目录或模板文件校验失败。": "Catalog or template validation failed.",
+    "无法读取模板目录，请检查网络。": "Cannot read the catalog. Check the network."
+})
+
+EN.update({
+    "模板商店提供 9 套内置模板，可从 GitHub 按需获取 Office 和 Adobe 圆盘。": "Choose from nine built-in templates or fetch Office and Adobe wheels from GitHub.",
+    "按应用管理模板，更新或移除时保留原圆盘和本地修改。": "Manage templates per app. Updating or removing one keeps the original wheel and your edits.",
+    "拖入 JSON 预览动作和配色，保留 Mac 图标，支持导出脱敏副本。": "Drop a JSON file to preview actions and colors, preserve Mac symbols and export a sanitized copy.",
+    "修复菜单黑角、刷新时搜索被重置及部分打包环境下的 HTTPS 初始化失败。": "Fixed black menu corners, search resets during refresh and HTTPS startup failures in some Windows builds."
 })

@@ -1,0 +1,29 @@
+# OrbitPad · Changelog / 更新日志
+
+## [Windows 0.6.0](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0)
+
+### English
+
+- Browse nine offline templates and fetch twelve Office and Adobe wheels on demand. Check shortcuts and hidden bindings before installing a single wheel.
+- Find installed templates and updates per app. Updating switches this app to a new copy. The previous wheel stays in All wheels, including local edits and other app bindings.
+- Drop a local wheel JSON onto the editor to preview it. Imports validate a separate draft first. Unknown built-in IDs are disabled. Local references are rejected.
+- Keep up to 48 characters in wheel names. Duplicate names gain a numeric suffix. Mac symbol names survive a normal round trip. Optional namespaced extensions stay local unless explicitly included.
+- Share a sanitized copy with standard labels, visible shared actions and colors. Review omitted positions before sharing.
+- Fixed black menu corners, search resets during refresh, a timer after editor close and missing HTTPS runtime data in packaged builds.
+- Back up your profile before upgrading. If an older Windows build cannot check for updates, download and extract the complete ZIP manually.
+
+### 中文
+
+- 新增 9 套离线模板，可按需获取 12 套 Office 和 Adobe 圆盘。安装前可检查快捷键和隐藏动作。
+- 支持按应用查看已安装模板与更新。更新只替换当前应用的关联，旧盘、本地修改和其他应用的关联都会保留。
+- 拖入单个圆盘 JSON 可预览。导入在独立草稿中校验，未知内置动作停用，本地引用会被拒绝。
+- 圆盘名称最多 48 个字符，重名自动编号。普通导入导出保留 Mac 图标名称，带命名空间的扩展默认只留在本机。
+- 脱敏分享使用标准标签，仅保留可见的共享动作和配色。分享前可查看省略的位置。
+- 修复菜单黑角、刷新重置搜索、编辑器关闭后残留定时器和打包版缺少 HTTPS 运行文件的问题。
+- 升级前请备份配置。若旧版无法检查更新，请手动下载并完整解压 ZIP。
+
+## [macOS 0.5.1 · Build 505](https://github.com/charleszhang309/OrbitPad/releases/tag/macos-v0.5.1)
+
+Window and site rules, previews and three site wheels. 网站识别默认关闭，支持窗口与网站规则、预览和三套网站圆盘。
+
+[Earlier releases / 历史版本](https://github.com/charleszhang309/OrbitPad/releases)

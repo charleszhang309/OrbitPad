@@ -5,13 +5,14 @@ from urllib.request import Request,urlopen
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-VERSION='0.5.1'
+VERSION='0.6.0'
 NEXT_VERSION=''
 PENDING=[]
 NOTES=[
-    '新增 ChatGPT 网页版、GitHub 和哔哩哔哩圆盘预设。',
-    '按窗口标题或窗口类名选择圆盘，支持从当前窗口预览并创建规则。',
-    '可选用 Chrome 和 Edge 网站规则，按域名或子域名切换圆盘。',
+    '模板商店提供 9 套内置模板，可从 GitHub 按需获取 Office 和 Adobe 圆盘。',
+    '按应用管理模板，更新或移除时保留原圆盘和本地修改。',
+    '拖入 JSON 预览动作和配色，保留 Mac 图标，支持导出脱敏副本。',
+    '修复菜单黑角、刷新时搜索被重置及部分打包环境下的 HTTPS 初始化失败。',
 ]
 REPO='charleszhang309/OrbitPad'
 HOME='https://github.com/'+REPO

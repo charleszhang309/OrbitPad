@@ -48,6 +48,8 @@ class Studio(QMainWindow):
         self.via_busy=False
         self.net_busy=False
         self.store_remote=[]
+        self.gallery_remote=[]
+        self.setAcceptDrops(True)
         self.update_info=None
         self.progress=''
         self.runner=None
@@ -383,6 +385,18 @@ class Studio(QMainWindow):
             # A constructed window is insufficient. Let the first paint and
             # its child widgets complete before notifying the host.
             QTimer.singleShot(0,self,lambda:self.signal('shown'))
+    def dragEnterEvent(self,event):
+        if not self.via_busy and apps.dropped_wheel(event.mimeData()):
+            event.setDropAction(Qt.CopyAction)
+            event.accept()
+
+    def dropEvent(self,event):
+        path=apps.dropped_wheel(event.mimeData())
+        if not path or self.via_busy:return
+        event.setDropAction(Qt.CopyAction)
+        event.accept()
+        apps.import_ring(self,path)
+
     def closeEvent(self,event):
         if self.via_busy or self.guard:
             self.signal('keep')

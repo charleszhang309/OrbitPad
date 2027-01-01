@@ -39,6 +39,116 @@ class Interaction(unittest.TestCase):
     def button(self,text):
         self.app.processEvents()
         return next(b for b in self.w.centralWidget().findChildren(QPushButton) if b.text().strip()==text and b.isVisible())
+    def test_gallery_preview_install_and_detach(self):
+        import studio_apps as apps
+        w=self.w
+        before=json.dumps(w.cfg)
+        def choose(dialog):
+            picker=dialog.listing
+            self.assertEqual(picker.count(),9)
+            for i in range(picker.count()):
+                picker.setCurrentRow(i)
+                self.assertEqual(m.style(dialog.preview_cfg,dialog.result_index)['template'],dialog.rows[i][0]['name'])
+            return 1
+        with patch.object(Form,'exec',return_value=0):
+            apps.review_wheel(w,m.public_wheel(w.cfg,w.idx))
+        self.assertEqual(json.dumps(w.cfg),before)
+        with patch.object(Form,'exec',choose):
+            apps.review_wheel(w)
+        idx=w.idx
+        self.assertIn(idx,w.shown_ids())
+        m.assign(w.cfg,idx,'9',['Keep','OD:copy'])
+        with patch.object(apps,'confirm',return_value=True):
+            apps.detach_template(w)
+        self.assertNotIn(idx,w.shown_ids())
+        self.assertEqual(m.slot(w.cfg,idx,'9'),['Keep','OD:copy'])
+
+    def test_combo_popup_transparency_and_selection(self):
+        for n in (5,30):
+            picker=Combo([(i,str(i)) for i in range(n)],0)
+            popup=picker.view().window()
+            self.assertIsNot(popup,picker)
+            self.assertTrue(popup.testAttribute(Qt.WA_TranslucentBackground))
+            self.assertTrue(popup.windowFlags() & Qt.FramelessWindowHint)
+            picker.setAttribute(Qt.WA_DontShowOnScreen)
+            popup.setAttribute(Qt.WA_DontShowOnScreen)
+            picker.show()
+            picker.showPopup()
+            self.app.processEvents()
+            image=popup.grab().toImage()
+            self.assertEqual(image.pixelColor(0,0).alpha(),0)
+            self.assertEqual(image.pixelColor(image.width()//2,image.height()//2).alpha(),255)
+            picker.hidePopup()
+            picker.close()
+            picker.deleteLater()
+
+    def test_gallery_preserves_search_during_refresh(self):
+        import studio_gallery as sg
+        w=self.w
+        d=sg.Gallery(w)
+        d.setAttribute(Qt.WA_DontShowOnScreen)
+        d.show()
+        self.addCleanup(d.reject)
+        entry=dict(name='Excel',group='Office',version=1,doc=m.template_doc('办公编辑'))
+        with patch.object(w,'background') as bg:
+            d.load_online()
+            d.filter.setCurrentIndex(d.filter.findData('Office'))
+            d.query.setText('excel')
+            self.assertFalse(d.ok.isEnabled())
+            bg.call_args.args[1]([entry])
+        self.assertEqual(d.query.text(),'excel')
+        self.assertEqual(d.filter.currentData(),'Office')
+        self.assertIn('Excel',d.ok.text())
+        self.assertEqual(m.style(d.preview_cfg,d.result_index)['gallery']['name'],'Excel')
+        self.assertFalse(w.dirty)
+
+    def test_gallery_filters_and_network_failure(self):
+        import studio_gallery as sg
+        w=self.w
+        d=sg.Gallery(w)
+        d.setAttribute(Qt.WA_DontShowOnScreen)
+        d.show()
+        self.addCleanup(d.reject)
+        d.query.setText('跨平台')
+        self.assertEqual(d.listing.count(),2)
+        d.query.clear()
+        d.filter.setCurrentIndex(d.filter.findData('已安装'))
+        self.assertFalse(d.ok.isEnabled())
+        d.filter.setCurrentIndex(0)
+        with patch.object(w,'background',side_effect=lambda fetch,done:done(fetch())),patch.object(
+                sg.gallery,'online',side_effect=FileNotFoundError("private path")):
+            d.load_online()
+            self.assertEqual(d.listing.count(),9)
+            self.assertTrue(d.refresh.isEnabled())
+            self.assertIn("HTTPS",d.info.text())
+            self.assertNotIn("private path",d.info.text())
+        self.assertFalse(w.dirty)
+
+    def test_drop_one_local_wheel(self):
+        from PySide6.QtCore import QMimeData,QUrl,QPointF
+        from PySide6.QtGui import QDropEvent
+        from tempfile import TemporaryDirectory
+        import studio_apps as apps
+        w=self.w
+        mime=QMimeData()
+        for urls in (['https://example.org/x.json'],['file:///C:/data.txt'],
+                     ['file:///C:/a.json','file:///C:/b.json'],['file://server/share/a.json']):
+            mime.setUrls([QUrl(s) for s in urls])
+            self.assertIsNone(apps.dropped_wheel(mime))
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/'示例.json'
+            m.export_doc(path,m.template_doc('跨平台编辑'))
+            mime.setUrls([QUrl.fromLocalFile(str(path))])
+            event=QDropEvent(QPointF(44,65),Qt.CopyAction,mime,Qt.LeftButton,Qt.NoModifier)
+            with patch.object(Form,'exec',return_value=0):w.dropEvent(event)
+            self.assertFalse(w.dirty)
+            with patch.object(Form,'exec',return_value=1):w.dropEvent(event)
+            self.assertTrue(event.isAccepted())
+            self.assertTrue(w.dirty)
+            self.assertEqual(m.title(w.cfg,w.idx),'跨平台编辑')
+            w.undo()
+            self.assertFalse(w.dirty)
+
     def test_default_and_two_switches(self):
         w=self.w
         self.assertEqual((w.idx,w.direct,w.layout_open),(0,False,False))
@@ -213,7 +323,12 @@ class Interaction(unittest.TestCase):
                 self.assertGreaterEqual(menu.actionGeometry(menu.actions()[0]).left(),5)
                 for action,(name,icon,fn) in menu.entries.items():
                     self.assertGreaterEqual(menu.width()-62,ui.QFontMetrics(ui.font(14)).horizontalAdvance(name))
-                self.assertFalse(menu.grab().isNull())
+                self.assertTrue(menu.windowFlags() & Qt.FramelessWindowHint)
+                self.assertTrue(menu.testAttribute(Qt.WA_TranslucentBackground))
+                image=menu.grab().toImage()
+                for x in (0,image.width()-1):
+                    for y in (0,image.height()-1):
+                        self.assertEqual(image.pixelColor(x,y).alpha(),0)
                 menu.close();menu.deleteLater()
             with patch.object(studio.apps,'menu_at',check):
                 b=next(x for x in self.w.centralWidget().findChildren(QPushButton) if x.toolTip() in ['更多','More'])

@@ -147,7 +147,8 @@ class Migrate(unittest.TestCase):
         doc['style']={'count':12,'accent':'#176578','colors':{'8':'#FFB355'}}
         a=m.import_wheel(c,'chrome',doc)
         b=m.import_wheel(c,'chrome',doc)
-        self.assertEqual(m.title(c,a),'跨平台长名称示例 Long')
+        self.assertEqual(m.title(c,a),doc['name'])
+        self.assertEqual(m.title(c,b),doc['name']+' 2')
         self.assertNotEqual(m.title(c,a),m.title(c,b))
         for idx in (a,b):
             self.assertEqual(m.public_wheel(c,idx)['style'],doc['style'])

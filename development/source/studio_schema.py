@@ -17,6 +17,8 @@ DEFAULT_SLOT = ['未分配','']
 DEVICE_DEFAULTS = {'mouse_enabled':True, 'mouse_button':2, 'mouse_gesture':'hold',
     'keyboard_enabled':False, 'compact':True, 'single':True, 'follow':True}
 TEMPLATES = {
+    '跨平台编辑':['copy','paste','plain','select','save','cut','undo','redo','find'],
+    '跨平台浏览':['tab','tab_next','forward','zoom_in','refresh','zoom_out','back','tab_prev','address'],
     '常用操作':['copy','paste','redo','capture','save','select','undo','cut','find'],
     '窗口管理':['maximize','next_desk','right','minimize','restore','desktop','left','prev_desk','view'],
     '文件管理':['explorer','folder','forward','properties','rename','refresh','back','path','address'],
@@ -55,13 +57,19 @@ def template(name):
             keys[k]=[cat.BUILTINS[token][0],token]
     return keys
 
+def template_doc(name):
+    if name not in TEMPLATES:raise ValueError('文件不是可用的圆盘')
+    return dict(format='orbitpad-wheel-1',name=name,slots=template(name),
+                style={'template':name,'count':8},icons={})
+
 def new_name(cfg,desired):
     reserved=set(pf.names(cfg)) | {title(cfg,i) for i in range(len(cfg['layers']))}
     reserved.update(row['title'] for pack in pf.catalog() for row in pack['profiles'])
-    name=desired[:14].rstrip();n=1
+    name=desired[:48].rstrip();n=1
     while name in reserved:
         n+=1
-        name=f'{desired[:10].rstrip()} {n}'
+        suffix=f' {n}'
+        name=desired[:48-len(suffix)].rstrip()+suffix
     return name
 
 def migrate(cfg, fresh=False):
@@ -153,7 +161,7 @@ def remove_app(cfg,app):
 def add_wheel(cfg,app,name,source=None,preset=None,device='mouse'):
     ids=app_wheels(cfg,app,device)
     if len(ids)>=6:raise ValueError('当前应用已关联六个圆盘，请先取消不需要的关联')
-    name=cat.name_of(name,14)
+    name=cat.name_of(name,48)
     if new_name(cfg,name)!=name:raise ValueError('已有同名圆盘，请换个名称')
     index=len(cfg['layers'])
     cfg['titles'].append(name)
@@ -164,6 +172,7 @@ def add_wheel(cfg,app,name,source=None,preset=None,device='mouse'):
         for key in ('icons','wheel_style'):
             if src in cfg[key]:cfg[key][name]=copy.deepcopy(cfg[key][src])
         cfg['wheel_style'].get(name,{}).pop('label',None)
+        cfg['wheel_style'].get(name,{}).pop('gallery',None)
         for k in pf.DIGITS:
             ident=src+'|'+k
             if ident in cfg.get('layer_taps',{}):
@@ -176,7 +185,7 @@ def add_wheel(cfg,app,name,source=None,preset=None,device='mouse'):
     return index
 
 def rename(cfg,index,new):
-    name=cat.name_of(new,14)
+    name=cat.name_of(new,48)
     if name==title(cfg,index):return
     if name==pf.names(cfg)[index]:
         style(cfg,index,True).pop('label',None)
@@ -219,15 +228,18 @@ def assign(cfg,index,key,pair,direct=False):
 def get_piece(cfg,index,key):
     name=pf.names(cfg)[index]
     return copy.deepcopy((slot(cfg,index,key),cfg['icons'].get(name,{}).get(key),
-                          style(cfg,index).get('colors',{}).get(key)))
+                          style(cfg,index).get('colors',{}).get(key),
+                          style(cfg,index).get('macSymbols',{}).get(key)))
 
 def put_piece(cfg,index,key,piece):
-    label,pic,color=copy.deepcopy(piece)
+    label,pic,color,*symbols=copy.deepcopy(piece)
     assign(cfg,index,key,label)
     name=pf.names(cfg)[index]
     icons=cfg['icons'].setdefault(name,{})
     colors=style(cfg,index,True).setdefault('colors',{})
-    for d,v in ((icons,pic),(colors,color)):
+    mac=style(cfg,index,True).get('macSymbols',{})
+    if symbols and symbols[0]:style(cfg,index,True)['macSymbols']=mac
+    for d,v in ((icons,pic),(colors,color),(mac,symbols[0] if symbols else None)):
         if v:d[key]=v
         else:d.pop(key,None)
 
@@ -274,7 +286,16 @@ def validate(cfg):
             if not isinstance(v['web_preset'],str) or v['web_preset'] not in pad_web.PRESETS:
                 raise ValueError('外观无效')
         if not isinstance(v,dict) or v.get('count',8) not in COUNTS:raise ValueError('扇区数量无效')
-        if 'label' in v:cat.name_of(v['label'],14)
+        if 'label' in v:cat.name_of(v['label'],48)
+        if 'gallery' in v:
+            meta=v['gallery']
+            if (not isinstance(meta,dict) or set(meta)!={'group','name','version'}
+                    or type(meta['version']) is not int or meta['version']<1):
+                raise ValueError('模板信息无效')
+            cat.name_of(meta['group'],20)
+            cat.name_of(meta['name'],48)
+        if 'macSymbols' in v:validate_symbols(v['macSymbols'])
+        if 'extensions' in v:validate_extensions(v['extensions'])
         if 'template' in v and v['template'] not in TEMPLATES:raise ValueError('外观无效')
         if 'accent' in v and not pf.valid_color(v['accent']):raise ValueError('圆盘颜色无效')
         if any(not pf.valid_color(c) for c in v.get('colors',{}).values()):raise ValueError('扇区颜色无效')
@@ -312,38 +333,109 @@ def remove_wheel(cfg,index):
     for row in cfg['rules'].values():row[1]-=int(row[1]>index)
     for app,ids in cfg['extras'].items():cfg['extras'][app]=[i-int(i>index) for i in ids if i!=index]
 
-def public_wheel(cfg,index):
-    """Portable, inert wheel. No executable targets, personal prompts, macros or direct keys."""
+# Shared with the Mac action catalog. Raw Windows chords are never translated.
+SHARED=frozenset('OD:'+code for code in (
+    'copy paste cut undo redo select find save print plain line_home line_end bold italic underline '
+    'minimize tab tab_next tab_prev address refresh reopen back forward bookmark zoom_in zoom_out '
+    'history downloads up properties folder prev_ring next_ring edit').split())
+PUBLIC_STYLE={'count','accent','colors','template'}
+LOCAL_PREFIX=('OS:','OP:','OM:','OX:','OR:','OW:','LR:','OD:dial_')
+
+def validate_symbols(symbols):
+    if not isinstance(symbols,dict) or not set(symbols)<=set(KEYS) or any(
+            not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9.]{1,70}',v) for v in symbols.values()):
+        raise ValueError('图标格式无效')
+
+def validate_extensions(data):
+    # Only a bounded, namespaced envelope survives locally. Never interpret it.
+    if not isinstance(data,dict) or any(not isinstance(k,str) or not re.fullmatch(
+            r'[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+',k) for k in data):
+        raise ValueError('扩展格式无效')
+    try:
+        if len(json.dumps(data,allow_nan=False).encode())>16384:raise ValueError
+    except (ValueError,TypeError,RecursionError):
+        raise ValueError('扩展格式无效') from None
+
+def public_wheel(cfg,index,*,include_extensions=False):
+    """Export only display fields and portable actions, including hidden slots."""
     slots=copy.deepcopy(cfg['layers'][index])
     for _,token in slots.values():
-        if token.startswith(('OS:','OP:','OM:','OX:','OR:','OW:','LR:','OD:dial_')):
+        if token.startswith(LOCAL_PREFIX):
             raise ValueError('此圆盘含本地动作，请使用设置中的完整备份')
-    public_style=copy.deepcopy(style(cfg,index))
-    public_style.pop('web_preset',None)
-    return dict(format='orbitpad-wheel-1',name=title(cfg,index),slots=slots,
-                style=public_style,icons=cfg['icons'].get(pf.names(cfg)[index],{}))
+        if token not in cat.BUILTINS:pf.sequence(token)
+    fmt=style(cfg,index)
+    doc=dict(format='orbitpad-wheel-1',name=title(cfg,index),slots=slots,
+             style=copy.deepcopy({k:v for k,v in fmt.items() if k in PUBLIC_STYLE}),
+             icons=copy.deepcopy(cfg['icons'].get(pf.names(cfg)[index],{})))
+    doc['style'].setdefault('count',len(wheel_keys(cfg,index)))
+    if fmt.get('macSymbols'):
+        validate_symbols(fmt['macSymbols'])
+        doc['macSymbols']=copy.deepcopy(fmt['macSymbols'])
+    if include_extensions and fmt.get('extensions'):
+        validate_extensions(fmt['extensions'])
+        doc['extensions']=copy.deepcopy(fmt['extensions'])
+    return doc
 
-def import_wheel(cfg,app,doc):
+def share_copy(cfg,index):
+    """Generate an anonymous copy from catalog IDs, never from user labels."""
+    visible=wheel_keys(cfg,index)+'5'
+    slots={key:DEFAULT_SLOT.copy() for key in KEYS}
+    omitted=[]
+    for key,(_,token) in cfg['layers'][index].items():
+        if not token:continue
+        if key not in visible or token not in SHARED:
+            omitted.append(key)
+            continue
+        slots[key]=[cat.BUILTINS[token][0],token]
+    if not any(token for _,token in slots.values()):raise ValueError('当前圆盘没有可分享的共享动作')
+    colors={k:v for k,v in style(cfg,index).get('colors',{}).items() if k in visible}
+    return dict(format='orbitpad-wheel-1',name='OrbitPad',slots=slots,icons={},
+                style=dict(count=len(visible)-1,accent=accent(cfg,index),colors=colors)),omitted
+
+def prepare_wheel(cfg,app,doc):
+    """Build and validate a detached draft. Unknown builtin IDs stay inert."""
     if not isinstance(doc,dict) or doc.get('format')!='orbitpad-wheel-1':raise ValueError('文件不是可用的圆盘')
-    name=cat.name_of(doc['name'],48)
-    slots=doc['slots']
+    name=cat.name_of(doc.get('name'),48)
+    slots=doc.get('slots')
     if not isinstance(slots,dict) or not set(pf.KEYS)<=set(slots)<=set(KEYS):raise ValueError('圆盘动作不完整')
-    for pair in slots.values():
-        if not isinstance(pair,list) or len(pair)!=2:raise ValueError('圆盘动作无效')
-        if pair[1] not in cat.BUILTINS:pf.sequence(pair[1])
+    slots=copy.deepcopy(slots)
+    disabled=[]
+    for key,pair in slots.items():
+        if not isinstance(pair,list) or len(pair)!=2 or not isinstance(pair[1],str):
+            raise ValueError('圆盘动作无效')
+        pair[0]=cat.name_of(pair[0])
+        token=pair[1]
+        if token.startswith(LOCAL_PREFIX):raise ValueError('此圆盘含本地动作，请使用设置中的完整备份')
+        if token not in cat.BUILTINS:
+            if re.fullmatch(r'OD:[A-Za-z0-9_.-]{1,64}',token):
+                disabled.append(key)
+                pair[1]=''
+            else:pf.sequence(token)
     fmt=doc.get('style',{})
     icons=doc.get('icons',{})
-    if not isinstance(fmt,dict) or set(fmt)-{'count','accent','colors','label','template'}:raise ValueError('外观无效')
-    if not isinstance(icons,dict):raise ValueError('图标格式无效')
+    if not isinstance(fmt,dict) or set(fmt)-PUBLIC_STYLE-{'label'}:raise ValueError('外观无效')
+    colors=fmt.get('colors',{})
+    if (type(fmt.get('count',8)) is not int or not isinstance(colors,dict)
+            or not set(colors)<=set(KEYS) or not isinstance(fmt.get('template',''),str)):
+        raise ValueError('外观无效')
+    if not isinstance(icons,dict) or not set(icons)<=set(KEYS):raise ValueError('图标格式无效')
     from pad_icons import thumb
-    for k,data in icons.items():
-        if k not in KEYS or not isinstance(data,str) or not thumb(data,64):raise ValueError('图标格式无效')
-    stable=new_name(cfg,name)
-    idx=add_wheel(cfg,app,stable)
-    cfg['layers'][idx]=copy.deepcopy(slots)
-    cfg['wheel_style'][stable]={k:copy.deepcopy(v) for k,v in fmt.items() if k!='label'}
-    cfg['icons'][stable]=copy.deepcopy(icons)
-    pf.validate(cfg)
+    for data in icons.values():
+        if not isinstance(data,str) or len(data)>40000 or not thumb(data,64):raise ValueError('图标格式无效')
+    draft=copy.deepcopy(cfg)
+    stable=new_name(draft,name)
+    idx=add_wheel(draft,app,stable)
+    draft['layers'][idx]=slots
+    draft['wheel_style'][stable]={k:copy.deepcopy(v) for k,v in fmt.items() if k!='label'}
+    for key in ('macSymbols','extensions'):
+        if key in doc:draft['wheel_style'][stable][key]=copy.deepcopy(doc[key])
+    draft['icons'][stable]=copy.deepcopy(icons)
+    pf.validate(draft)
+    return draft,idx,disabled
+
+def import_wheel(cfg,app,doc):
+    draft,idx,_=prepare_wheel(cfg,app,doc)
+    cfg.update(draft)
     return idx
 
 def read_doc(path,limit=1024*1024):

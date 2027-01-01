@@ -16,12 +16,31 @@ Hold a mouse button to bring commands to your pointer. Open a tab in your browse
 
 | Platform | Requirements | Download and install |
 | --- | --- | --- |
-| Windows 0.5.1 stable | Windows 10 or 11, x64 | [Download ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.1/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.5.1/OrbitPad-windows-x64.zip.sha256) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.5.1) · [Quick start](#windows-quick-start) |
-| macOS 0.5.0 stable · 503 | macOS 14 or later, Apple silicon | [Download DMG](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg) · [SHA-256](https://raw.githubusercontent.com/charleszhang309/OrbitPad/2e2a5e1b6520f7579ae3f8dbe612d10779b9c091/macos/downloads/OrbitPad-0.5.0-macos-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
+| Windows 0.6.0 stable | Windows 10 or 11, x64 | [Download ZIP](https://github.com/charleszhang309/OrbitPad/releases/download/v0.6.0/OrbitPad-windows-x64.zip) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/v0.6.0/OrbitPad-windows-x64.zip.sha256) · [Release notes](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0) · [Quick start](#windows-quick-start) |
+| macOS 0.5.1 stable · 505 | macOS 14 or later, Apple silicon | [Download DMG](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg) · [SHA-256](https://github.com/charleszhang309/OrbitPad/releases/download/macos-v0.5.1/OrbitPad-0.5.1-macos-arm64.dmg.sha256) · [Quick start](#macos-quick-start) |
 
 On either platform, hold the **Forward** mouse button for **400 ms**, release it and left-click an action. Both demos below use the optional **release to run** gesture. Aim past the rim to select by direction, or return to the center and release to cancel.
 
 ## What's new
+
+**Windows 0.6.0** · [Changelog](CHANGELOG.md)
+
+- Choose from nine built-in templates or fetch Office and Adobe wheels from GitHub.
+- Manage templates per app. Updating or removing one keeps the original wheel and your edits.
+- Drop a JSON file to preview actions and colors, preserve Mac symbols and export a sanitized copy.
+- Fixed black menu corners, search resets during refresh and HTTPS startup failures in some Windows builds.
+
+### Start with a template
+
+In Wheel design, select the app that should use the wheel, then open **⋯ → Template gallery**. Nine templates work offline. **Refresh from GitHub** adds 12 Office and Adobe templates to browse. Search for Excel and check AutoSum and Filter before choosing **Install in draft → Save & apply**. If the name is taken, the new wheel becomes Excel 2.
+
+![Excel template with shortcuts and hidden assignments](docs/images/v06-gallery.en.png)
+
+### See what you’re sharing
+
+Drop one wheel JSON file onto the editor to inspect its actions, including hidden slots. Unknown built-in actions keep their labels and stay disabled. A failed import leaves your draft intact. **Share sanitized copy** keeps visible shared actions and colors, uses standard labels and strips custom icons and extensions. Keep full profile backups private.
+
+![Previewing a browser wheel with shared actions](docs/images/v06-preview.en.png)
 
 **Windows 0.5.1**
 
@@ -46,7 +65,11 @@ Under **Apps → Windows & sites → Site wheels**, select your presets, enable 
 - Exclude apps, pause shortcuts manually or pause automatically in full screen.
 - Discard stale input after reconnects, fit wheels to small screens and wait for editor startup before switching versions.
 
-**macOS 0.5.0 stable · 503**
+**macOS 0.5.1 stable · 505**
+
+- Match windows and sites, preview a rule once and add wheels for ChatGPT Web, GitHub and Bilibili. Site matching is off by default.
+
+**macOS 0.5.0**
 
 - Practice in Getting Started. Preview the last 10 local snapshots and restore one as a draft before saving.
 - Add up to eight extra mouse triggers. Exclude apps, pause from the menu bar or pause automatically in native full screen.
@@ -57,7 +80,7 @@ Under **Apps → Windows & sites → Site wheels**, select your presets, enable 
 | Feature | Windows stable | macOS stable |
 | --- | --- | --- |
 | Wheels and macros | App switching, segment editing and custom macros | App switching, segment editing and custom macros |
-| Window and site rules | Window title or class, optional Chrome and Edge domains | App matching only |
+| Window and site rules | Window title or class, optional Chrome and Edge domains | Window title or type, optional Safari, Chrome and Edge domains |
 | Scroll adjusters | Mouse wheel or compatible keypad dial | Discrete mouse wheel. Trackpad and momentum scrolling pass through. |
 | ChatGPT and Codex | Dedicated wheels, AI key layer and empty-draft checks | Four optional wheels, cursor insertion and on-device dictation |
 | Keyboard | Ctrl + Alt + Space, optional macro pad and VIA setup | ⌃⌥Space. Dedicated pads and VIA are not connected yet. |
@@ -65,13 +88,13 @@ Under **Apps → Windows & sites → Site wheels**, select your presets, enable 
 
 ## macOS quick start
 
-![Switch wheels in Safari, release to open a tab, then select Commands in ChatGPT](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-demo.en.gif)
+![Switch wheels in Safari, release to open a tab, then select Commands in ChatGPT](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-demo.en.gif)
 
-In this earlier preview demo, scroll between wheels in Safari and release at the top to open a tab. Switch to ChatGPT, open the wheel again and release on the right to open Commands. [14-second video](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-demo.en.mp4)
+In this earlier preview demo, scroll between wheels in Safari and release at the top to open a tab. Switch to ChatGPT, open the wheel again and release on the right to open Commands. [14-second video](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-demo.en.mp4)
 
-**Upgrading from an earlier preview?** In **About & Updates**, select **Stable**, check for updates and download the verified DMG. Install the DMG manually. [Update and recovery guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/UPDATES.md)
+**Upgrading from an earlier preview?** In **About & Updates**, select **Stable**, check for updates and download the verified DMG. Install the DMG manually. [Update and recovery guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/UPDATES.md)
 
-1. In your download folder, run `shasum -a 256 OrbitPad-0.5.0-macos-arm64.dmg` and compare the result with the checksum above. Build 503 is self-signed, without Developer ID or Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/README.md#构建和测试).
+1. In your download folder, run `shasum -a 256 OrbitPad-0.5.1-macos-arm64.dmg` and compare the result with the checksum above. Build 505 is self-signed, without Developer ID or Apple notarization. macOS may block it. You can also [build from source](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/README.md#构建和测试).
 2. If upgrading, back up settings, quit OrbitPad and keep the previous app. Open the DMG, drag **OrbitPad.app** to **Applications**, eject the disk image and launch the app from Applications. Click the four bars in the menu bar to open the editor. Open **Getting Started** in the sidebar to choose your inputs and apps. Practice without sending actions to other apps, then click **Save & Apply**.
 3. Check permissions in general settings. For global gestures, grant Accessibility or Input Monitoring when prompted. Switch to Safari, hold the **Forward** mouse button for **400 ms**, release it and click an action. Press **Esc** to cancel.
 4. Try a Finder folder and TextEdit to see the wheel change. Record another trigger in mouse settings if needed. Use **⌘K** to search and **⌘S** to save.
@@ -84,28 +107,28 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 **Prompts and dictation.** Check the focused field first. Search boxes can also receive text. Mac preserves existing text and inserts at the cursor or the end of a selection without sending. On-device dictation is off by default. Bind a trigger in Settings → Keyboard and grant microphone and speech recognition access. Hold until listening starts, speak, then release to transcribe. Press Esc to cancel.
 
-**Share a wheel.** Both platforms support 35 common actions in `orbitpad-wheel-1`. Wheels containing adjusters cannot be exported individually. Program paths, private macros and hardware mappings stay local. [Compatibility notes (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/CROSS-PLATFORM.md)
+**Share a wheel.** Both platforms support 35 common actions in `orbitpad-wheel-1`. Standard export rejects local adjusters. Sanitized sharing on Windows omits them. Program paths, private macros and hardware mappings stay local. [Compatibility notes (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/CROSS-PLATFORM.md)
 
-**Test coverage.** Build 503 is the stable release. Most hardware tests used candidate build 500. Mixed display scales, audio devices and Office versions still need broader testing. [Test details (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/ACCEPTANCE.md)
+**Test coverage.** Build 505 is the stable release. Site wheels were tried on build 504. Browser and shortcut coverage varies. Mixed display scales, audio devices and Office versions still need broader testing. [Test details (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/STATUS.md)
 
-![Editing the Safari wheel in the Mac control center](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-design.en.png)
+![Editing the Safari wheel in the Mac control center](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-design.en.png)
 
 <details>
 <summary>More Mac screenshots, including scrolling, actions, triggers and themes</summary>
 
 | Scrolling | Action Library |
 | --- | --- |
-| ![Scrolling](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-settings.en.png) | ![Action Library](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-library.en.png) |
+| ![Scrolling](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-settings.en.png) | ![Action Library](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-library.en.png) |
 | **Mouse settings** | **App rules** |
-| ![Forward button and release to run](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-mouse.en.png) | ![Three wheels linked to Safari](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-apps.en.png) |
+| ![Forward button and release to run](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-mouse.en.png) | ![Three wheels linked to Safari](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-apps.en.png) |
 | **Custom macros** | **ChatGPT** |
-| ![Copy and find macro](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-macros.en.png) | ![Commands segment](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-chatgpt.en.png) |
+| ![Copy and find macro](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-macros.en.png) | ![Commands segment](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-chatgpt.en.png) |
 | **Light theme** | **Dark theme** |
-| ![Light appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-light.en.png) | ![Dark appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/images/macos-dark.en.png) |
+| ![Light appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-light.en.png) | ![Dark appearance](https://raw.githubusercontent.com/charleszhang309/OrbitPad/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/images/macos-dark.en.png) |
 
 </details>
 
-[Mac source](https://github.com/charleszhang309/OrbitPad/tree/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/README.md) · [Status and limitations (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4bf6d30b9ce8564cc4b235ceeb78891119ac576e/macos/docs/STATUS.md)
+[Mac source](https://github.com/charleszhang309/OrbitPad/tree/4aa7d681e2e941fc5cf382d8342139067965694c/macos) · [Setup and build guide (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/README.md) · [Status and limitations (Chinese)](https://github.com/charleszhang309/OrbitPad/blob/4aa7d681e2e941fc5cf382d8342139067965694c/macos/docs/STATUS.md)
 
 ## Windows quick start
 
@@ -113,7 +136,7 @@ In this earlier preview demo, scroll between wheels in Safari and release at the
 
 The screenshots, shortcuts and hardware instructions below cover Windows.
 
-1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.5.1). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
+1. Download the Windows ZIP from [Releases](https://github.com/charleszhang309/OrbitPad/releases/tag/v0.6.0). Compare its SHA-256 with the published digest, extract the entire folder and start **OrbitPad.exe**. The build is unsigned.
 2. Use **Quick start** to choose input devices, record a trigger and practice opening the wheel. By default, **Mouse** is on and **Keyboard** is off. The default trigger uses the **Forward** mouse button. To keep browser navigation or use a different button, go to **Settings → Mouse → Record input**. Try **Ctrl + middle button**. Click **Save & apply**.
 3. Switch to Chrome or Edge. Hold the trigger for **400 ms** and release it. Click the top segment for a new tab. Open the wheel again and scroll to switch wheels. Right-click or press **Esc** to dismiss. Changing windows also closes the wheel.
 4. Double-click the tray icon to return to the editor. In **Settings → General**, choose English or Simplified Chinese. First launch uses the Windows display language, with English as the fallback. Upgrades keep existing bindings.

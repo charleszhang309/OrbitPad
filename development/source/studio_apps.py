@@ -4,6 +4,7 @@ import ctypes
 import os
 from studio_ui import *
 import studio_schema as model
+import pad_catalog as catalog
 
 GLOBAL=model.GLOBAL
 KNOWN={GLOBAL:('全局默认','globe'),'chatgpt':('ChatGPT','message-circle'),'codex':('Codex','terminal'),
@@ -118,7 +119,7 @@ def create_ring(w,duplicate=False):
     cfg=w.cfg
     d=Form(w,'复制圆盘' if duplicate else '新建圆盘')
     text=model.new_name(cfg,model.title(cfg,w.idx)+' '+tr('副本') if duplicate else tr('新圆盘'))
-    f=field(text);f.setMaxLength(14);f.selectAll()
+    f=field(text);f.setMaxLength(48);f.selectAll()
     preset=Combo([('','空白圆盘'),*model.TEMPLATES.keys()],'')
     add(d.body,lab('圆盘名称'),f)
     if not duplicate:add(d.body,lab('从模板开始'),preset)
@@ -134,17 +135,98 @@ def create_ring(w,duplicate=False):
         w.key='8';w.direct=False
     if w.change(save,False):w.go('design')
 
-def import_ring(w):
-    path=QFileDialog.getOpenFileName(w,tr('导入圆盘'),'','JSON (*.json)')[0]
-    if not path:return
+def wheel_preview(w,preview,draft,index,disabled=(),data=None):
+    from studio_canvas import WheelCanvas
+    canvas=WheelCanvas(draft,index,interactive=False,grid=False)
+    canvas.setFixedSize(320,320)
+    rows=col(gap=5)
+    visible=model.wheel_keys(draft,index)+'5'
+    local=False
+    for key in visible+''.join(k for k in model.KEYS if k not in visible):
+        label,token=model.slot(draft,index,key)
+        if not token and key not in disabled:continue
+        local |= bool(token and token not in model.SHARED)
+        action='不支持，已停用' if key in disabled else catalog.describe(draft,token)
+        prefix=key if key in visible else tr('隐藏')+' '+key
+        entry=add(row((8,4,8,4),8,'well'),chip(prefix),
+                  (lab(label,13,wrap=True),1),lab(action,12,'danger' if key in disabled else 'muted'))
+        entry.setToolTip(token)
+        add(rows,entry)
+    listing=scroll(add(rows,1))
+    listing.setMinimumHeight(245)
+    status='含 Windows 专属操作' if local else '共享动作兼容 Windows 和 macOS'
+    add(preview,None if data is None else lab(model.title(draft,index),16,'text',True,wrap=True,translate=False),
+        add(row(),canvas,(listing,1)),add(row(),chip(status),1,muted(display(w,w.app))))
+    if disabled:add(preview,muted('未知动作将清空，保留名称。请在保存前重新指定。'))
+    if data and data.get('extensions'):add(preview,muted('扩展只保存在本机，默认不随圆盘导出。'))
+
+def review_wheel(w,doc=None):
+    original=copy.deepcopy(w.cfg)
+    if doc is None:
+        from studio_gallery import Gallery
+        d=Gallery(w)
+    else:
+        draft,index,disabled=model.prepare_wheel(w.cfg,w.app,doc)
+        d=Form(w,'导入预览',720)
+        d.preview_cfg,d.result_index=draft,index
+        wheel_preview(w,d.body,draft,index,disabled,doc)
+        d.ok.setText(tr('导入到草稿'))
+    result=d.exec()
+    d.deleteLater()
+    if not result:return
     def change():
-        w.idx=model.import_wheel(w.cfg,w.app,model.read_doc(path))
+        if w.cfg!=original:raise ValueError('配置已变化，请重新预览')
+        w.cfg.update(d.preview_cfg)
+        w.idx=d.result_index
         w.direct=w.layout_open=False
         w.key='8'
-    if w.change(change,False):w.go('design');w.toast('已导入草稿，请检查动作后保存')
+    if w.change(change,False):
+        w.go('design')
+        if getattr(d,'detached',False):w.toast('已从当前应用移除，圆盘仍在全部圆盘中。')
+        elif original!=w.cfg:w.toast('已导入草稿，请检查动作后保存')
+
+def open_store(w):
+    try:review_wheel(w)
+    except ValueError as e:w.toast(str(e),True)
+
+def dropped_wheel(mime):
+    urls=mime.urls()
+    if len(urls)!=1 or not urls[0].isLocalFile() or urls[0].host():return None
+    path=urls[0].toLocalFile()
+    if path.lower().endswith('.json') and not path.startswith(('//',chr(92)*2)):return path
+
+def import_ring(w,path=None):
+    if not path:path=QFileDialog.getOpenFileName(w,tr('导入圆盘'),'','JSON (*.json)')[0]
+    if not path:return
+    try:review_wheel(w,model.read_doc(path))
+    except (OSError,ValueError,RecursionError) as e:w.toast(str(e),True)
+
+def detach_template(w):
+    if not confirm(w,'移除模板','仅取消与当前应用的关联。圆盘和修改会保留在全部圆盘中。'):return
+    def change():
+        ids=[i for i in model.app_wheels(w.cfg,w.app) if i!=w.idx]
+        model.set_wheels(w.cfg,w.app,ids)
+        w.idx=ids[0]
+    if w.change(change,False):w.go('design')
+
+def share_ring(w):
+    try:
+        data,omitted=model.share_copy(w.cfg,w.idx)
+        d=Form(w,'脱敏分享',470)
+        add(d.body,muted('只保留可见的跨平台动作和配色。名称重置为 OrbitPad，使用标准标签，不含自定义图标或扩展。'))
+        if omitted:add(d.body,lab(tr('已排除的位置')+'  '+', '.join(omitted),wrap=True))
+        add(d.body,muted(' · '.join(tr(label) for label,token in data['slots'].values() if token)))
+        if not d.exec():return
+        path=QFileDialog.getSaveFileName(w,tr('脱敏分享'),'OrbitPad-share.json','JSON (*.json)')[0]
+        if path:model.export_doc(path,data);w.toast('圆盘已导出')
+    except (OSError,ValueError) as e:w.toast(str(e),True)
+
 def export_ring(w):
     try:
-        data=model.public_wheel(w.cfg,w.idx)
+        include=False
+        if model.style(w.cfg,w.idx).get('extensions'):
+            include=confirm(w,'扩展数据','扩展来自原文件，可能包含私人信息。取消可继续导出精简文件。','包含扩展')
+        data=model.public_wheel(w.cfg,w.idx,include_extensions=include)
         path=QFileDialog.getSaveFileName(w,tr('导出圆盘'),'OrbitPad-wheel.json','JSON (*.json)')[0]
         if path:model.export_doc(path,data);w.toast('圆盘已导出')
     except (OSError,ValueError) as e:w.toast(str(e),True)
@@ -152,18 +234,22 @@ def choose_ring(w,b):
     ids=w.shown_ids()
     items=[(i,tr(model.title(w.cfg,i)),'circle-dot' if i==w.idx else 'disc') for i in ids]
     w.popup=Popup(b,items,w.select_ring,w.idx,'搜索当前应用的圆盘',[
-        ('新建圆盘','plus',lambda:create_ring(w)),('关联与排序','layers',lambda:arrange(w,w.app)),
+        ('新建圆盘','plus',lambda:create_ring(w)),('模板商店','layers',lambda:open_store(w)),('关联与排序','layers',lambda:arrange(w,w.app)),
         ('导入圆盘','import',lambda:import_ring(w))])
 
 def rename_ring(w):
-    value=ask(w,'重命名圆盘',tr(model.title(w.cfg,w.idx)))
+    value=ask(w,'重命名圆盘',tr(model.title(w.cfg,w.idx)),limit=48)
     if value==tr(model.title(w.cfg,w.idx)):return
     if value is not None:w.change(lambda:model.rename(w.cfg,w.idx,value))
 
 def ring_menu(w,b):
-    menu_at(b,[('重命名',lambda:rename_ring(w),'pencil'),('复制圆盘',lambda:create_ring(w,True),'copy-plus'),
+    items=[('模板商店',lambda:open_store(w),'layers')]
+    if (any(k in model.style(w.cfg,w.idx) for k in ('template','gallery')) and w.idx in model.app_wheels(w.cfg,w.app)
+            and len(model.app_wheels(w.cfg,w.app))>1 and not w.layout_open):
+        items.append(('移除模板',lambda:detach_template(w),'trash'))
+    menu_at(b,items+[('重命名',lambda:rename_ring(w),'pencil'),('复制圆盘',lambda:create_ring(w,True),'copy-plus'),
         ('关联与排序',lambda:arrange(w,w.app),'layers'),None,
-        ('导入圆盘',lambda:import_ring(w),'import'),('导出圆盘',lambda:export_ring(w),'upload'),
+        ('导入圆盘',lambda:import_ring(w),'import'),('导出圆盘',lambda:export_ring(w),'upload'),('脱敏分享',lambda:share_ring(w),'upload'),
         ('圆盘外观',lambda:w.go('settings','appearance'),'palette')])
 
 def arrange(w,app):

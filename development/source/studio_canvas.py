@@ -25,7 +25,7 @@ def from_png(data):
     return QIcon(pix)
 
 def symbol(cfg,index,key):
-    pair,data,_=model.get_piece(cfg,index,key)
+    pair,data,*_=model.get_piece(cfg,index,key)
     return (from_png(data) if data else None) or cat.icon_for(*pair)
 
 def point(center,angle,radius):

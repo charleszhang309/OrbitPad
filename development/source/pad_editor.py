@@ -93,7 +93,9 @@ class Editor:
         status.place(x=28,y=6)
         detail=tk.Label(device,font=(FONT,-12),bg=CARD,fg=SUB)
         detail.place(x=28,y=34)
+        connection_timer=None
         def connection():
+            nonlocal connection_timer
             import hid
             try:online=any(d['usage_page']==1 and d['usage']==6 for d in hid.enumerate(0x36b0,0x3124))
             except OSError:online=False
@@ -101,8 +103,9 @@ class Editor:
             dot.create_oval(2,2,11,11,fill='#65dfbb' if online else MINT,outline='')
             status.configure(text='NOVA KINE' if online else '鼠标与键盘')
             detail.configure(text='USB 已连接' if online else '未连接小键盘')
-            w.after(4000,connection)
+            connection_timer=w.after(4000,connection)
         connection()
+        w.bind('<Destroy>',lambda e:w.after_cancel(connection_timer) if e.widget is w else None,add='+')
         def label(txt,x,y,size=14,fg=SUB,bold=False):
             a=tk.Label(body,text=txt,fg=fg,bg=BG,font=(FONT,-size,'bold' if bold else 'normal'),anchor='w')
             a.place(x=x,y=y)

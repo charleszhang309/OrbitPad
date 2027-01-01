@@ -46,6 +46,7 @@ def icon_dialog(w):
         d.accept()
         def apply():
             slot=w.cfg['icons'].setdefault(pf.names(w.cfg)[w.idx],{})
+            model.style(w.cfg,w.idx).get('macSymbols',{}).pop(w.key,None)
             if data:slot[w.key]=data
             else:slot.pop(w.key,None)
         w.change(apply)
